@@ -1412,6 +1412,11 @@
         "num": "6.5.2",
         "ru": "Применение процентов в разных контекстах",
         "lv": "Procentu lietojums dažādos kontekstos"
+      },
+      {
+        "num": "6.5.3",
+        "ru": "Круговая диаграмма",
+        "lv": "Sektoru diagramma"
       }
     ]
   },
@@ -1572,6 +1577,21 @@
         "num": "7.2.4",
         "ru": "Взаимное расположение двух прямых на плоскости",
         "lv": "Divu taišņu novietojums plaknē"
+      },
+      {
+        "num": "7.2.5",
+        "ru": "Осевая и центральная симметрия",
+        "lv": "Aksiālā un centrālā simetrija"
+      },
+      {
+        "num": "7.2.6",
+        "ru": "Окружность, круг и их элементы",
+        "lv": "Riņķa līnija, riņķis un to elementi"
+      },
+      {
+        "num": "7.2.7",
+        "ru": "Вертикальные и смежные углы, биссектриса угла",
+        "lv": "Krustleņķi, blakusleņķi, leņķa bisektrise"
       }
     ]
   },
@@ -1961,6 +1981,11 @@
         "num": "8.4.5",
         "ru": "Цилиндр, площадь его поверхности и объём",
         "lv": "Cilindrs, tā virsmas laukums un tilpums"
+      },
+      {
+        "num": "8.4.6",
+        "ru": "Центральный и вписанный углы",
+        "lv": "Centra leņķis un ievilkts leņķis"
       }
     ]
   },
@@ -2000,6 +2025,11 @@
         "num": "8.5.5",
         "ru": "Площадь параллелограмма",
         "lv": "Paralelograma laukums"
+      },
+      {
+        "num": "8.5.6",
+        "ru": "Сумма внутренних углов многоугольника",
+        "lv": "Daudzstūra iekšējo leņķu summa"
       }
     ]
   },
@@ -2034,6 +2064,11 @@
         "num": "8.6.4",
         "ru": "Произведение одночлена и многочлена",
         "lv": "Monoma un polinoma reizinājums"
+      },
+      {
+        "num": "8.6.5",
+        "ru": "Умножение многочленов; деление многочлена на одночлен",
+        "lv": "Polinomu reizināšana; polinoma dalīšana ar monomu"
       }
     ]
   },
