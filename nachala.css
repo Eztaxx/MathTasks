@@ -653,13 +653,38 @@ main#home > .nb-footer { margin-top: 96px; }
   #view-home > .home-today .home-daily-other { height: 34px; font-size: 15px; }
   #view-home > .home-today .home-daily article.task { margin-top: 12px; }
   #view-home > .home-today .home-daily .task-condition-wrap { margin-top: 0; }
-  #view-home > .home-today .home-daily .task-condition { font-size: 20px; line-height: 1.4; }
+  #view-home > .home-today .home-daily .task-condition { font-size: 18px; line-height: 1.4; }
   #view-home > .home-today .home-daily .task-self-check { margin-top: 14px; }
   #view-home > .home-today .home-daily .self-check-tips { display: none; }
   #view-home > .home-today .home-daily .self-check-lock { margin-top: 8px; font-size: 14px; }
   #view-home > .home-today .home-daily .task-actions-bar { margin-top: 10px; }
   #view-home > .home-today .home-daily-foot { margin-top: 12px; padding-top: 10px; font-size: 14px; }
   #view-home > .home-today .home-daily-foot > span:first-child:not(:has(a)) { display: none; }
+  /* Ещё плотнее (28.11.2026): строка ответа, «Продолжить» и серия тоже мельче. Не мельче 14 px —
+     при масштабе 0,8 мельче уже не читается. */
+  #view-home > .home-today:not([hidden]) { row-gap: 14px; }
+  #view-home > .home-today .home-side { gap: 14px; }
+  #view-home > .home-today .home-daily .self-check-form :is(.self-check-input, .math-kb-toggle, .self-check-btn) { height: 40px; }
+  #view-home > .home-today .home-daily .self-check-input { font-size: 17px; }
+  #view-home > .home-today .home-daily .self-check-btn { padding: 0 16px; font-size: 15px; }
+  #view-home > .home-today .home-daily .answer-label { font-size: 18px; }
+  #view-home > .home-today .home-daily .solution-toggle { min-height: 32px; padding: 0 12px; font-size: 14px; }
+  #view-home > .home-today .home-card { padding: 16px 20px; }
+  #view-home > .home-today .home-card-label { font-size: 13px; }
+  #view-home > .home-today .home-continue-title { margin-top: 10px; font-size: 20px; }
+  #view-home > .home-today :is(.home-continue-where, .home-continue.is-empty p) { margin-top: 6px; font-size: 14px; }
+  #view-home > .home-today .home-continue-go { font-size: 15px; }
+  #view-home > .home-today .home-continue .progress-bar { height: 10px; margin-top: 12px; }
+  #view-home > .home-today .home-continue-count { margin-top: 8px; font-size: 15px; }
+  #view-home > .home-today .home-streak-value strong { font-size: 44px; }
+  #view-home > .home-today .home-streak-value b { font-size: 17px; }
+  #view-home > .home-today .home-streak-empty { font-size: 17px; }
+  #view-home > .home-today .home-streak-count small { font-size: 14px; }
+  #view-home > .home-today .home-streak-week { margin-top: 12px; gap: 4px; }
+  #view-home > .home-today .home-streak-day { gap: 4px; }
+  #view-home > .home-today .home-streak-day i { max-width: 30px; font-size: 14px; }
+  #view-home > .home-today .home-streak-day small { font-size: 14px; }
+  #view-home > .home-today .home-streak-link { min-height: 32px; margin-top: 6px; font-size: 14px; }
 }
 
 .home-daily {
