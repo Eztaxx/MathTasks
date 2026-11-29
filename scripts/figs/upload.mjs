@@ -5,6 +5,8 @@
  * (опубликована ли, пуст ли condition_image), пишет копию затронутых строк в out/before-upload.json.
  * С --apply кладёт файл в бакет task-images под именем condition/task-<id>-v1.svg и прописывает путь
  * в condition_image только там, где он пуст: чужие и уже готовые чертежи не трогает.
+ * --replace 12935,12944 — заменить уже привязанный наш чертёж: файл ляжет как -v2 (старый адрес кеширует
+ * Cloudflare), ссылка меняется только там, где стоит наш -v1.
  * Нужен SUPABASE_SERVICE_ROLE_KEY в .env.
  */
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -15,6 +17,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const OUT = join(HERE, 'out');
 const APPLY = process.argv.includes('--apply');
+const ri = process.argv.indexOf('--replace');
+const REPLACE = ri > 0 ? new Set(process.argv.slice(ri + 1).filter(a => !a.startsWith('--')).join(',').split(',').map(Number).filter(Boolean)) : null;
+// опечатка во флаге не должна молча включать обычный (широкий) режим
+const unknown = process.argv.slice(2).filter(a => a.startsWith('--') && !['--apply', '--replace'].includes(a));
+if (unknown.length || (ri > 0 && !REPLACE.size)) { console.error(`неизвестные аргументы или пустой --replace: ${unknown.join(' ')}`); process.exit(1); }
 const env = Object.fromEntries(readFileSync(join(ROOT, '.env'), 'utf8').split(/\r?\n/).filter(l => l && !l.startsWith('#')).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)]; }));
 new Function(readFileSync(join(ROOT, 'public/lib.js'), 'utf8'))();
 const lib = globalThis.MathTasksLib;
@@ -46,20 +53,25 @@ const byId = Object.fromEntries(rows.map(r => [r.id, r]));
 const missing = ids.filter(id => !byId[id]);
 const notPub = ids.filter(id => byId[id] && !byId[id].is_published);
 const hasImg = ids.filter(id => byId[id] && byId[id].condition_image);
-const todo = ids.filter(id => byId[id] && byId[id].is_published && !byId[id].condition_image);
+const v1 = id => `condition/task-${id}-v1.svg`;
+const todo = REPLACE
+  ? ids.filter(id => REPLACE.has(id) && byId[id]?.condition_image === v1(id))
+  : ids.filter(id => byId[id] && byId[id].is_published && !byId[id].condition_image);
+if (REPLACE) { const skip = [...REPLACE].filter(id => !todo.includes(id)); if (skip.length) console.log(`к замене не годятся (нет файла или ссылка не наша -v1): ${skip}`); }
 console.log(`в базе найдено: ${rows.length}; нет задачи: ${missing.length} ${missing}; не опубликованы: ${notPub.length}; уже с чертежом: ${hasImg.length} ${hasImg}; к загрузке: ${todo.length}`);
 writeFileSync(join(OUT, 'before-upload.json'), JSON.stringify(todo.map(id => ({ id, condition_image: byId[id].condition_image })), null, 1));
 if (!APPLY) { console.log('сухой прогон завершён; для записи — node scripts/figs/upload.mjs --apply'); process.exit(0); }
 
 let up = 0, upd = 0, fail = 0;
 for (const id of todo) {
-  const name = `task-${id}-v1.svg`;
+  const svg = readFileSync(join(OUT, `task-${id}-v1.svg`), 'utf8');
+  const name = REPLACE ? `task-${id}-v2.svg` : `task-${id}-v1.svg`;
   const path = 'condition/' + name;
-  const svg = readFileSync(join(OUT, name), 'utf8');
   const r1 = await fetch(env.SUPABASE_URL + '/storage/v1/object/task-images/' + path, { method: 'POST', headers: { ...H, 'Content-Type': 'image/svg+xml', 'x-upsert': 'false' }, body: svg });
   if (!r1.ok) { console.log(`  ✗ загрузка ${name}: ${r1.status} ${(await r1.text()).slice(0, 120)}`); fail++; continue; }
   up++;
-  const r2 = await fetch(env.SUPABASE_URL + `/rest/v1/tasks?id=eq.${id}&condition_image=is.null`, { method: 'PATCH', headers: JH, body: JSON.stringify({ condition_image: path }) });
+  const guard = REPLACE ? 'condition_image=eq.' + encodeURIComponent(v1(id)) : 'condition_image=is.null';
+  const r2 = await fetch(env.SUPABASE_URL + `/rest/v1/tasks?id=eq.${id}&${guard}`, { method: 'PATCH', headers: JH, body: JSON.stringify({ condition_image: path }) });
   const j = await r2.json();
   if (!r2.ok || !Array.isArray(j) || j.length !== 1) { console.log(`  ✗ запись ссылки #${id}: ${r2.status} ${JSON.stringify(j).slice(0, 120)}`); fail++; continue; }
   upd++;

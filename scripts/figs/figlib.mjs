@@ -74,7 +74,8 @@ export class Fig {
   labs(letters, pts, opts = {}) { [...letters].forEach((ch, i) => { if (ch !== '_') this.lab(ch, pts[i], opts); }); return this; }
   setCenter(p) { this.center = p; return this; }
 
-  render() {
+  /** Перевод модельных координат в пиксели: T(p), масштаб s, центр для подписей cen. */
+  frame() {
     const xs = [], ys = [];
     const P = p => { xs.push(p[0]); ys.push(p[1]); };
     const polyPts = [];
@@ -94,6 +95,30 @@ export class Fig {
     const T = p => [X(p[0]), Y(p[1])];
     const fmt = p => `${r1(p[0])},${r1(p[1])}`;
     const cen = this.center || centroid(polyPts.length ? polyPts : [[minx, miny], [maxx, maxy]]);
+    return { T, s, cen, fmt };
+  }
+
+  /** Пиксельные места подписей и точек — для проверки раскладки (fig-core). */
+  layout() {
+    const { T, cen } = this.frame();
+    const labels = [], points = [];
+    for (const it of this.items) {
+      if (it.k !== 'lab') continue;
+      const pt = T(it.p);
+      let d;
+      if (it.dir) d = unit([it.dir[0], -it.dir[1]]);
+      else {
+        d = unit(sub(pt, T(cen)));
+        if (len(sub(pt, T(cen))) < 1) d = unit([0.7, -0.7]);
+      }
+      labels.push({ text: it.text, x: pt[0] + d[0] * it.off, y: pt[1] + d[1] * it.off });
+      points.push({ text: it.text, x: pt[0], y: pt[1] });
+    }
+    return { W: this.W, H: this.H, labels, points, T };
+  }
+
+  render() {
+    const { T, s, cen, fmt } = this.frame();
     const lines = [], texts = [];
     const dashAttr = d => d ? " stroke-dasharray='5 4'" : '';
     for (const it of this.items) {
