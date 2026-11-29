@@ -209,7 +209,7 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
    Режим подтемы — из ../fig-subs.json: required (у геометрической задачи чертёж обязателен),
    optional (можно), остальные — none. Чертежи копятся в очереди (state/batches/<пачка>/figs.json)
    и попадают на сайт только после просмотра владельцем: scripts/figs.mjs. */
-export const FIG_GRADES = [];
+export const FIG_GRADES = [8];
 export const figMode = (subId, grade) => FIG_GRADES.includes(grade) ? (readJson(join(SKILL, 'fig-subs.json'), {})[subId] || 'none') : 'none';
 /** Геометрическая лексика условия (RU и LV): задача такой подтемы без чертежа — ошибка. */
 export const GEO_RE = /треугольник|окружност|(?<![оа]к)круг(?!л)|угол|угл[аоуы]|квадрат(?![а-яё]* (?:метр|сантиметр|корн|уравнен))|прямоугольник|катет|гипотенуз|диагонал|высот[аыу]|медиан|параллелограмм|трапеци|ромб|хорд|радиус|диаметр|многоугольник|четырёхугольник|отрез|trijstūr|riņķ|leņķ|četrstūr|kvadrāt|taisnstūr|paralelogram|trapec|rombs|horda|rādius|diametr|daudzstūr|nogriez|katet|hipotenūz|diagonāl|augstum|mediān/i;
