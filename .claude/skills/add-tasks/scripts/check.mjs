@@ -22,13 +22,20 @@
  * обоих языках. Квоты по подтемам — из meta.json (pick.mjs): не больше
  * wantAuto обычных и wantSelf с самопроверкой в каждой подтеме.
  */
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
   PER_RUN, DIFFICULTIES, MATH_RE, fetchAll, rest, lib, katexProblems, readJson, writeJson, batchDir, loadItems,
-  itemToRow, log, norm, flat, metaSubs, autoCheckable, robotIssues
+  itemToRow, log, norm, flat, metaSubs, autoCheckable, robotIssues, ROOT, figMode, GEO_RE
 } from './common.mjs';
+import { pathToFileURL } from 'node:url';
+// Ядро чертежей грузится только когда в пачке есть подтема с чертежами: обычным пачкам оно не нужно.
+let figKit = null;
+const loadFigKit = async () => figKit ||= {
+  checkFig: (await import(pathToFileURL(join(ROOT, 'scripts/lib/fig-core.mjs')).href)).checkFig,
+  figlib: await import(pathToFileURL(join(ROOT, 'scripts/figs/figlib.mjs')).href)
+};
 
 const [batch, dirArg] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const INSERT = process.argv.includes('--insert');
@@ -87,7 +94,7 @@ async function main() {
     if (short.length) notes.push(`подтема ${p.code}: написано ${short.join(', ')}`);
   }
 
-  const rows = [];
+  const rows = [], figs = [];
   for (const [i, it] of items.entries()) {
     if (!planSubs.some(p => p.id === it.sub)) bad(i, `sub ${it.sub} не из плана пачки (${planSubs.map(p => p.id).join(', ')})`);
     if (it.self !== undefined && typeof it.self !== 'boolean') bad(i, 'self — только true или false');
@@ -136,6 +143,21 @@ async function main() {
     if (isSelf && (auto.ru || auto.lv)) bad(i, `self: true, но сайт сверяет ответ (${[auto.ru && 'RU', auto.lv && 'LV'].filter(Boolean).join(', ')}) и покажет поле ввода — ответ должен быть словами (см. rules.md)`);
     if (!isSelf && (!auto.ru || !auto.lv)) bad(i, `ответ не сверяется автоматически (${[!auto.ru && 'RU', !auto.lv && 'LV'].filter(Boolean).join(', ')}) — переделай ответ или пометь self: true, если по плану есть место`);
     for (const x of robotIssues(row, { grade: meta.grade, topicTitle: meta.topicTitle }, isSelf)) bad(i, `робот [${x.code}] ${x.text}`);
+    // Чертёж (figures.md): описание проверяется по условию и ответу; на сайт он идёт только после просмотра.
+    const mode = figMode(it.sub, meta.grade);
+    if (it.fig !== undefined) {
+      if (mode === 'none') bad(i, 'fig: в этой подтеме чертежи не делаем — убери поле fig');
+      else try {
+        const { checkFig, figlib } = await loadFigKit();
+        const spec = typeof it.fig === 'function' ? it.fig(figlib) : it.fig;
+        if (!spec || typeof spec !== 'object' || !spec.pts) bad(i, 'fig: нужно описание { pts, draw, given, ask } — функция должна его вернуть (return)');
+        else {
+          const r = checkFig(spec, { condition: it.c, conditionLv: it.cl, answer: it.a, lib });
+          if (r.verdict === 'error') bad(i, `чертёж: ${r.errors.join('; ')}`);
+          else figs.push({ i, verdict: r.verdict, review: r.review, svg: r.svg });
+        }
+      } catch (e) { bad(i, `fig: ${e.message}`); }
+    } else if (mode === 'required' && GEO_RE.test(it.c)) bad(i, 'в этой подтеме у геометрической задачи нужен чертёж — добавь fig (figures.md) или убери задачу');
     rows.push(row);
   }
 
@@ -186,6 +208,7 @@ async function main() {
   for (const p of problems) console.log('  ' + p);
   for (const n of notes) console.log('  недобор (не ошибка): ' + n);
   if (problems.length) { process.exitCode = 2; return; }
+  if (figs.length) console.log(`  чертежи: ${figs.length} (доказано ${figs.filter(f => f.verdict === 'proved').length}, на просмотр ${figs.filter(f => f.verdict === 'review').length}) — уйдут в очередь на просмотр`);
   if (!INSERT) { console.log('сухой прогон: всё чисто. Следующий шаг — тот же запуск с --insert.'); return; }
 
   /* Потоки идут параллельно: за время проверки другой поток мог вставить задачу с тем же
@@ -210,6 +233,14 @@ async function main() {
     type: 'inserted', stream: meta.stream ?? 'all', batch, sub: meta.sub, code: meta.code, subs: planSubs.map(p => p.id), codes: planSubs.map(p => p.code),
     grade: meta.grade, ids: inserted.map(x => x.id), selfIds: inserted.filter(x => x.self).map(x => x.id)
   });
+  if (figs.length) try {
+    // Очередь: svg и вердикт лежат у пачки; на сайт — scripts/figs.mjs после просмотра владельцем.
+    mkdirSync(join(dir, 'figs'), { recursive: true });
+    const queue = figs.map(f => { const id = inserted[f.i].id; writeFileSync(join(dir, 'figs', `task-${id}.svg`), f.svg); return { id, verdict: f.verdict, review: f.review, status: 'queued' }; });
+    writeJson(join(dir, 'figs.json'), queue);
+    log({ type: 'figs', stream: meta.stream ?? 'all', batch, grade: meta.grade, ids: queue.map(q => q.id), proved: queue.filter(q => q.verdict === 'proved').map(q => q.id) });
+    console.log(`чертежей в очереди на просмотр: ${queue.length}`);
+  } catch (e) { console.log(`чертежи в очередь не легли (${e.message}) — задачи вставлены, дальше publish.mjs`); }
   console.log(`вставлено черновиков: ${got.length} | id: ${inserted.map(x => x.id).join(', ')}`);
   console.log(`Следующий шаг: node .claude/skills/add-tasks/scripts/publish.mjs ${batch}`);
 }

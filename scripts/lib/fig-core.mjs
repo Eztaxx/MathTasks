@@ -251,6 +251,7 @@ export function checkFig(spec, { condition = '', conditionLv = '', answer = '', 
     if (issue) errors.push('робот: ' + issue);
   }
   if (/\n/.test(svg)) errors.push('перевод строки в SVG');
+  if (/NaN|Infinity|undefined/.test(svg)) errors.push('в SVG NaN/undefined — координата не число (circumcircle и incircle дают { c, r }, точка — .c)');
   if (svg.length > 8000) errors.push(`SVG длиннее 8000 знаков (${svg.length})`);
   // 2. факты
   const facts = checkFacts(spec);
@@ -258,6 +259,7 @@ export function checkFig(spec, { condition = '', conditionLv = '', answer = '', 
   // 3. подписи против условия
   const cond = conditionPoints(condition);
   for (const n of conditionPoints(conditionLv)) cond.add(n);
+  for (const q of spec.quantities || []) cond.delete(q);   // $S$, $P$, $R$ — величины, а не точки
   const shown = Object.keys(spec.pts || {}).filter(n => !(spec.hide || []).includes(n));
   for (const n of shown) if (!cond.has(n)) errors.push(`подпись ${labelOf(n)} не названа в условии`);
   for (const n of cond) if (!spec.pts?.[n]) errors.push(`точка ${labelOf(n)} из условия не нарисована`);
@@ -284,7 +286,8 @@ export function checkFig(spec, { condition = '', conditionLv = '', answer = '', 
     else { errors.push(`ask ${t}: неизвестный вид`); continue; }
     const tol = t === 'ang' ? ANG_TOL : Math.max(0.01, REL_TOL * m);
     measured.push([m, tol]);
-    if (!hasNumber(ansNums, m, tol)) errors.push(`ask ${t} ${a}: на чертеже ${m.toFixed(2)}, в ответе ${ansNums.join(', ') || 'чисел нет'}`);
+    // корень, π, дробь в ответе: буквальных чисел не сравнить — это на просмотр, а не ошибка
+    if (!hasNumber(ansNums, m, tol)) (/\\sqrt|\\pi|\\frac/.test(answer) ? review : errors).push(`ask ${t} ${a}: на чертеже ${m.toFixed(2)}, в ответе ${ansNums.join(', ') || 'чисел нет'}`);
   } catch (e) { errors.push(`ask ${JSON.stringify([t, a])}: ${e.message}`); }
   if ((spec.ask || []).length) for (const v of ansNums) if (!measured.some(([m, tol]) => Math.abs(m - v) <= tol)) review.push(`число ${v} из ответа по чертежу не сверено`);
   // 7. раскладка

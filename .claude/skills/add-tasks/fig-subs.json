@@ -1,0 +1,17 @@
+{
+ "_": "Режим чертежей по id подтемы: required — у геометрической задачи чертёж обязателен, optional — можно. Остальные подтемы — без чертежей. Действует только для классов из FIG_GRADES (scripts/common.mjs). Тела (8.4.4 призма, 8.4.5 цилиндр) fig-core пока не рисует.",
+ "220": "optional",
+ "221": "required",
+ "222": "optional",
+ "225": "required",
+ "226": "required",
+ "227": "required",
+ "228": "required",
+ "229": "required",
+ "238": "required",
+ "239": "required",
+ "240": "required",
+ "241": "required",
+ "1181": "required",
+ "1182": "required"
+}

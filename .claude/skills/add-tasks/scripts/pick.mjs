@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { mkdirSync, existsSync } from 'node:fs';
 import {
   ROOT, PRIORITY_GRADES, TARGET, LOCK_MINUTES, fetchAll, readJson, writeJson, batchDir, batchIds,
-  log, readLog, lockInfo, allLocks, takeLock, STATE, flat, autoCheckable, parseGrades, streamKey
+  log, readLog, lockInfo, allLocks, takeLock, STATE, flat, autoCheckable, parseGrades, streamKey, figMode
 } from './common.mjs';
 import { compareSubs, planBatch, selfTarget } from './quota.mjs';
 
@@ -202,6 +202,11 @@ async function main() {
   console.log('');
   console.log(`Написать задач: ${want}, из них с самопроверкой (self: true): ${wantSelf}. По подтемам (sub — id подтемы):`);
   for (const p of plan) console.log('  ' + planLine(p) + (drafts.get(p.id) ? `; черновиков ${drafts.get(p.id)}` : ''));
+  const figSubs = plan.map(p => [p, figMode(p.id, topic.grade)]).filter(([, m]) => m !== 'none');
+  if (figSubs.length) {
+    console.log('');
+    console.log('ЧЕРТЕЖИ: прочитай .claude/skills/add-tasks/figures.md. ' + figSubs.map(([p, m]) => `${p.code} — ${m === 'required' ? 'у геометрической задачи чертёж обязателен' : 'чертёж можно'}`).join('; ') + '. В остальных подтемах поле fig запрещено.');
+  }
   console.log('');
   console.log('Подтемы этой темы (границы содержания):');
   for (const s of all.filter(s => s.topic_id === topic.id).sort((a, b) => (a.position ?? 0) - (b.position ?? 0))) {
