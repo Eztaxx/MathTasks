@@ -84,6 +84,8 @@ async function main() {
   // Страницами, в однозначном порядке — см. lib/fetch-all.mjs.
   const rows = await fetchAll(env.SUPABASE_URL + '/rest/v1/tasks?select=*&order=id', H);
   const topics = await fetchAll(env.SUPABASE_URL + '/rest/v1/topics?select=id,title,grade&order=id', H);
+  // Название подтемы — для правила про дроби в 5–6 классе (подтема «…дробей» в теме без слова «дробь»).
+  const subTitles = new Map((await fetchAll(env.SUPABASE_URL + '/rest/v1/subtopics?select=id,title&order=id', H)).map(s => [s.id, s.title]));
 
   const tasks = rows.filter(task => {
     if (ONLY_ID) return task.id === ONLY_ID;
@@ -113,7 +115,7 @@ async function main() {
   let clean = 0;
   for (const task of tasks) {
     const topic = topics.find(item => item.id === task.topic_id);
-    const issues = lib.taskIssues(task, { grade: task.grade ?? topic?.grade, topicTitle: topic?.title, drawing: await drawingOf(task) });
+    const issues = lib.taskIssues(task, { grade: task.grade ?? topic?.grade, topicTitle: topic?.title, subtopicTitle: subTitles.get(task.subtopic_id), drawing: await drawingOf(task) });
     if (!issues.length) clean++;
     for (const issue of issues) {
       // Ответ, который не сверить автоматически, — не то же, что непринятый.

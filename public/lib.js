@@ -1299,8 +1299,8 @@
   };
 
   /* Все проверки задачи: [{ code, level, text }], level — 'ok', 'warn'
-     (замечание) или 'bad' (ошибка). context: grade и topicTitle — для
-     правила про дроби; drawing — итог drawingIssues по чертежу: undefined,
+     (замечание) или 'bad' (ошибка). context: grade, topicTitle и subtopicTitle —
+     для правила про дроби (подтема «…дробей» в теме без слова «дробь» — тоже про дроби); drawing — итог drawingIssues по чертежу: undefined,
      пока чертёж не прочитан, null — лишнего нет, строка — что нашлось. */
   const auditTask = (task, context = {}) => {
     const t = task || {};
@@ -1385,9 +1385,10 @@
         `Лишнее на чертеже: ${context.drawing}`, 'warn');
     }
 
-    // 5–6 класс, тема не про дроби — числа целые.
+    // 5–6 класс, тема и подтема не про дроби — числа целые.
     const grade = Number(context.grade ?? t.grade);
-    if (grade && grade <= 6 && !FRACTION_TOPIC.test(String(context.topicTitle || ''))) {
+    const aboutFractions = FRACTION_TOPIC.test(String(context.topicTitle || '')) || FRACTION_TOPIC.test(String(context.subtopicTitle || ''));
+    if (grade && grade <= 6 && !aboutFractions) {
       const withFraction = TASK_TEXTS.filter(([field]) => HAS_FRACTION.test(String(t[field] ?? ''))).map(([, name]) => name);
       push('young', !withFraction.length, 'Числа целые, как положено в этой теме',
         `Дроби в теме ${grade} класса, где их ещё не проходили: в ${withFraction.join(', ')}`, 'warn');

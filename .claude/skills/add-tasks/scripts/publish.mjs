@@ -34,6 +34,8 @@ async function main() {
   const ids = inserted.map(x => x.id);
   const rows = await rest(`tasks?select=*&id=in.(${ids.join(',')})&order=id`);
   const byId = new Map(rows.map(r => [r.id, r]));
+  // Название подтемы — для правила про дроби в 5–6 классе (как в check.mjs).
+  const subTitles = Object.fromEntries((await fetchAll(`subtopics?select=id,title&topic_id=eq.${meta.topic_id}&order=id`)).map(s => [s.id, s.title]));
 
   const ok = [], held = [];
   for (const { i, id } of inserted) {
@@ -51,7 +53,7 @@ async function main() {
       const auto = autoCheckable(row);
       if (isSelf && (auto.ru || auto.lv)) why.push('помечена self, но сайт сверяет ответ');
       if (!isSelf && (!auto.ru || !auto.lv)) why.push('ответ не сверяется автоматически, а задача не помечена self');
-      for (const x of robotIssues(row, { grade: meta.grade, topicTitle: meta.topicTitle }, isSelf)) why.push(`робот [${x.code}] ${x.text}`);
+      for (const x of robotIssues(row, { grade: meta.grade, topicTitle: meta.topicTitle, subtopicTitle: subTitles[row.subtopic_id] }, isSelf)) why.push(`робот [${x.code}] ${x.text}`);
       for (const col of Object.values(FIELD_MAP)) for (const p of katexProblems(row[col])) why.push(`${col}: ${p}`);
     }
     if (why.length) held.push({ id, why });

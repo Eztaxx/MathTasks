@@ -8426,15 +8426,16 @@ ${JSON.stringify(texts)}`;
     const topic = reviewTopicOf(task);
     // Тема нужна правилу про дроби в 5–6 классе: без неё итог устарел бы.
     const cached = reviewCheckCache.get(task);
-    if (cached && cached.drawing === drawing && cached.topicTitle === topic?.title) return cached.checks;
+    const subtopicTitle = subtopics.find(s => String(s.id) === String(task.subtopic_id))?.title;
+    if (cached && cached.drawing === drawing && cached.topicTitle === topic?.title && cached.subtopicTitle === subtopicTitle) return cached.checks;
     const badFormula = REVIEW_FORMULA_FIELDS.find(([, field]) => !checkFormulaSyntax(task[field]).ok);
     const checks = [
       badFormula
         ? { code: 'formula', level: 'bad', text: `Формула не разбирается в ${badFormula[0]}` }
         : { code: 'formula', level: 'ok', text: 'Формулы KaTeX разбираются' },
-      ...window.MathTasksLib.auditTask(task, { grade: task.grade ?? topic?.grade, topicTitle: topic?.title, drawing })
+      ...window.MathTasksLib.auditTask(task, { grade: task.grade ?? topic?.grade, topicTitle: topic?.title, subtopicTitle, drawing })
     ];
-    reviewCheckCache.set(task, { drawing, topicTitle: topic?.title, checks });
+    reviewCheckCache.set(task, { drawing, topicTitle: topic?.title, subtopicTitle, checks });
     return checks;
   }
 

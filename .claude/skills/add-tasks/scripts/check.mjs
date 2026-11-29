@@ -94,6 +94,8 @@ async function main() {
     if (short.length) notes.push(`подтема ${p.code}: написано ${short.join(', ')}`);
   }
 
+  // Название подтемы — для правила про дроби в 5–6 классе (подтема «…дробей» в теме без слова «дробь»).
+  const subTitles = Object.fromEntries((await fetchAll(`subtopics?select=id,title&id=in.(${planSubs.map(p => p.id).join(',') || 0})&order=id`)).map(s => [s.id, s.title]));
   const rows = [], figs = [];
   for (const [i, it] of items.entries()) {
     if (!planSubs.some(p => p.id === it.sub)) bad(i, `sub ${it.sub} не из плана пачки (${planSubs.map(p => p.id).join(', ')})`);
@@ -142,7 +144,7 @@ async function main() {
     const auto = autoCheckable(row);
     if (isSelf && (auto.ru || auto.lv)) bad(i, `self: true, но сайт сверяет ответ (${[auto.ru && 'RU', auto.lv && 'LV'].filter(Boolean).join(', ')}) и покажет поле ввода — ответ должен быть словами (см. rules.md)`);
     if (!isSelf && (!auto.ru || !auto.lv)) bad(i, `ответ не сверяется автоматически (${[!auto.ru && 'RU', !auto.lv && 'LV'].filter(Boolean).join(', ')}) — переделай ответ или пометь self: true, если по плану есть место`);
-    for (const x of robotIssues(row, { grade: meta.grade, topicTitle: meta.topicTitle }, isSelf)) bad(i, `робот [${x.code}] ${x.text}`);
+    for (const x of robotIssues(row, { grade: meta.grade, topicTitle: meta.topicTitle, subtopicTitle: subTitles[it.sub] }, isSelf)) bad(i, `робот [${x.code}] ${x.text}`);
     // Чертёж (figures.md): описание проверяется по условию и ответу; на сайт он идёт только после просмотра.
     const mode = figMode(it.sub, meta.grade);
     if (it.fig !== undefined) {
