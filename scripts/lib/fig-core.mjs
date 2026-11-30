@@ -4,13 +4,14 @@
  * Описание (spec) — данные, а не рисунок:
  *   { pts: { O: [0, 0], A: [5, 0], … },          модельные координаты, y вверх
  *     draw: [['circ', 'O', 'A'], ['seg', 'AB'], ['seg', 'OA', 'dash'], ['poly', 'ABC'], ['dot', 'P'],
- *            ['right', 'ACB'], ['arc', 'ACB', 2], ['tick', 'AB', 1]],
+ *            ['right', 'ACB'], ['arc', 'ACB', 2], ['tick', 'AB', 1], ['ray', 'AB'], ['line', 'MN']],
  *     given: [['ang', 'AOB', 110], ['onCirc', 'ABC', 'O'], …],   факты условия, проверяются по координатам
  *     ask:   [['ang', 'ACB']],                                    что спрашивают: мерим и сверяем с ответом
  *     hide:  ['O'],          точки без подписи (подписываются только названные в условии)
  *     dirs:  { A: [0, -1] }, направление подписи, если по умолчанию налезает
  *     W, H }
  * Подписи ставит сборка сама: буква — по имени точки, у той самой точки.
+ * Отметки (tick, arc, right) должны опираться на факты given — иначе «на просмотр»: отметка может подсказать решение.
  *
  * checkFig(spec, { condition, answer, lib }) → { svg, errors, review, verdict }
  *   verdict: 'error' (чинить), 'proved' (всё сошлось), 'review' (чисто, но доказать числом не удалось).
@@ -70,7 +71,20 @@ const LEXICON = [
   [/касательн|pieskar/i, ['tan'], 'касательная'],
   [/биссектрис|bisektris/i, ['bis'], 'биссектриса'],
   [/диаметр|diametr/i, ['diam'], 'диаметр'],
-  [/в указанном порядке|norādītajā secībā/i, ['cyc'], 'порядок точек'],
+  [/в (?:указанном |таком |этом |)порядке|secībā/i, ['cyc', 'order'], 'порядок точек'],
+  [/высот|augstum/i, ['perp'], 'высота'],
+  [/медиан|mediān/i, ['mid'], 'медиана'],
+  [/равнобедренн|равносторонн|vienādsān|vienādmal/i, ['eq'], 'равные стороны'],
+  [/прямоугольн\S* треугольн|taisnleņķa trijstūr/i, ['perp', 'ang90'], 'прямоугольный треугольник'],
+  [/продолжени|pagarinājum/i, ['ext'], 'продолжение'],
+  [/по разные стороны|pretējās pusēs|dažādās pusēs/i, ['opp'], 'по разные стороны'],
+  [/по одну сторону|vienā pusē/i, ['side'], 'по одну сторону'],
+  [/вертикальн\S* угл|krustleņķ/i, ['x'], 'вертикальные углы'],
+  [/смежн\S* угл|blakusleņķ/i, ['line', 'ext', 'order'], 'смежные углы'],
+  [/вписан|ievilkt/i, ['onCirc', 'tan', 'inside'], 'вписанная фигура'],
+  [/описан|apvilkt/i, ['onCirc', 'tan'], 'описанная фигура'],
+  [/симметрич|simetrisk/i, ['sym', 'mid'], 'симметрия'],
+  [/периметр|perimetr/i, ['perim'], 'периметр'],
   [/больш\S* дуг|lielāk\S* lok/i, ['major'], 'большая дуга'],
   [/меньш\S* дуг|mazāk\S* lok/i, ['minor'], 'меньшая дуга'],
   [/окружност|riņķa līnij/i, ['onCirc'], 'окружность'],
@@ -88,10 +102,20 @@ export function buildFig(spec) {
   const pt = n => { if (!P[n]) throw new Error(`точки ${n} нет в pts`); return P[n]; };
   const f = new Fig({ W: spec.W || 400, H: spec.H || 260 });
   const segs = [], circles = [], drawn = new Set();
+  // луч и прямая уходят за крайние точки на долю размера чертежа
+  const span = (() => { const xs = Object.values(P); let m = 0; for (const a of xs) for (const b of xs) m = Math.max(m, dist(a, b)); return m || 1; })();
+  const past = (from, to) => { const u = unit(sub(to, from)); return [to[0] + u[0] * 0.22 * span, to[1] + u[1] * 0.22 * span]; };
   for (const op of spec.draw || []) {
     const [k, a, b, c] = op;
     const dash = op.includes('dash');
     if (k === 'seg') { const [p, q] = names(a); drawn.add(p).add(q); f.line(pt(p), pt(q), { dash }); segs.push([pt(p), pt(q)]); }
+    else if (k === 'ray' || k === 'line') {
+      const [p, q] = names(a); drawn.add(p).add(q);
+      if (dist(pt(p), pt(q)) < 1e-9) throw new Error(`${k} ${a}: точки совпадают`);
+      const s0 = k === 'line' ? past(pt(q), pt(p)) : pt(p), s1 = past(pt(p), pt(q));
+      f.line(s0, s1, { dash }); segs.push([s0, s1]);
+      f.dotAt(pt(q)); if (k === 'line') f.dotAt(pt(p));   // точки посреди линии — с маркером
+    }
     else if (k === 'poly') { names(a).forEach(n => drawn.add(n)); const ps = names(a).map(pt); f.poly(ps, { dash, fill: op.includes('fill') }); ps.forEach((p, i) => segs.push([p, ps[(i + 1) % ps.length]])); }
     else if (k === 'circ') { const r = typeof b === 'number' ? b : dist(pt(a), pt(b)); f.circ(pt(a), r, { dash }); circles.push([pt(a), r]); }
     else if (k === 'dot') names(a).forEach(n => { drawn.add(n); f.dotAt(pt(n)); });
@@ -204,7 +228,26 @@ function checkFacts(spec) {
         if (Math.abs(total - 2 * Math.PI) > 1e-6 && Math.abs(back - 2 * Math.PI) > 1e-6) bad(); break; }
       case 'major': case 'minor': { const [p, q] = B; const sC = sideOf(pt(A[0]), pt(p), pt(q)), sO = sideOf(pt(c), pt(p), pt(q));
         if (sO !== 0 && (t === 'major' ? sC !== sO : sC === sO)) bad(); break; }
-      case 'side': { const [p, q] = names(c); if (sideOf(pt(A[0]), pt(p), pt(q)) !== sideOf(pt(B[0]), pt(p), pt(q))) bad(); break; }
+      case 'side': case 'opp': { const [p, q] = names(c); const s1 = sideOf(pt(A[0]), pt(p), pt(q)), s2 = sideOf(pt(B[0]), pt(p), pt(q));
+        if (near(lineDist(pt(A[0]), pt(p), pt(q))) || near(lineDist(pt(B[0]), pt(p), pt(q))) || (t === 'side' ? s1 !== s2 : s1 === s2)) bad(); break; }
+      case 'order': { if (A.length < 3) { bad('порядок — для 3 точек и больше'); break; }
+        const [p0, p1] = [pt(A[0]), pt(A[A.length - 1])], d = sub(p1, p0), L = dot(d, d);
+        if (!(L > 0)) { bad('крайние точки совпадают'); break; }
+        const ts = A.map(n => dot(sub(pt(n), p0), d) / L);
+        if (A.some(n => !near(lineDist(pt(n), p0, p1))) || ts.some((x, i) => i && x <= ts[i - 1] + 1e-6)) bad(); break; }
+      case 'ext': { const [p, q] = B; const d = sub(pt(q), pt(p)), L = dot(d, d);   // точка A[0] на продолжении PQ за Q
+        if (!(L > 0)) { bad('точки отрезка совпадают'); break; }
+        if (!near(lineDist(pt(A[0]), pt(p), pt(q))) || dot(sub(pt(A[0]), pt(p)), d) / L <= 1 + 1e-6) bad(); break; }
+      case 'perim': { if (typeof b !== 'number') { errors.push(`факт ${JSON.stringify(fact)}: нет числа`); break; }
+        if (A.length < 3) { bad('периметр — от 3 точек'); break; }
+        const m = A.reduce((s, n, i) => s + dist(pt(n), pt(A[(i + 1) % A.length])), 0); values.len.push(b); if (!lenOk(m, b)) bad(); break; }
+      case 'sym': { const [p, q] = names(c); const P1 = pt(A[0]), P2 = pt(B[0]);   // A и B симметричны относительно прямой PQ
+        const M = [(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2];
+        if (near(dist(pt(p), pt(q)))) { bad('точки прямой совпадают'); break; }
+        if (!near(lineDist(M, pt(p), pt(q))) || (dist(P1, P2) > 1e-9 && Math.abs(dot(unit(sub(P2, P1)), unit(sub(pt(q), pt(p))))) > 0.01)) bad(); break; }
+      case 'ratioAng': { if (typeof c !== 'number') { errors.push(`факт ${JSON.stringify(fact)}: нет числа`); break; }
+        const den = angle(pt(B[0]), pt(B[1]), pt(B[2])); if (!(den > ANG_TOL)) { bad('нулевой угол'); break; }
+        const m = angle(pt(A[0]), pt(A[1]), pt(A[2])) / den; if (!(Math.abs(m - c) <= 0.01 * Math.max(1, c))) bad(m.toFixed(3)); break; }
       case 'inside': { const ps = B.map(pt); const s = ps.map((p, i) => sideOf(pt(A[0]), p, ps[(i + 1) % ps.length]));
         if (!(s.every(x => x > 0) || s.every(x => x < 0))) bad(); break; }
       default: errors.push(`неизвестный факт ${t}`);
@@ -235,6 +278,70 @@ function checkLayout(fig, segs, circles) {
 }
 
 const hasNumber = (list, v, tol) => list.some(n => Math.abs(n - v) <= tol);
+
+/** Отметки, которые не опираются на факты условия: равенство, прямой угол, равные углы
+ *  ученик видит как данное — значит, оно должно быть в given (иначе отметка может подсказать решение). */
+function unsupportedMarks(spec) {
+  const out = [];
+  const segKey = s => names(s).slice(0, 2).sort().join('');
+  const angKey = s => { const [p, v, q] = names(s); return v + [p, q].sort().join(''); };
+  // равенства из условия — объединение множеств (AB = AC и AC = AD дают одну группу)
+  const parent = new Map();
+  const find = x => { while (parent.has(x) && parent.get(x) !== x) x = parent.get(x); return x; };
+  const join = keys => { for (const k of keys) if (!parent.has(k)) parent.set(k, k); for (const k of keys.slice(1)) parent.set(find(k), find(keys[0])); };
+  const right = new Set(), perps = [], givenAng = new Set(), lens = {}, angs = {};
+  for (const [t, a, b] of spec.given || []) {
+    const A = names(a);
+    if (t === 'eq') join(['s' + segKey(a), 's' + segKey(b)]);
+    if (t === 'mid') { const [p, q] = names(b); join(['s' + segKey(A[0] + p), 's' + segKey(A[0] + q)]); }
+    if (t === 'diam') join(['s' + segKey(A[0] + b), 's' + segKey(A[1] + b)]);
+    if (t === 'onCirc' || t === 'cyc') join(A.map(n => 's' + segKey(n + b)));   // радиусы одной окружности
+    if (t === 'len') (lens[b] ||= []).push('s' + segKey(a));
+    if (t === 'eqAng') join(['a' + angKey(a), 'a' + angKey(b)]);
+    if (t === 'bis') { const [v, d] = A, [p, , q] = names(b); join(['a' + angKey(p + v + d), 'a' + angKey(d + v + q)]); }
+    if (t === 'ang') { (angs[b] ||= []).push('a' + angKey(a)); givenAng.add(angKey(a)); if (b === 90) right.add(angKey(a)); }
+    if (t === 'perp') perps.push([names(a), names(b)]);
+  }
+  for (const list of [...Object.values(lens), ...Object.values(angs)]) if (list.length > 1) join(list);
+  // точки, про которые дано «лежит на прямой/отрезке PQ»: прямая PQ проходит и через них
+  const onLine = [];
+  for (const [t, a, b, c] of spec.given || []) {
+    if (t === 'on' || t === 'line' || t === 'ext') onLine.push([names(b), names(a)[0]]);
+    if (t === 'x') { onLine.push([names(b), names(a)[0]]); onLine.push([names(c), names(a)[0]]); }
+    if (t === 'order') { const A = names(a); for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) onLine.push([[A[i], A[j]], ...A]); }
+  }
+  const lineSet = L => { const s = new Set(L); for (const [M, ...ps] of onLine) if (M.every(n => s.has(n)) || M.every(n => L.includes(n))) ps.forEach(p => s.add(p)); return s; };
+  const asked = new Set((spec.ask || []).filter(f => f[0] === 'ang').map(f => angKey(f[1])));
+  for (const k of asked) givenAng.add(k);
+  const same = (x, y) => parent.has(x) && parent.has(y) && find(x) === find(y);
+  const groups = { tick: {}, arc: {} };
+  for (const [kd, a, b] of spec.draw || []) {
+    if (kd === 'tick') (groups.tick[b || 1] ||= []).push(segKey(a));
+    if (kd === 'arc') (groups.arc[b || 1] ||= []).push(angKey(a));
+    if (kd === 'right') {
+      const [p, v, q] = names(a);
+      // прямой угол дан: угол 90°, касательная или перпендикуляр, одна прямая которого идёт по стороне VP, другая — по VQ
+      // прямые фактов perp вместе с точками, лежащими на них; угол pvq прямой, если одна прямая идёт по vp, другая — по vq
+      const byPerp = perps.some(([a1, a2]) => {
+        const L1 = lineSet(a1), L2 = lineSet(a2);
+        return L1.has(v) && L2.has(v) && ((L1.has(p) && L2.has(q)) || (L1.has(q) && L2.has(p)));
+      });
+      // прямой угол при касании — ключевой шаг решения, а знак на спрошенном угле — сам ответ
+      if (asked.has(angKey(a))) out.push(`знак прямого угла ${a} на спрошенном угле — это ответ`);
+      else if (!right.has(angKey(a)) && !byPerp) out.push(`отметка прямого угла ${a} не из условия`);
+    }
+  }
+  for (const [kd, byN] of Object.entries(groups)) for (const list of Object.values(byN)) {
+    const pre = kd === 'tick' ? 's' : 'a';
+    if (list.length < 2) {
+      // одна дуга — просто «вот этот угол» (данный или спрошенный); одна чёрточка ничего не значит
+      if (kd === 'tick' || !givenAng.has(list[0])) out.push(`одиночная отметка ${kd === 'tick' ? 'отрезка' : 'угла'} ${list[0]} не из условия`);
+      continue;
+    }
+    for (const x of list.slice(1)) if (!same(pre + list[0], pre + x)) { out.push(`отметка равенства ${list[0]} = ${x} не из условия`); break; }
+  }
+  return out;
+}
 
 /** Главная проверка. lib — MathTasksLib (sanitizeSvg, drawingIssues). */
 export function checkFig(spec, { condition = '', conditionLv = '', answer = '', lib } = {}) {
@@ -271,18 +378,25 @@ export function checkFig(spec, { condition = '', conditionLv = '', answer = '', 
   for (const v of lengthNumbers(condition)) if (!hasNumber(facts.values.len, v, 1e-9)) review.push(`длина ${v} из условия не проверена фактом`);
   // 5. слова условия требуют фактов
   const kinds = new Set((spec.given || []).map(f => f[0]));
-  for (const [re, need, what] of LEXICON) if (re.test(condition) && !need.some(n => kinds.has(n))) review.push(`в условии «${what}», а факта нет`);
+  if ((spec.given || []).some(f => f[0] === 'ang' && f[2] === 90)) kinds.add('ang90');
+  if ((spec.ask || []).some(f => f[0] === 'perim')) kinds.add('perim');   // «найдите периметр» — спрошен, а не дан
+  for (const [re, need, what] of LEXICON) if ((re.test(condition) || re.test(conditionLv)) && !need.some(n => kinds.has(n))) review.push(`в условии «${what}», а факта нет`);
+  // 5б. отметки на чертеже — только то, что дано
+  review.push(...unsupportedMarks(spec));
   // 6. спрошенное = ответ
   const ansNums = numbersOf(String(answer).replace(/_\{?\d+\}?/g, ''));   // индексы A_1 — не числа ответа
   if (!(spec.ask || []).length) review.push('нет ask: ответ по чертежу не сверен');
   const measured = [];
   for (const [t, a] of spec.ask || []) try {
     const A = names(a);
-    if (A.length !== (t === 'ang' ? 3 : 2)) { errors.push(`ask ${t} ${a}: нужно ${t === 'ang' ? 3 : 2} буквы`); continue; }
+    if (t === 'perim' ? A.length < 3 : A.length !== (t === 'ang' ? 3 : 2)) { errors.push(`ask ${t} ${a}: нужно ${t === 'ang' ? 3 : t === 'perim' ? 'от 3' : 2} букв`); continue; }
     if (!A.every(n => spec.pts?.[n])) { errors.push(`ask ${a}: нет точки`); continue; }
     let m;
     if (t === 'ang') m = angle(spec.pts[A[0]], spec.pts[A[1]], spec.pts[A[2]]);
-    else if (t === 'len') { if (facts.k === null) { review.push(`ask ${a}: длину не с чем сравнить (нет len в фактах)`); continue; } m = dist(spec.pts[A[0]], spec.pts[A[1]]) / facts.k; }
+    else if (t === 'len' || t === 'perim') {
+      if (facts.k === null) { review.push(`ask ${a}: длину не с чем сравнить (нет len в фактах)`); continue; }
+      m = (t === 'len' ? dist(spec.pts[A[0]], spec.pts[A[1]]) : A.reduce((s, n, i) => s + dist(spec.pts[n], spec.pts[A[(i + 1) % A.length]]), 0)) / facts.k;
+    }
     else { errors.push(`ask ${t}: неизвестный вид`); continue; }
     const tol = t === 'ang' ? ANG_TOL : Math.max(0.01, REL_TOL * m);
     measured.push([m, tol]);
