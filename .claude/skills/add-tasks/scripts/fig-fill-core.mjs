@@ -46,6 +46,14 @@ export function scoreTask(cond) {
   return { pts, plus, minus, score: (pts >= 4 ? pts : pts - 2) + 2 * plus.length - 6 * minus.length };
 }
 
+/** Привязать без просмотра (решение владельца 30.11.2026): «доказан» или «на просмотр» только потому, что ответ —
+ *  рассуждение и сверять по чертежу нечего. Любое другое замечание (отметка не из условия, число не проверено,
+ *  слово без факта) — чертёж откладывается без привязки. */
+export const autoAttachable = (verdict, review = [], answer = '0') =>   // без ответа — как числовой: не привязывать
+  verdict === 'proved' || (verdict === 'review' && review.length > 0 && review.every(x => /^нет ask: ответ по чертежу не сверен$/.test(x))
+    // без ask сверять нечего — годится только ответ-рассуждение: в нём нет чисел (индексы A_1 не в счёт)
+    && !/\d/.test(String(answer).replace(/_\{?\d+\}?/g, '')));
+
 /** Решение по задаче окончательное (queued или skip): она больше не берётся. Неудачная попытка — нет. */
 export const isDecided = d => Boolean(d?.status);
 

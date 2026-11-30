@@ -75,7 +75,7 @@ async function main() {
     for (const s of [...bySub.values()].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true })))
       console.log(`${s.code.padEnd(7)} опубл. ${String(s.published).padStart(3)}  с чертежом ${String(s.attached).padStart(3)}  в работе ${String(s.queued).padStart(2)}  ещё можно ${String(slotsLeft(s)).padStart(3)}  кандидатов ${String(s.cands.filter(c => c.score > 0).length).padStart(3)}  ${s.title.slice(0, 45)}`);
     const dec = Object.values(decisions);
-    console.log(`решений: ${dec.length} (в очередь ${dec.filter(d => d.status === 'queued').length}, пропуск ${dec.filter(d => d.status === 'skip').length}); ждут просмотра ${waiting.length}`);
+    console.log(`решений: ${dec.length} (привязано ${dec.filter(d => d.status === 'attached').length}, отложено ${dec.filter(d => d.skip === 'held').length}, пропуск ${dec.filter(d => d.status === 'skip' && d.skip !== 'held').length}, в очереди ${dec.filter(d => d.status === 'queued').length}); ждут просмотра ${waiting.length}`);
     console.log(lock ? `замок: пачка ${lock.batch}, ${Math.round(lock.ageMin)} мин${lock.stale ? ' (брошен)' : ''}` : 'замка нет');
     const logFile = join(DIR, 'log.jsonl');
     if (existsSync(logFile)) for (const l of readFileSync(logFile, 'utf8').trim().split(/\r?\n/).slice(-8)) console.log('  ' + l);

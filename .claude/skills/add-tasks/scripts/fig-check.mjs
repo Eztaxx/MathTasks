@@ -1,20 +1,22 @@
 /*
- * Дорисовка чертежей, шаг 2: проверить решения модели по пачке и поставить чертежи в очередь владельца.
+ * Дорисовка чертежей, шаг 2: проверить решения модели по пачке; надёжные чертежи привязать к задачам.
  *
  *   node .claude/skills/add-tasks/scripts/fig-check.mjs <пачка> <путь к specs.mjs>            проверка
- *   node .claude/skills/add-tasks/scripts/fig-check.mjs <пачка> <путь к specs.mjs> --queue    очередь + решения, пачка закрыта
+ *   node .claude/skills/add-tasks/scripts/fig-check.mjs <пачка> <путь к specs.mjs> --queue    надёжные чертежи — на сайт, пачка закрыта
  *   node .claude/skills/add-tasks/scripts/fig-check.mjs <пачка> --failed "причина"            не вышло: пачка закрыта, задачи вернутся в отбор
  *
  * specs.mjs: export default { <id>: { cls: 'need'|'may', fig: G => ({…}) } | { skip: '<код>', why: '…' }, … } —
  * решение по каждой задаче пачки. Условие и ответ берутся из базы (только чтение), не из файла.
- * Очередь — state/batches/<пачка>/figs.json + figs/task-<id>.svg, тот же формат, что у потоков:
- * просмотр и привязка — figs.mjs владельцем (автозапуск figs.mjs не вызывает).
+ * Владелец чертежи дорисовки не просматривает (решение 30.11.2026): «доказанные» и те, где ответ — рассуждение
+ * (autoAttachable), сразу привязываются к задаче; остальные откладываются (status held) с причиной.
+ * Записи — state/batches/<пачка>/figs.json + figs/task-<id>.svg.
  */
 import { existsSync, mkdirSync, writeFileSync, copyFileSync, appendFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { STATE, ROOT, lib, fetchAll, readJson, writeJson, batchDir, releaseLock } from './common.mjs';
-import { decisionProblem, countFailure } from './fig-fill-core.mjs';
+import { decisionProblem, countFailure, autoAttachable } from './fig-fill-core.mjs';
+import { attachFig } from './fig-attach.mjs';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -85,16 +87,27 @@ async function main() {
     if (r.svg && (!row.is_published || row.condition_image)) { console.log(`#${r.id}: уже не нужен (снята или есть чертёж) — пропуск`); decisions[r.id] = { status: 'skip', skip: 'unsupported', why: 'задача изменилась', batch, date: now() }; continue; }
     if (r.svg) {
       writeFileSync(join(dir, 'figs', `task-${r.id}.svg`), r.svg);
-      queue.push({ id: r.id, verdict: r.verdict, review: r.review, status: 'queued', cls: r.cls });
-      decisions[r.id] = { status: 'queued', cls: r.cls, batch, date: now() };
+      // владелец не просматривает: надёжные — сразу на сайт, остальные — в сторону (status held, очередь не растёт)
+      let status = 'held', why = r.review.join('; '), transient = false;
+      if (autoAttachable(r.verdict, r.review, row.answer_latex)) {
+        const a = await attachFig(r.id, r.svg);
+        if (a.ok) status = 'attached'; else { why = 'привязка не прошла: ' + a.why; transient = a.transient; }
+      }
+      if (!transient) queue.push({ id: r.id, verdict: r.verdict, review: r.review, status, cls: r.cls, ...(status === 'held' ? { why } : {}) });
+      // сбой сети или сервера — не окончательно: задача вернётся в отбор (вторая такая неудача — пропуск)
+      if (transient) countFailure(decisions, [r.id], why, batch, now());
+      else decisions[r.id] = status === 'attached' ? { status: 'attached', cls: r.cls, batch, date: now() }
+        : { status: 'skip', skip: 'held', why, batch, date: now() };
+      console.log(`#${r.id}: ${status === 'attached' ? 'привязан' : 'отложен — ' + why}`);
     } else decisions[r.id] = { status: 'skip', skip: r.skip, why: r.why, batch, date: now() };
   }
   writeJson(join(dir, 'figs.json'), queue);
   copyFileSync(resolve(specsArg), join(dir, 'specs.mjs'));
   // свежее чтение: пока шла проверка, другой запуск мог записать свои решения — пишем только задачи этой пачки
   writeJson(DEC_FILE, { ...readJson(DEC_FILE, {}), ...Object.fromEntries(meta.ids.filter(id => decisions[id]).map(id => [id, decisions[id]])) });
-  close({ queued: queue.map(q => q.id), skipped: results.filter(r => !r.svg).map(r => r.id) });
-  flog({ type: 'queued', batch, grade: meta.grade, ids: queue.map(q => q.id), proved: queue.filter(q => q.verdict === 'proved').map(q => q.id), skipped: results.filter(r => !r.svg).map(r => [r.id, r.skip]) });
-  console.log(`в очереди на просмотр: ${queue.length}; пропущено: ${results.length - figsN}. Пачка ${batch} закрыта, замок снят.`);
+  const att = queue.filter(q => q.status === 'attached').map(q => q.id), held = queue.filter(q => q.status === 'held').map(q => q.id);
+  close({ attached: att, held, skipped: results.filter(r => !r.svg).map(r => r.id) });
+  flog({ type: 'done', batch, grade: meta.grade, attached: att, held, skipped: results.filter(r => !r.svg).map(r => [r.id, r.skip]) });
+  console.log(`привязано: ${att.length}; отложено: ${held.length}; пропущено: ${results.length - figsN}. Пачка ${batch} закрыта, замок снят.`);
 }
 await main();

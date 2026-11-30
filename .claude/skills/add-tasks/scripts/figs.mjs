@@ -1,5 +1,5 @@
 /*
- * Очередь чертежей потоков — для владельца; автозапуск дорисовки вызывает только --sheet-new (чтобы прислать лист).
+ * Очередь чертежей потоков — для владельца (дорисовка привязывает сама, через fig-attach.mjs, и сюда не ходит).
  *
  *   node .claude/skills/add-tasks/scripts/figs.mjs                       сколько в очереди
  *   node .claude/skills/add-tasks/scripts/figs.mjs --sheet               листы просмотра state/figs-sheet-N.html
@@ -16,12 +16,12 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { STATE, REST, H, lib, fetchAll, readJson, writeJson, batchDir, batchIds } from './common.mjs';
+import { STATE, lib, fetchAll, readJson, writeJson, batchDir, batchIds } from './common.mjs';
+import { attachFig } from './fig-attach.mjs';
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
 const listArg = flag => { const i = args.indexOf(flag); return i < 0 ? null : String(args[i + 1] || ''); };
-const STORAGE = REST.replace(/\/rest\/v1\/$/, '/storage/v1/object/');
 
 // Вся очередь: [{ batch, id, verdict, review, status }]
 const entries = [];
@@ -103,13 +103,8 @@ body{font:12px system-ui;margin:6px;background:#fff;color:#111}.grid{display:gri
     else {
       let ok = 0;
       for (const e of ready) {
-        const path = `condition/task-${e.id}-v1.svg`;
-        const up = await fetch(STORAGE + 'task-images/' + path, { method: 'POST', headers: { apikey: H.apikey, Authorization: H.Authorization, 'Content-Type': 'image/svg+xml', 'x-upsert': 'false' }, body: svgOf(e) });
-        // файл мог остаться от прошлой попытки, где не прошла ссылка: это тот же файл из очереди
-        if (!up.ok && !/exist|duplicate/i.test(await up.text())) { console.log(`  ✗ #${e.id} загрузка: ${up.status}`); continue; }
-        const patch = await fetch(REST + `tasks?id=eq.${e.id}&is_published=eq.true&condition_image=is.null`, { method: 'PATCH', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ condition_image: path }) });
-        const j = await patch.json().catch(() => null);
-        if (!patch.ok || !Array.isArray(j) || j.length !== 1) { console.log(`  ✗ #${e.id} ссылка: ${patch.status}`); continue; }
+        const r = await attachFig(e.id, svgOf(e));
+        if (!r.ok) { console.log(`  ✗ #${e.id} ${r.why}`); continue; }
         e.status = 'attached'; ok++;
         save(e.batch);   // сразу: сбой посреди цикла не должен терять уже привязанные
       }
@@ -119,5 +114,5 @@ body{font:12px system-ui;margin:6px;background:#fff;color:#111}.grid{display:gri
   }
 } else {
   const by = v => queued.filter(e => e.verdict === v).length;
-  console.log(`в очереди ${queued.length} (доказано ${by('proved')}, на просмотр ${by('review')}); привязано ${entries.filter(e => e.status === 'attached').length}, отклонено ${entries.filter(e => e.status === 'rejected').length}`);
+  console.log(`в очереди ${queued.length} (доказано ${by('proved')}, на просмотр ${by('review')}); привязано ${entries.filter(e => e.status === 'attached').length}, отложено дорисовкой ${entries.filter(e => e.status === 'held').length}, отклонено ${entries.filter(e => e.status === 'rejected').length}`);
 }

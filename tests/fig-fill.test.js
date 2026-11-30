@@ -1,6 +1,6 @@
 // Дорисовка чертежей: отбор и разбор решений (.claude/skills/add-tasks/scripts/fig-fill-core.mjs) — без базы.
 import { describe, it, expect } from 'vitest';
-import { CONFIG, inScope, slotsLeft, scoreTask, decisionProblem, isDecided, countFailure } from '../.claude/skills/add-tasks/scripts/fig-fill-core.mjs';
+import { CONFIG, inScope, slotsLeft, scoreTask, decisionProblem, isDecided, countFailure, autoAttachable } from '../.claude/skills/add-tasks/scripts/fig-fill-core.mjs';
 
 describe('fig-fill: подтемы и доля', () => {
   it('геометрия 7–9 в работе, тела и прочее — нет', () => {
@@ -38,6 +38,23 @@ describe('fig-fill: оценка кандидата', () => {
   });
   it('одна фигура с тремя точками — без плюса', () => {
     expect(s('В треугольнике $ABC$ угол $A$ равен $50^\\circ$, угол $B$ равен $60^\\circ$. Найдите угол $C$.').score).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('fig-fill: привязка без просмотра', () => {
+  it('доказанный и с ответом-рассуждением — на сайт', () => {
+    expect(autoAttachable('proved', [])).toBe(true);
+    expect(autoAttachable('review', ['нет ask: ответ по чертежу не сверен'], 'Треугольники $ABL$ и $A_1B_1L_1$ равны, поэтому $AL = A_1L_1$.')).toBe(true);
+  });
+  it('без ask и с числом в ответе — отложить: чертёж ни с чем не сверен', () => {
+    expect(autoAttachable('review', ['нет ask: ответ по чертежу не сверен'], '$\angle AOB = 40^\circ$')).toBe(false);
+    expect(autoAttachable('review', ['нет ask: ответ по чертежу не сверен'], '$\angle KOM = 180^\circ$, лучи на одной прямой')).toBe(false);
+  });
+  it('любое другое замечание или ошибка — отложить', () => {
+    expect(autoAttachable('review', ['нет ask: ответ по чертежу не сверен', 'отметка прямого угла ACB не из условия'])).toBe(false);
+    expect(autoAttachable('review', ['180° из условия не проверено фактом'])).toBe(false);
+    expect(autoAttachable('review', [])).toBe(false);
+    expect(autoAttachable('error', [])).toBe(false);
   });
 });
 
