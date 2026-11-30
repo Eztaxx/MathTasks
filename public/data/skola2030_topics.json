@@ -2409,6 +2409,11 @@
         "num": "9.8.4",
         "ru": "Правильный многоугольник",
         "lv": "Regulārs daudzstūris"
+      },
+      {
+        "num": "9.8.5",
+        "ru": "Длина дуги и площадь кругового сектора",
+        "lv": "Loka garums un riņķa sektora laukums"
       }
     ]
   },
