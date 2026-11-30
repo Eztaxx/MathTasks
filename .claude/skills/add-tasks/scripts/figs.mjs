@@ -1,8 +1,10 @@
 /*
- * Очередь чертежей потоков — только для владельца, автозапуск этот скрипт не вызывает.
+ * Очередь чертежей потоков — для владельца; автозапуск дорисовки вызывает только --sheet-new (чтобы прислать лист).
  *
  *   node .claude/skills/add-tasks/scripts/figs.mjs                       сколько в очереди
  *   node .claude/skills/add-tasks/scripts/figs.mjs --sheet               листы просмотра state/figs-sheet-N.html
+ *   node .claude/skills/add-tasks/scripts/figs.mjs --sheet-new           лист из 12 ещё не отправленных (state/figs-new-<id>.html),
+ *                                                                        их отмечает sent; единственный режим, который зовёт дорисовка
  *   node .claude/skills/add-tasks/scripts/figs.mjs --attach 101,102      сухой прогон привязки
  *   node .claude/skills/add-tasks/scripts/figs.mjs --attach proved       все «доказанные» из очереди
  *   node .claude/skills/add-tasks/scripts/figs.mjs --attach … --apply    загрузить и привязать (страж спросит)
@@ -36,15 +38,33 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const pickIds = spec => spec === 'proved' ? queued.filter(e => e.verdict === 'proved').map(e => e.id)
   : spec.split(',').map(Number).filter(Boolean);
 
-if (args.includes('--sheet')) {
-  const rows = queued.length ? await fetchAll(`tasks?select=id,is_published,condition_latex,answer_latex&id=in.(${queued.map(e => e.id).join(',')})&order=id`) : [];
+if (args.includes('--sheet') || args.includes('--sheet-new')) {
+  // --sheet-new: лист только из ещё не отправленных владельцу — когда их набралось на целый лист (12);
+  // отмечает их sent, печатает «ЛИСТ: <путь>» (его присылает запуск дорисовки). Иначе — «новых мало».
+  const NEW = args.includes('--sheet-new');
+  const list = NEW ? queued.filter(e => !e.sent) : queued;
+  if (NEW && list.length < 12) console.log(`новых чертежей ${list.length} — лист соберётся с 12`);
+  else {
+  const show = NEW ? list.slice(0, 12) : list;
+  const rows = show.length ? await fetchAll(`tasks?select=id,is_published,condition_latex,answer_latex&id=in.(${show.map(e => e.id).join(',')})&order=id`) : [];
   const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-  const cards = queued.map(e => {
+  const cards = show.map(e => {
     const r = byId[e.id] || {};
     const v = e.verdict === 'proved' ? '<b style="color:#0a7a2f">доказан</b>' : `<b style="color:#a26200">на просмотр</b>: ${esc(e.review.join('; '))}`;
     return `<div class="card"><div class="img">${svgOf(e)}</div><div class="cap"><b>#${e.id}</b> ${r.is_published ? '' : '(не опубликована) '}${v}<br>${esc(r.condition_latex)}<br><i>${esc(r.answer_latex)}</i></div></div>`;
   });
   const PER = 12;
+  if (NEW) {
+    const file = join(STATE, `figs-new-${show[0].id}.html`);
+    writeFileSync(file, `<!doctype html><meta charset="utf-8"><title>Чертежи ${show[0].id}…</title><style>
+body{font:12px system-ui;margin:6px;background:#fff;color:#111}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.card{border:1px solid #ccc;border-radius:5px;padding:4px}.img svg{width:100%;height:auto;display:block}.cap{font-size:11px;line-height:1.3;margin-top:3px}
+</style><p>Чертежи на просмотр: ${show.map(e => e.id).join(', ')}</p><div class="grid">${cards.join('')}</div>`);
+    for (const e of show) e.sent = true;
+    for (const b of new Set(show.map(e => e.batch))) save(b);
+    console.log(`ЛИСТ: ${file}`);
+    console.log(`id: ${show.map(e => e.id).join(',')}`);
+  } else {
   for (let p = 0; p * PER < cards.length; p++) {
     writeFileSync(join(STATE, `figs-sheet-${p + 1}.html`), `<!doctype html><meta charset="utf-8"><title>Чертежи ${p + 1}</title><style>
 body{font:12px system-ui;margin:6px;background:#fff;color:#111}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
@@ -52,6 +72,8 @@ body{font:12px system-ui;margin:6px;background:#fff;color:#111}.grid{display:gri
 </style><div class="grid">${cards.slice(p * PER, (p + 1) * PER).join('')}</div>`);
   }
   console.log(`в очереди ${queued.length}; листов: ${Math.ceil(cards.length / PER)} (state/figs-sheet-*.html)`);
+  }
+  }
 } else if (listArg('--reject') !== null) {
   const ids = new Set(pickIds(listArg('--reject')));
   const hit = queued.filter(e => ids.has(e.id));
