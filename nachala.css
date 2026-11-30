@@ -769,6 +769,9 @@ main#home > .nb-footer { margin-top: 96px; }
    это меньше 10 px на экране. */
 .formulas-drawer-tab, .formulas-drawer-foot .text-button { font-size: 15px; }
 .formulas-drawer-cat { height: 34px; font-size: 14px; }
+/* Панель выезжает на всю высоту, а шапка (z-index 100) лежала поверх её верха и закрывала крестик
+   «Закрыть» (30.11.2026). Панель — над шапкой, но под боковым меню (300). */
+.formulas-drawer { z-index: 150; }
 /* Старая тема красила это в тёмно-синий напрямую, мимо токенов — в «Графите» берём токены */
 html.dark :is(.formulas-drawer) { background: var(--paper); border-color: var(--rule); }
 html.dark :is(.formula-card, .formulas-drawer-tab) { background: var(--sheet); border-color: var(--rule); }

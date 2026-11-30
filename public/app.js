@@ -3269,6 +3269,10 @@ async function showSubtopic(slug) {
   else renderSidebar();
 
   fillTopicHeader(topic, sub);
+  /* Подтема оформлена как тема: задачи на досках (nachala.css, #view-list[data-nb-page="topic"]).
+     Метку ставит renderTopicHeaderMeta, а на подтеме она не вызывается — без неё задачи шли
+     голым списком (30.11.2026). */
+  document.querySelector('#view-list').dataset.nbPage = 'topic';
 
   renderSubtopicNav(topic, sub.id);
   listTasks.innerHTML = `<p class="empty-state">${tr('state_loading_tasks')}</p>`;
