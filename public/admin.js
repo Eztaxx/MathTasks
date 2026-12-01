@@ -763,7 +763,7 @@
     }
 
     topicList.innerHTML = filtered.map(topic => {
-      const count = taskIndex.filter(task => task.topic_id === topic.id).length;
+      const count = taskIndex.filter(task => task.topic_id === topic.id && !isPaperTask(task)).length;
       /* Класс — глобальный контекст сайта: тему без него посетитель увидит
          только в режиме «Все классы», поэтому предупреждаем прямо в списке. */
       const warning = topic.grade ? '' : '<span class="admin-warn">не видна в меню при выбранном классе</span>';
@@ -849,8 +849,9 @@
     const deleteId = String(topicId);
     const topic = topics.find(item => String(item.id) === deleteId);
     if (!topic) return false;
-    const count = getTopicTaskCount(deleteId);
-    const note = count ? ` Задачи этой темы (${count}) останутся, но потеряют привязку.` : ' Задач в ней нет.';
+    // Здесь считаем и задания контрольных: удаление темы касается и их.
+    const count = taskIndex.filter(task => String(task.topic_id) === deleteId).length;
+    const note = count ? ` Задачи этой темы (${count}, вместе с заданиями контрольных) останутся, но потеряют привязку.` : ' Задач в ней нет.';
     if (!confirm(`Удалить тему «${topic.title}»?${note}`)) return false;
     const { error } = await db.from('topics').delete().eq('id', deleteId);
     if (error) { topicSuccess.textContent = 'Ошибка: ' + error.message; return false; }
@@ -2320,6 +2321,7 @@ ${JSON.stringify(texts)}`;
     const counts = { grade: new Map(), topic: new Map(), sub: new Map() };
     const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
     for (const task of taskIndex) {
+      if (isPaperTask(task)) continue;   // задания контрольных — в разделе «Работы»
       const g = parseFormGrade(task.grade) ?? topicGrade.get(String(task.topic_id)) ?? null;
       if (g !== null) bump(counts.grade, g);
       if (task.topic_id) bump(counts.topic, String(task.topic_id));
@@ -2874,7 +2876,7 @@ ${JSON.stringify(texts)}`;
     const rows = [
       ['id в базе', task ? '#' + task.id : 'появится после сохранения'],
       ['Номер в теме', task && isPaperTask(task) ? 'нет: задание контрольной' : (task && !task.is_published ? 'нет: у черновика номера нет, он появится при публикации' : (Number(taskForm.elements.position?.value) > 0 ? taskForm.elements.position.value : 'в конец своей подтемы'))],
-      ['Статус', task ? (task.is_published ? 'опубликована' : (isPaperTask(task) ? 'задание контрольной: в решебнике его нет, видно только внутри работы' : 'черновик, на проверке')) : 'новая, ещё не сохранена'],
+      ['Статус', task ? (task.is_published ? 'опубликована' : (isPaperTask(task) ? 'задание контрольной (в решебнике его нет): ' + ((paperOfTask.get(Number(task.id)) || []).map(p => p.title + (p.is_published ? '' : ' — снята')).join('; ') || 'работа') : 'черновик, на проверке')) : 'новая, ещё не сохранена'],
       ['Ввод ответа', !answer ? 'ответа нет' : (!checkable ? 'самопроверка: автоматом не сверить' : (fields.length ? fields.length + ' поля' : (lib?.answerLabelMarkup?.(answer) ? 'одно поле с подписью' : 'одно поле, ответ строкой')))],
       ['Латышская версия', (conditionInputLv?.value || '').trim() ? 'есть' : 'нет'],
       ['Чертёж', images.condition.current || images.solution.current ? 'есть' : 'нет'],
@@ -3479,14 +3481,29 @@ ${JSON.stringify(texts)}`;
   const paperTaskIds = new Set();
   let paperTaskIdsReady = false;
   const isPaperTask = task => Boolean(task) && task.is_published === false && !task.subtopic_id && paperTaskIds.has(Number(task.id));
+  // Задание → его работы (id, название, на сайте ли): подпись «в контрольной: …» в каталоге и редакторе.
+  const paperOfTask = new Map();
   async function loadPaperTaskIds() {
-    const { data, error } = await window.MathTasksLib.fetchAllRows(() => db.from('exam_paper_items').select('task_id').order('id'));
+    const { data, error } = await window.MathTasksLib.fetchAllRows(() => db.from('exam_paper_items').select('task_id,paper_id').order('id'));
     // Не загрузился — старому набору не верим: нумерация темы откажется работать, пока список не прочитается.
     if (error) { paperTaskIdsReady = false; return; }
     paperTaskIds.clear();
     (data || []).forEach(item => paperTaskIds.add(Number(item.task_id)));
     paperTaskIdsReady = true;
+    const { data: papers } = await db.from('exam_papers').select('id,title,is_published').order('id');
+    const byId = new Map((papers || []).map(p => [Number(p.id), p]));
+    paperOfTask.clear();
+    (data || []).forEach(item => {
+      const p = byId.get(Number(item.paper_id));
+      if (p) paperOfTask.set(Number(item.task_id), [...(paperOfTask.get(Number(item.task_id)) || []), p]);
+    });
   }
+  /** «в контрольной: Kontroldarbs: … (A variants)» — ссылкой на раздел работ. */
+  const paperRefHtml = taskId => {
+    const list = paperOfTask.get(Number(taskId)) || [];
+    if (!list.length) return '';
+    return `<a class="adm-paper-ref" href="#papers" title="Открыть раздел «Работы»">в контрольной: ${list.map(p => escapeHtml(p.title) + (p.is_published ? '' : ' (снята)')).join('; ')}</a>`;
+  };
 
   const siblingsOf = topicId => taskIndex.filter(task => (task.topic_id ?? null) === (topicId ?? null) && !isPaperTask(task));
 
@@ -3582,7 +3599,7 @@ ${JSON.stringify(texts)}`;
      списки тем сортировались режимом с экрана «Темы». */
   function sortTopicsByFilter(list) {
     const mode = topicFilterSort?.value || 'grade';
-    const taskCount = topic => taskIndex.filter(t => t.topic_id === topic.id).length;
+    const taskCount = topic => taskIndex.filter(t => t.topic_id === topic.id && !isPaperTask(t)).length;
     const copy = [...list];
     switch (mode) {
       case 'title':
@@ -3658,12 +3675,8 @@ ${JSON.stringify(texts)}`;
     return tasks.filter(task => {
       const idMatch = Boolean(query) && /^\d+$/.test(idQuery) && String(task.id) === idQuery;
       if (query && !idMatch && !searchText(task).includes(plainQuery)) return false;
-      // Задания контрольных — только в своём отборе (или по точному номеру #id).
-      if (statusVal === 'paper') {
-        if (!isPaperTask(task)) return false;
-      } else if (isPaperTask(task) && !idMatch) {
-        return false;
-      }
+      // Задания контрольных живут в разделе «Работы»; в каталоге — только по точному номеру #id.
+      if (isPaperTask(task) && !idMatch) return false;
       if (gradeVal !== null) {
         const taskGrade = parseFormGrade(task.grade ?? topics.find(t => t.id === task.topic_id)?.grade);
         if (taskGrade !== gradeVal) return false;
@@ -3784,6 +3797,7 @@ ${JSON.stringify(texts)}`;
           <button class="adm-ttitle" type="button" data-edit-task="${task.id}" title="Открыть в редакторе">${escapeHtml(title)}</button>
           <div class="adm-tcond" title="${escapeHtml(snippet)}">${escapeHtml(snippet) || '—'}</div>
           ${flags ? `<div class="adm-tflags">${flags}</div>` : ''}
+          ${isPaperTask(task) ? `<div class="adm-tflags">${paperRefHtml(task.id)}</div>` : ''}
         </div>
         <div class="adm-ttopic" title="${escapeHtml(subText ? `${topicText} · ${subText}` : topicText)}"><span>${escapeHtml(topicText)}</span>${subText ? `<small>${escapeHtml(subText)}</small>` : ''}</div>
         <div class="adm-tgrade">${grade ? `${grade}. klase` : '—'}</div>
@@ -3819,9 +3833,9 @@ ${JSON.stringify(texts)}`;
     /* До загрузки списка числа берём из указателя задач — в нём нет
        латышского условия, поэтому «Без LV» показываем только после загрузки. */
     const source = tasksLoaded ? tasks : taskIndex;
-    const counts = { all: 0, draft: 0, published: 0, no_lv: tasksLoaded ? 0 : '', no_label: tasksLoaded ? 0 : '', paper: 0 };
+    const counts = { all: 0, draft: 0, published: 0, no_lv: tasksLoaded ? 0 : '', no_label: tasksLoaded ? 0 : '' };
     for (const task of source) {
-      if (isPaperTask(task)) { counts.paper++; continue; }
+      if (isPaperTask(task)) continue;   // задания контрольных — в разделе «Работы»
       counts.all++;
       if (task.is_published) counts.published++;
       else counts.draft++;
@@ -7343,6 +7357,8 @@ ${JSON.stringify(texts)}`;
   const paperView = document.querySelector('.adm-view[data-view="papers"]');
   let papers = [];
   let paperTab = 'cw';
+  let paperStatus = '';            // '' — все, 'live' — на сайте, 'off' — сняты
+  const paperOpen = new Set();     // работы, у которых раскрыт список заданий
   let paperDraft = null;
   let paperFound = new Map();
   let paperSearchTimer = null;
@@ -7440,6 +7456,18 @@ ${JSON.stringify(texts)}`;
     renderPapers();
   }
 
+  // Класс контрольной — по её темам (у exam_papers колонки класса нет); экзамен — по уровню.
+  const paperGrade = paper => {
+    const grades = paperTopicIds(paper).map(id => Number(topics.find(t => t.id === id)?.grade)).filter(Boolean);
+    return grades.length ? Math.min(...grades) : 0;
+  };
+  const paperGroupName = paper => paper.kind === 'cw'
+    ? (paperGrade(paper) ? paperGradeName(paperGrade(paper)) : 'Без темы')
+    : paperLevelName(paper.level);
+  // «Kontroldarbs: Statistika (A variants)» → вариант A
+  const paperVariant = paper => (String(paper.title || '').match(/\(([A-ZĀ-Ž])\s+variants?\)|(?:^|\s)вариант\s+([A-ZА-Я])(?=$|[\s)])/i) || []).slice(1).find(Boolean) || '';
+  const paperStatusOk = paper => paperStatus === 'live' ? paper.is_published : paperStatus === 'off' ? !paper.is_published : true;
+
   function renderPapers() {
     const list = byId('paper-list');
     if (!list) return;
@@ -7448,27 +7476,74 @@ ${JSON.stringify(texts)}`;
     paperView?.querySelectorAll('[data-paper-count]').forEach(el => {
       el.textContent = counts[el.dataset.paperCount] || '';
     });
-    const shown = papers.filter(paper => (paper.kind === 'cw' ? 'cw' : 'exam') === paperTab);
+    const navCount = byId('adm-count-papers');
+    if (navCount) navCount.textContent = papers.length ? String(papers.filter(p => p.is_published).length) : '';
+    const ofTab = papers.filter(paper => (paper.kind === 'cw' ? 'cw' : 'exam') === paperTab);
+    paperView?.querySelectorAll('[data-paper-status]').forEach(btn => {
+      const on = btn.dataset.paperStatus === paperStatus;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+      const n = btn.querySelector('.adm-seg-n');
+      const st = btn.dataset.paperStatus;
+      if (n) n.textContent = String(ofTab.filter(p => st === 'live' ? p.is_published : st === 'off' ? !p.is_published : true).length);
+    });
+    const shown = ofTab.filter(paperStatusOk);
     if (!shown.length) {
-      list.innerHTML = paperTab === 'cw'
-        ? '<p class="adm-empty">Контрольных пока нет. Сайт собирает контрольную темы сам, пока здесь пусто.</p>'
-        : '<p class="adm-empty">Экзаменов пока нет. Сайт собирает случайный вариант уровня сам, пока здесь пусто.</p>';
+      list.innerHTML = paperStatus
+        ? '<p class="adm-empty">Таких работ нет.</p>'
+        : paperTab === 'cw'
+          ? '<p class="adm-empty">Контрольных пока нет. Сайт собирает контрольную темы сам, пока здесь пусто.</p>'
+          : '<p class="adm-empty">Экзаменов пока нет. Сайт собирает случайный вариант уровня сам, пока здесь пусто.</p>';
       return;
     }
     const base = paperTab === 'cw' ? '/control-work/' : '/exam/';
-    list.innerHTML = shown.map(paper => `
-      <div class="adm-paper-row">
+    // Группы: класс (или уровень экзамена), внутри — по названию, варианты A/B/C подряд.
+    const sorted = shown.slice().sort((a, b) => (paperGrade(a) || 99) - (paperGrade(b) || 99)
+      || paperGroupName(a).localeCompare(paperGroupName(b))
+      || String(a.title || '').localeCompare(String(b.title || ''), 'lv'));
+    let group = null;
+    list.innerHTML = sorted.map(paper => {
+      const name = paperGroupName(paper);
+      const head = name !== group ? `<h3 class="adm-paper-group">${escapeHtml(name)}</h3>` : '';
+      group = name;
+      const n = (paper.exam_paper_items || []).length;
+      const variant = paperVariant(paper);
+      const open = paperOpen.has(paper.id);
+      return `${head}
+      <div class="adm-paper-row${paper.is_published ? '' : ' is-off'}">
         <div class="adm-paper-main">
-          <strong>${escapeHtml(paper.title || 'Без названия')}</strong>
-          <span>${escapeHtml(paperTargetName(paper))} · заданий: ${(paper.exam_paper_items || []).length} · ${paper.minutes} мин · <a href="${base}${escapeHtml(paper.slug)}" target="_blank" rel="noopener">${base}${escapeHtml(paper.slug)}</a></span>
+          <strong>${variant ? `<span class="adm-paper-variant">${escapeHtml(variant)}</span>` : ''}${escapeHtml(paper.title || 'Без названия')}</strong>
+          <span>${escapeHtml(paperTargetName(paper))} · заданий: ${n} · ${paper.minutes} мин · <a href="${base}${escapeHtml(paper.slug)}" target="_blank" rel="noopener">${base}${escapeHtml(paper.slug)}</a></span>
         </div>
         <div class="adm-paper-actions">
-          <span class="adm-paper-state ${paper.is_published ? 'is-live' : ''}">${paper.is_published ? 'опубликована' : 'черновик'}</span>
+          <span class="adm-paper-state ${paper.is_published ? 'is-live' : ''}">${paper.is_published ? 'на сайте' : 'снята с сайта'}</span>
+          <button type="button" class="adm-btn soft" data-paper-tasks="${paper.id}" aria-expanded="${open}">${open ? 'Скрыть задания' : 'Задания'}</button>
           <button type="button" class="adm-btn soft" data-paper-edit="${paper.id}">Изменить</button>
           <button type="button" class="adm-btn soft" data-paper-copy="${paper.id}">Дублировать</button>
           <button type="button" class="adm-link-btn" data-paper-delete="${paper.id}">Удалить</button>
         </div>
-      </div>`).join('');
+        ${open ? `<div class="adm-paper-tasklist" id="paper-tasklist-${paper.id}"><p class="adm-empty">Загружаем…</p></div>` : ''}
+      </div>`;
+    }).join('');
+    for (const id of paperOpen) fillPaperTaskList(id);
+  }
+
+  // Задания работы — прямо в списке работ, с кнопкой «Правка» (обычный редактор задачи).
+  async function fillPaperTaskList(id) {
+    const paper = papers.find(item => item.id === Number(id));
+    if (!byId('paper-tasklist-' + id) || !paper) return;
+    const items = await loadPaperItemTasks(paperSortedItems(paper));
+    const box = byId('paper-tasklist-' + id);
+    if (!box) return;   // список успели перерисовать
+    box.innerHTML = items.length ? items.map((item, index) => {
+      const flags = taskFlags(item.task);
+      return `<div class="adm-paper-item">
+        <span class="adm-paper-index">${index + 1}</span>
+        <span class="adm-paper-task">${escapeHtml(taskLine(item.task))}${flags.length ? ` <span class="adm-paper-flags">${escapeHtml(flags.join(' · '))}</span>` : ''}</span>
+        <span class="adm-paper-part">#${item.task_id}${(item.part || 1) > 1 ? ' · часть ' + item.part : ''}</span>
+        ${item.task ? `<button type="button" class="adm-rowbtn edit" data-paper-task-open="${item.task_id}">Правка</button>` : ''}
+      </div>`;
+    }).join('') : '<p class="adm-empty">Заданий нет.</p>';
   }
 
   function fillPaperSelects() {
@@ -7861,18 +7936,47 @@ ${JSON.stringify(texts)}`;
     }
     paperNote('Сохранено.');
     await loadPapers();
+    await loadPaperTaskIds();
     closePaperEditor();
   }
 
   async function deletePaper(id) {
     const paper = papers.find(item => item.id === Number(id));
     if (!paper) return;
-    if (!confirm('Удалить работу «' + (paper.title || 'без названия') + '»? Задания останутся на месте.')) return;
+    /* Свои задания работы (черновик без подтемы, ни в какой другой работе) удаляются вместе с ней:
+       иначе они становятся обычными черновиками и попадают в очередь «Проверка». Задачи решебника
+       остаются. Если работу уже сдавали ученики — задания оставляем: по ним смотрят результаты. */
+    const inOther = new Set(papers.filter(p => p.id !== paper.id).flatMap(p => (p.exam_paper_items || []).map(i => Number(i.task_id))));
+    const itemIds = (paper.exam_paper_items || []).map(i => Number(i.task_id)).filter(tid => !inOther.has(tid));
+    const { data: own, error: ownError } = itemIds.length
+      ? await db.from('tasks').select('id,condition_image,solution_image').in('id', itemIds).eq('is_published', false).is('subtopic_id', null)
+      : { data: [], error: null };
+    const ownRows = ownError ? [] : (own || []);
+    const ownIds = ownRows.map(row => Number(row.id));
+    const { count: sent, error: sentError } = await db.from('cw_submissions').select('id', { count: 'exact', head: true }).eq('paper_id', paper.id);
+    // не прочитали сдачи — не рискуем: задания оставляем
+    const keep = Boolean(sent) || Boolean(sentError);
+    const what = !ownIds.length ? 'Задачи решебника в ней останутся на месте.'
+      : keep ? `Её задания (${ownIds.length}) останутся: ${sentError ? 'не удалось проверить, сдавали ли её' : 'её уже сдавали ученики (' + sent + ')'} — по ним смотрят результаты. Они станут черновиками в очереди «Проверка»: не публикуйте их.`
+        : `Вместе с ней удалятся её ${ownIds.length} заданий (только этой работы; задачи решебника останутся).`;
+    if (!confirm('Удалить работу «' + (paper.title || 'без названия') + '»? ' + what)) return;
     const { error } = await db.from('exam_papers').delete().eq('id', paper.id);
     if (error) {
       alert('Не удалилось: ' + error.message);
       return;
     }
+    if (ownIds.length && !keep) {
+      const { data: gone, error: taskError } = await db.from('tasks').delete().in('id', ownIds).eq('is_published', false).is('subtopic_id', null).select('id');
+      if (taskError) alert('Работа удалена, а её задания — нет: ' + taskError.message);
+      else {
+        const goneIds = new Set((gone || []).map(row => Number(row.id)));
+        if (goneIds.size < ownIds.length) alert(`Работа удалена; удалилось заданий ${goneIds.size} из ${ownIds.length}.`);
+        // чертежи удалённых заданий — из хранилища, как при удалении задачи
+        for (const row of ownRows) if (goneIds.has(Number(row.id))) { await removeFile(row.condition_image); await removeFile(row.solution_image); }
+      }
+    }
+    paperOpen.delete(paper.id);
+    await refreshTasks();   // указатель, список работ заданий и каталог — без «призраков» удалённых заданий
     if (paperDraft?.id === paper.id) closePaperEditor();
     await loadPapers();
   }
@@ -7903,6 +8007,20 @@ ${JSON.stringify(texts)}`;
       const topicId = Number(dropTopic.dataset.paperTopicRemove);
       paperDraft.topic_ids = paperDraft.topic_ids.filter(id => id !== topicId);
       renderPaperTopicChips();
+      return;
+    }
+    const status = target.closest('[data-paper-status]');
+    if (status) { paperStatus = status.dataset.paperStatus || ''; renderPapers(); return; }
+    const toggle = target.closest('[data-paper-tasks]');
+    if (toggle) {
+      const id = Number(toggle.dataset.paperTasks);
+      if (paperOpen.has(id)) paperOpen.delete(id); else paperOpen.add(id);
+      renderPapers();
+      return;
+    }
+    const openTask = target.closest('[data-paper-task-open]');
+    if (openTask) {
+      fetchFullRow('tasks', openTask.dataset.paperTaskOpen).then(full => { if (full) setTaskMode(full); });
       return;
     }
     const edit = target.closest('[data-paper-edit]');
@@ -8157,14 +8275,16 @@ ${JSON.stringify(texts)}`;
     if (!shell || !adminAppStarted || !db) return;
     const email = byId('admin-email')?.textContent.trim() || '';
     setShellText('#adm-avatar', email ? email[0] : '·');
+    if (!paperTaskIdsReady) await loadPaperTaskIds();
     loadNoCheckList();
     loadBackupStatus();
+    loadPaperStat();
     const [noLv, drafts] = await Promise.all([
-      db.from('tasks').select('id', { count: 'exact', head: true }).or('condition_latex_lv.is.null,condition_latex_lv.eq.'),
+      window.MathTasksLib.fetchAllRows(() => db.from('tasks').select('id,subtopic_id,is_published').or('condition_latex_lv.is.null,condition_latex_lv.eq.').order('id')),
       db.from('tasks').select('id,title,topic_id,subtopic_id,grade,condition_latex_lv,is_published')
         .eq('is_published', false).order('created_at', { ascending: false }).limit(40)
     ]);
-    setShellText('#adm-stat-nolv', noLv.error ? '—' : (noLv.count ?? '—'));
+    setShellText('#adm-stat-nolv', noLv.error ? '—' : (noLv.data || []).filter(row => !isPaperTask(row)).length);
     const peek = byId('adm-queue-peek');
     if (!peek) return;
     if (drafts.error) {
@@ -8191,11 +8311,22 @@ ${JSON.stringify(texts)}`;
   /* Задачи без автопроверки: ответа нет или он записан так, что его не
      сверить, а вариантов для проверки нет. У ученика вместо поля ответа
      будет самопроверка. Список на «Обзоре» — чтобы такие задачи доделать. */
+  // Карточка «Контрольные на сайте» на «Обзоре»: опубликовано / снято.
+  async function loadPaperStat() {
+    const { data, error } = await db.from('exam_papers').select('id,is_published').order('id');
+    if (error) { setShellText('#adm-stat-papers', '—'); return; }
+    const live = (data || []).filter(p => p.is_published).length;
+    setShellText('#adm-stat-papers', live);
+    setShellText('#adm-stat-papers-note', `снято: ${(data || []).length - live} · к работам →`);
+    const navCount = byId('adm-count-papers');
+    if (navCount) navCount.textContent = String(live);
+  }
+
   async function loadNoCheckList() {
     const list = byId('adm-nocheck-list');
     const lib = window.MathTasksLib;
     if (!list || !lib?.fetchAllRows || !lib.isTaskAutoCheckable) return;
-    const cols = ['id', 'title', 'topic_id', 'grade', 'answer_latex', 'answer_latex_lv'];
+    const cols = ['id', 'title', 'topic_id', 'subtopic_id', 'is_published', 'grade', 'answer_latex', 'answer_latex_lv'];
     if (answerCheckReady) cols.push('answer_check', 'answer_check_lv');
     const { data, error } = await lib.fetchAllRows(() => db.from('tasks').select(cols.join(',')).order('id'));
     if (error) {
@@ -8205,6 +8336,7 @@ ${JSON.stringify(texts)}`;
     }
     const rows = [];
     for (const row of data || []) {
+      if (isPaperTask(row)) continue;   // задания контрольных проверяет add-papers
       const ru = (row.answer_latex || '').trim();
       const lv = (row.answer_latex_lv || '').trim();
       let reason = '';

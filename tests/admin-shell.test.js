@@ -57,10 +57,31 @@ describe('каркас админки: меню и экраны', () => {
 
   it('каждый сегмент статуса в каталоге есть среди значений фильтра статуса', () => {
     const segs = [...html.matchAll(/data-seg-status="([\w-]*)"/g)].map(m => m[1]);
-    expect(segs).toEqual(['', 'draft', 'published', 'no_lv', 'no_label', 'paper']);
+    // Задания контрольных — в разделе «Работы», а не отбором каталога.
+    expect(segs).toEqual(['', 'draft', 'published', 'no_lv', 'no_label']);
     const select = html.match(/<select id="task-filter-status"[\s\S]*?<\/select>/)[0];
     const values = [...select.matchAll(/value="([\w-]*)"/g)].map(m => m[1]);
     expect(segs.filter(v => !values.includes(v))).toEqual([]);
+  });
+
+  it('контрольные — отдельной группой меню: работы, результаты, счётчик и фильтр статуса', () => {
+    const nav = html.match(/<nav class="adm-nav">[\s\S]*?<\/nav>/)[0];
+    const group = nav.slice(nav.indexOf('>Контрольные</div>'));
+    expect(group).toContain('href="#papers"');
+    expect(group).toContain('href="#results"');
+    expect(group).toContain('id="adm-count-papers"');
+    expect(html).not.toContain('<option value="paper">');
+    for (const v of ['', 'live', 'off']) expect(html).toContain(`data-paper-status="${v}"`);
+    expect(html).toContain('id="adm-stat-papers"');
+  });
+
+  it('счётчики админки не считают задания контрольных', () => {
+    const js = readFileSync('public/admin.js', 'utf8');
+    const body = name => js.slice(js.indexOf(name), js.indexOf(name) + 1500);
+    expect(body('function countPlaces()')).toContain('isPaperTask');
+    expect(body('async function loadNoCheckList()')).toContain('isPaperTask');
+    expect(body("setShellText('#adm-stat-nolv'")).toContain('isPaperTask');
+    expect(js).not.toContain("statusVal === 'paper'");
   });
 
   it('список классов в пикере включает все 12 классов', () => {

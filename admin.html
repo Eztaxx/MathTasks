@@ -57,7 +57,8 @@
             <a class="adm-nav-item" href="#tasks" data-view-link="tasks"><span>Каталог задач</span><span class="adm-count plain" id="adm-count-tasks"></span></a>
             <a class="adm-nav-item" href="#ai" data-view-link="ai"><span>Генератор задач</span></a>
             <a class="adm-nav-item" href="#catalog" data-view-link="catalog"><span>Разделы, темы, подтемы</span></a>
-            <a class="adm-nav-item" href="#papers" data-view-link="papers"><span>Работы</span></a>
+            <div class="adm-nav-group">Контрольные</div>
+            <a class="adm-nav-item" href="#papers" data-view-link="papers"><span>Работы</span><span class="adm-count plain" id="adm-count-papers"></span></a>
             <a class="adm-nav-item" href="#results" data-view-link="results"><span>Результаты учеников</span></a>
           </nav>
           <div class="adm-side-foot">
@@ -85,6 +86,7 @@
                 <div class="adm-stat"><div class="adm-stat-label">Опубликовано</div><div class="adm-stat-value" id="adm-stat-published">—</div><div class="adm-stat-note">видно на сайте</div></div>
                 <a class="adm-stat" href="#tasks" data-status-filter="no_lv"><div class="adm-stat-label">Без перевода LV</div><div class="adm-stat-value" id="adm-stat-nolv">—</div><div class="adm-stat-note">показать в каталоге →</div></a>
                 <div class="adm-stat" role="button" tabindex="0" data-scroll-nocheck><div class="adm-stat-label">Без автопроверки</div><div class="adm-stat-value" id="adm-stat-nocheck">—</div><div class="adm-stat-note">к списку ↓</div></div>
+                <a class="adm-stat" href="#papers"><div class="adm-stat-label">Контрольные на сайте</div><div class="adm-stat-value" id="adm-stat-papers">—</div><div class="adm-stat-note" id="adm-stat-papers-note">к работам →</div></a>
               </div>
               <section class="adm-panel">
                 <div class="adm-panel-head"><h2>Ближайшее в очереди</h2><a href="#review">Открыть проверку</a></div>
@@ -244,6 +246,11 @@
                 <div class="adm-seg" id="paper-tabs" role="group" aria-label="Тип работы">
                   <button type="button" class="adm-seg-btn is-active" data-paper-tab="cw">Контрольные <span class="adm-seg-n" data-paper-count="cw"></span></button>
                   <button type="button" class="adm-seg-btn" data-paper-tab="exam">Экзамены <span class="adm-seg-n" data-paper-count="exam"></span></button>
+                </div>
+                <div class="adm-seg" id="paper-status-seg" role="group" aria-label="Статус работ">
+                  <button type="button" class="adm-seg-btn is-active" data-paper-status="">Все <span class="adm-seg-n"></span></button>
+                  <button type="button" class="adm-seg-btn" data-paper-status="live">На сайте <span class="adm-seg-n"></span></button>
+                  <button type="button" class="adm-seg-btn" data-paper-status="off">Сняты <span class="adm-seg-n"></span></button>
                 </div>
 
                 <section class="adm-panel">
@@ -1205,7 +1212,6 @@
               <button type="button" class="adm-seg-btn" data-seg-status="published">Опубликованы <span class="adm-seg-n" data-seg-count="published"></span></button>
               <button type="button" class="adm-seg-btn" data-seg-status="no_lv">Без LV <span class="adm-seg-n" data-seg-count="no_lv"></span></button>
               <button type="button" class="adm-seg-btn" data-seg-status="no_label" title="Ответ — голое значение: ученик не видит, что вписывать">Без подписи ответа <span class="adm-seg-n" data-seg-count="no_label"></span></button>
-              <button type="button" class="adm-seg-btn adm-seg-apart" data-seg-status="paper" title="Задания контрольных и экзаменов — отдельно от задач решебника: не черновики, в решебнике их нет, номера в теме нет; ученик видит их только внутри работы">Задания контрольных <span class="adm-seg-n" data-seg-count="paper"></span></button>
             </div>
             <label class="admin-filter-field">
               <span>Класс / курс</span>
@@ -1251,7 +1257,6 @@
                 <option value="without_image">Без чертежей</option>
                 <option value="no_lv">Без перевода LV</option>
                 <option value="no_label">Без подписи ответа</option>
-                <option value="paper">Задания контрольных</option>
               </select>
             </label>
             <span class="admin-filter-count" id="task-filter-count"></span>
@@ -1332,6 +1337,6 @@
   <script src="/client.js?v=20260929-2"></script>
   <script src="/ai-generator.js?v=20260913-8"></script>
   <script src="/cw-review.js?v=20261126-1"></script>
-  <script src="/admin.js?v=20261130-1"></script>
+  <script src="/admin.js?v=20261201-1"></script>
 </body>
 </html>
