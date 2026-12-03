@@ -156,105 +156,6 @@
   };
 
 
-  /* ── Числовой ответ выражением ──────────────────────────────────────
-     Ученик вправе написать не готовое число, а то, что у него вышло:
-     «2^5», «√16», «sqrt(16)», «∛27», «12/4», «2·3», «5²». Свой разбор, а
-     не eval: 'unsafe-eval' в CSP закрыт, и чужой текст исполнять незачем.
-     Что разобрать не удалось — NaN, и ответ считается неверным, как раньше. */
-  function evalNumeric(raw) {
-    if (raw === null || raw === undefined) return NaN;
-    const text = String(raw).trim();
-    if (!text) return NaN;
-    // Обычное число — без разбора: и быстрее, и поведение точно прежнее.
-    const plain = Number(text.replace(/−|–|—/g, '-').replace(',', '.'));
-    if (Number.isFinite(plain)) return plain;
-
-    const s = text
-      .replace(/\s+/g, '')
-      .replace(/[−–—]/g, '-')
-      .replace(/,/g, '.')
-      .replace(/\*\*/g, '^')
-      .replace(/[⁰¹²³⁴-⁹⁻]+/g, m => '^' + [...m].map(ch => SUPERSCRIPT_MAP[ch] || '').join(''))
-      .replace(/[·×∙]/g, '*')
-      .replace(/[:÷]/g, '/')
-      .replace(/sqrt/gi, '√')
-      .replace(/cbrt/gi, '∛');
-    if (!/^[0-9.+\-*/^()|√∛]+$/.test(s)) return NaN;
-
-    let i = 0;
-    const at = () => s[i];
-    const eat = ch => (s[i] === ch ? (i++, true) : false);
-    const starts = ch => ch !== undefined && (/[0-9.(√∛|]/.test(ch));
-
-    // atom: число, скобки, корень, модуль
-    function atom() {
-      if (eat('(')) {
-        const v = expr();
-        if (!eat(')')) return NaN;
-        return v;
-      }
-      if (eat('|')) {
-        const v = expr();
-        if (!eat('|')) return NaN;
-        return Math.abs(v);
-      }
-      if (eat('√')) {
-        const v = atom();
-        return v < 0 ? NaN : Math.sqrt(v);
-      }
-      if (eat('∛')) {
-        return Math.cbrt(atom());
-      }
-      const start = i;
-      while (at() !== undefined && /[0-9.]/.test(at())) i++;
-      if (i === start) return NaN;
-      const num = Number(s.slice(start, i));
-      return Number.isFinite(num) ? num : NaN;
-    }
-
-    // Степень правее основания и правоассоциативна: 2^3^2 = 2^9
-    function power() {
-      const base = atom();
-      if (!eat('^')) return base;
-      return base ** unary();
-    }
-
-    function unary() {
-      if (eat('-')) return -unary();
-      if (eat('+')) return unary();
-      return power();
-    }
-
-    /* Знак умножения можно не писать: «2√9» — это 2·√9, как в учебнике.
-       После числа подряд второе число не ставим: «2 3» — это не пример. */
-    function term() {
-      let v = unary();
-      for (;;) {
-        if (eat('*')) v *= unary();
-        else if (eat('/')) v /= unary();
-        else if (/[(√∛]/.test(at() || '')) v *= unary();
-        else break;
-      }
-      return v;
-    }
-
-    function expr() {
-      let v = term();
-      for (;;) {
-        if (eat('+')) v += term();
-        else if (eat('-')) v -= term();
-        else break;
-      }
-      return v;
-    }
-
-    if (!starts(at()) && !/[+-]/.test(at() || '')) return NaN;
-    const value = expr();
-    // Остался хвост — значит запись не разобрана целиком.
-    if (i !== s.length) return NaN;
-    return Number.isFinite(value) ? value : NaN;
-  }
-
   // Парсинг алгебраического одночлена (поддерживает x^5, x⁵, 6x^7, -2x, 5, 1/x^2, x^-2, x**3)
   function parseAlgebraicTerm(str) {
     if (!str || typeof str !== 'string') return null;
@@ -1697,10 +1598,38 @@
    * Проверка ответа пользователя
    * Возвращает { isCorrect: boolean, expectedDisplay: string, userNormalized: string }
    */
+  /* ── Ответ на числовой пример — только готовое число ──────────────────
+     Раньше ответ разбирался как выражение, и «45+31» на пример «45 + 31»
+     засчитывался: ученик мог переписать пример вместо ответа (04.12.2026).
+     Для целых, десятичных и обыкновенных дробей теперь принимаем только
+     запись результата: число, дробь a/b или смешанное число «1 3/20».
+     Выражения («√2/2», «2^x») остаются у своих проверок в CHECKERS. */
+  const PLAIN_NUMBER = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
+  const PLAIN_FRACTION = /^[+-]?\d+\/[+-]?\d+$/;
+  const MIXED_NUMBER = /^\s*([+\-−–—]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\s*$/;
+
+  // Смешанное число «1 3/20» → значение; иначе null.
+  function mixedNumberValue(raw) {
+    const m = MIXED_NUMBER.exec(String(raw || ''));
+    if (!m) return null;
+    const whole = Number(m[2]);
+    const num = Number(m[3]);
+    const den = Number(m[4]);
+    if (!den || num >= den) return null;
+    const value = whole + num / den;
+    return m[1] && m[1] !== '+' ? -value : value;
+  }
+
   function checkAnswer(question, userInput) {
     if (question && CHECKERS[question.type]) return CHECKERS[question.type](question, userInput);
     if (!userInput || !userInput.trim()) {
       return { isCorrect: false, expectedDisplay: question.answer, userNormalized: '' };
+    }
+    /* Всё, что не одночлен (algebra) и не своя проверка из CHECKERS, — числовой
+       ответ: строгая проверка по умолчанию, чтобы новый генератор без типа не
+       вернул старую лазейку. */
+    if (question.type !== 'algebra' && !/[a-z]/i.test(String(question.answer))) {
+      return checkNumericResult(question, userInput);
     }
     /* «sqrt» и «cbrt» сводим к знакам сразу: иначе ответ с буквами уходит в
        разбор одночлена и не считается числом. */
@@ -1740,85 +1669,48 @@
       };
     }
 
-    // Проверка обыкновенной дроби
-    if (question.type === 'fraction') {
-      const expectedNum = question.resNum;
-      const expectedDen = question.resDen;
-
-      // Если введено n/d
-      if (clean.includes('/')) {
-        const parts = clean.split('/');
-        const uNum = evalNumeric(parts[0]);
-        const uDen = evalNumeric(parts[1]);
-        if (!Number.isFinite(uNum) || !Number.isFinite(uDen) || uDen === 0
-            || !Number.isInteger(uNum) || !Number.isInteger(uDen) || parts.length > 2) {
-          // Не пара целых («√2/2», «1/2/3») — сверяем по значению целиком.
-          const uAny = evalNumeric(clean);
-          const expAny = expectedNum / expectedDen;
-          return {
-            isCorrect: Number.isFinite(uAny) && Math.abs(uAny - expAny) < 1e-9,
-            expectedDisplay: expectedDen === 1 ? String(expectedNum) : `${expectedNum}/${expectedDen}`,
-            userNormalized: clean
-          };
-        }
-        const uReduced = reduceFraction(uNum, uDen);
-        const isCorrect = uReduced.num === expectedNum && uReduced.den === expectedDen;
-        return {
-          isCorrect,
-          expectedDisplay: expectedDen === 1 ? String(expectedNum) : `${expectedNum}/${expectedDen}`,
-          userNormalized: `${uReduced.num}/${uReduced.den}`
-        };
-      }
-
-      // Если введено целое число (например, результат 1 или 2)
-      if (expectedDen === 1) {
-        const uVal = evalNumeric(clean);
-        return {
-          isCorrect: Number.isFinite(uVal) && Math.abs(uVal - expectedNum) < 1e-9,
-          expectedDisplay: String(expectedNum),
-          userNormalized: clean
-        };
-      }
-
-      // Если ученик ввёл десятичную дробь вместо обыкновенной (например, 0.5 вместо 1/2)
-      const uVal = evalNumeric(clean);
-      if (Number.isFinite(uVal)) {
-        const expectedVal = expectedNum / expectedDen;
-        const isClose = Math.abs(uVal - expectedVal) < 1e-4;
-        return {
-          isCorrect: isClose,
-          expectedDisplay: `${expectedNum}/${expectedDen}`,
-          userNormalized: clean
-        };
-      }
-
-      return { isCorrect: false, expectedDisplay: question.answer, userNormalized: clean };
-    }
-
-    // Если введено n/d для десятичной дроби (например, 1/2 для 0.5 или 1/4 для 0.25)
-    if (clean.includes('/')) {
-      const uVal = evalNumeric(clean);
-      const expVal = Number(question.answer.replace(',', '.'));
-      if (Number.isFinite(uVal) && Number.isFinite(expVal) && Math.abs(uVal - expVal) < 1e-4) {
-        return { isCorrect: true, expectedDisplay: question.answer, userNormalized: clean };
-      }
-    }
-
-    /* Проверка десятичных дробей и целых чисел. Ответ разбираем выражением:
-       «2^5» и «√16» — такая же запись результата, как «32» и «4». */
-    const uNum = evalNumeric(clean);
-    const expNum = Number(question.answer.replace(',', '.'));
-
-    if (Number.isFinite(uNum) && Number.isFinite(expNum)) {
-      const isCorrect = Math.abs(uNum - expNum) < 1e-5;
-      return {
-        isCorrect,
-        expectedDisplay: question.answer,
-        userNormalized: clean
-      };
-    }
-
     return { isCorrect: false, expectedDisplay: question.answer, userNormalized: clean };
+  }
+
+  // Целые, десятичные и обыкновенные дроби: сверяем значение готовой записи.
+  function checkNumericResult(question, userInput) {
+    const isFraction = question.type === 'fraction';
+    const expectedDisplay = isFraction
+      ? (question.resDen === 1 ? String(question.resNum) : `${question.resNum}/${question.resDen}`)
+      : question.answer;
+    const expected = isFraction
+      ? question.resNum / question.resDen
+      : Number(String(question.answer).replace(',', '.'));
+    const clean = userInput.trim().replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(',', '.');
+    const fail = { isCorrect: false, expectedDisplay, userNormalized: clean };
+    if (!Number.isFinite(expected)) return fail;
+
+    const mixed = mixedNumberValue(userInput);
+    if (mixed !== null) {
+      return { isCorrect: Math.abs(mixed - expected) < 1e-9, expectedDisplay, userNormalized: userInput.trim().replace(/\s+/g, ' ') };
+    }
+    if (PLAIN_FRACTION.test(clean)) {
+      const [n, d] = clean.split('/').map(Number);
+      /* Целый ответ дробью не пишут: «144/12» на «144 : 12» — это тот же пример.
+         Десятичный можно («1/4» вместо 0,25), но не в примере на деление. */
+      if (!d || question.type === 'integer') return fail;
+      if (isFraction) {
+        const r = reduceFraction(n, d);
+        return { isCorrect: r.num === question.resNum && r.den === question.resDen, expectedDisplay, userNormalized: `${r.num}/${r.den}` };
+      }
+      /* Если сам пример — деление, любая верная дробь равна «делимое/делитель»
+         («24/3» на «2,4 : 0,3»): ответ от переписанного примера не отличить,
+         поэтому дробью здесь не отвечают. */
+      if (/\\div|:|÷/.test(String(question.latex || ''))) return fail;
+      return { isCorrect: Math.abs(n / d - expected) < 1e-4, expectedDisplay, userNormalized: clean };
+    }
+    if (PLAIN_NUMBER.test(clean)) {
+      const value = Number(clean);
+      // Дробь, записанная десятичной (0,5 вместо 1/2), — с допуском, как раньше.
+      const tolerance = isFraction && question.resDen !== 1 ? 1e-4 : 1e-5;
+      return { isCorrect: Math.abs(value - expected) < tolerance, expectedDisplay, userNormalized: clean };
+    }
+    return fail;
   }
 
   // Звуковой движок через Web Audio API (без внешних файлов)

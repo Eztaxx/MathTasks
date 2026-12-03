@@ -122,6 +122,18 @@
   // Клавиатура с клавишами и пробелом — рисунком: значок ⌨ мелкий и читается плохо.
   const TOGGLE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" stroke-width="1.8"/><path d="M6 9.5h.01M9.3 9.5h.01M12.6 9.5h.01M15.9 9.5h.01M18 9.5h.01M7.6 12.5h.01M10.9 12.5h.01M14.2 12.5h.01M17 12.5h.01" stroke-width="2.4"/><path d="M8 15.8h8" stroke-width="1.8"/></svg>';
 
+  /* Служебные клавиши — рисунками. Знаками ✕ ← → ⌫ ↵ их подписывать нельзя:
+     nachala-clean.js срезает такие символы в начале подписи как смайлики, и
+     клавиши «стереть» и «проверить» оставались пустыми (04.12.2026). */
+  const svg = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const ACT_ICONS = {
+    hide: svg('M6 6l12 12M18 6L6 18'),
+    left: svg('M15 6l-6 6 6 6'),
+    right: svg('M9 6l6 6-6 6'),
+    backspace: svg('M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7zM12 9l5 6M17 9l-5 6'),
+    enter: svg('M20 5v6a2 2 0 0 1-2 2H5M9 9l-4 4 4 4')
+  };
+
   let panel = null;
   let field = null;     // поле, в которое сейчас печатает панель
   let layer = 'main';
@@ -156,7 +168,7 @@
     const keys = (layers()[layer] || layers().main).map((k, i) =>
       `<button type="button" tabindex="-1" class="math-kb-key${k.kind ? ` is-${k.kind}` : ''}" data-key="${i}">${esc(k.label)}</button>`);
     const actions = actionKeys().map(a =>
-      `<button type="button" tabindex="-1" class="math-kb-key is-act${a.act === 'enter' ? ' is-enter' : ''}" data-act="${a.act}" title="${esc(a.title)}" aria-label="${esc(a.title)}">${esc(a.label)}</button>`);
+      `<button type="button" tabindex="-1" class="math-kb-key is-act${a.act === 'enter' ? ' is-enter' : ''}" data-act="${a.act}" title="${esc(a.title)}" aria-label="${esc(a.title)}">${ACT_ICONS[a.act] || esc(a.label)}</button>`);
     /* Служебные клавиши — отдельным ряом, а не в сетке: на сенсорном экране
        их семь, и седьмая свисала бы под ряд из шести. */
     panel.innerHTML = `<div class="math-kb-grid">${keys.join('')}</div><div class="math-kb-acts">${actions.join('')}</div>`;

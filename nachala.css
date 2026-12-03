@@ -2137,9 +2137,24 @@ input.cw-answer-input {
   border: 2px solid var(--ink-1); border-radius: 0; background: transparent; color: var(--ink-1);
   text-align: left; cursor: pointer; box-shadow: none; transform: none;
 }
-.duel-mode:hover { background: var(--yellow-tint); transform: none; box-shadow: none; }
+/* Подсветка при наведении — только там, где есть мышь: на телефоне она «залипала» после касания. */
+@media (hover: hover) {
+  .duel-mode:hover { background: var(--yellow-tint); transform: none; box-shadow: none; }
+}
+/* На телефоне старая тема ставила карточке перенос строк, а здесь карточка — столбец:
+   описание уезжало во второй столбец, и страница становилась шире экрана (04.12.2026). */
+.duel-mode { flex-wrap: nowrap; }
+.duel-mode-title { flex: none; }
+.duel-mode-desc { flex-basis: auto; }
+/* Во время игры шапка страницы прячется, иначе на телефоне нижний ряд клавиатуры уходит за экран.
+   Правило из старой темы проигрывало слою «Начал». */
+.duel.is-playing .trainer-header { display: none; }
+/* Игра в одиночку (рекорд, дуэль дня): места соперника нет — не показываем пустой аватар «?». */
+.duel-strip.is-solo .duel-strip-opp, .duel-strip.is-solo ~ .duel-hud-sub .duel-strip-opp { display: none; }
 .duel-mode.is-primary { background: var(--nb-blue); border-color: var(--nb-blue); color: var(--on-blue); }
-.duel-mode.is-primary:hover { background: var(--ink-1); border-color: var(--ink-1); color: var(--paper); }
+@media (hover: hover) {
+  .duel-mode.is-primary:hover { background: var(--ink-1); border-color: var(--ink-1); color: var(--paper); }
+}
 .duel-mode.is-daily { background: var(--yellow); border-color: var(--ink-1); color: var(--on-yellow); }
 .duel-mode-icon { display: none; }
 .duel-mode-title { font-size: 19px; font-weight: 700; color: inherit; }
@@ -2161,6 +2176,8 @@ input.cw-answer-input {
 .duel-board-list { margin: 0; padding: 0; list-style: none; }
 .duel-board-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; border-top: 1px solid var(--rule); background: none; }
 .duel-board-note, .duel-ladder-note { font-size: 15px; color: var(--ink-2); }
+/* Подпись про лесенку сложности стояла вплотную к рамке блока «Что считаем». */
+.duel-choice .duel-ladder-note { margin: 0; padding: 4px 14px 14px; }
 /* Таблица лидеров: в старой теме 11,5–13 px — при масштабе 0,8 меньше 10 px. */
 .duel-board-period button, .duel-board-filters select, .duel-board-list li { font-size: 15px; }
 /* Три кнопки периода по-русски в колонку 340 px: без отступа обёртки — в одну строку */

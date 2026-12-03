@@ -421,48 +421,65 @@ describe('Mental Math Trainer Engine', () => {
     });
   });
 
-  /* Ответ — это результат, а не обязательно готовое число: «2^5» и «√16»
-     ученик пишет так же законно, как «32» и «4». Раньше такие записи
-     не засчитывались вовсе. */
-  describe('checkAnswer: ответ записан выражением', () => {
+  /* Ответ на числовой пример — готовое число, а не переписанный пример.
+     Раньше «45+31» на «45 + 31» засчитывался, и тренажёр (и дуэль)
+     обманывались за секунду (04.12.2026). Принимаем число, дробь a/b и
+     смешанное число «1 3/20». */
+  describe('checkAnswer: числовой ответ — только готовое число', () => {
     const q = (type, answer, extra = {}) => ({ type, answer, ...extra });
 
-    it('степень — через ^, **, ² и верхние индексы', () => {
-      const qi = q('integer', '32');
-      for (const input of ['2^5', '2**5', '2⁵', '(2)^5', '2^5 ']) {
-        expect(trainer.checkAnswer(qi, input).isCorrect).toBe(true);
+    it('сам пример и любые выражения ответом не считаются', () => {
+      for (const [type, answer, input] of [
+        ['integer', '76', '45+31'], ['integer', '6', '54:9'], ['integer', '12', '3·4'],
+        ['integer', '32', '2^5'], ['integer', '4', '√16'], ['integer', '7', '|-7|'],
+        ['integer', '12', '144/12'], ['decimal', '0.25', '2^-2'], ['integer', '1119', '(791 + 328)']
+      ]) {
+        expect(trainer.checkAnswer(q(type, answer), input).isCorrect).toBe(false);
       }
-      expect(trainer.checkAnswer(q('integer', '25'), '5²').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '-8'), '-2^3').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('decimal', '0.25'), '2^-2').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(qi, '2^4').isCorrect).toBe(false);
+      const qf = q('fraction', '23/20', { resNum: 23, resDen: 20 });
+      expect(trainer.checkAnswer(qf, '3/4+2/5').isCorrect).toBe(false);
+      expect(trainer.checkAnswer(qf, '√4/4').isCorrect).toBe(false);
     });
 
-    it('корень — знаком, словом и с неявным умножением', () => {
-      expect(trainer.checkAnswer(q('integer', '4'), '√16').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '4'), '√(16)').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '4'), 'sqrt(16)').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '3'), '∛27').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '3'), 'cbrt(27)').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '6'), '2√9').isCorrect).toBe(true);
-      // Радикал берёт только следующий множитель, а не всю сумму
-      expect(trainer.checkAnswer(q('integer', '19'), '√9+16').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '4'), '√-16').isCorrect).toBe(false);
+    it('число, дробь и смешанное число принимаются', () => {
+      expect(trainer.checkAnswer(q('integer', '-8'), '−8').isCorrect).toBe(true);
+      expect(trainer.checkAnswer(q('decimal', '0.25'), '0,25').isCorrect).toBe(true);
+      expect(trainer.checkAnswer(q('decimal', '0.4', { latex: '2 \\div 5' }), '2/5').isCorrect).toBe(false);
+      expect(trainer.checkAnswer(q('decimal', '0.4', { latex: '2 \\div 5' }), '4/10').isCorrect).toBe(false);
+      expect(trainer.checkAnswer(q('decimal', '8', { latex: '2{,}4 \\div 0{,}3' }), '24/3').isCorrect).toBe(false);
+      expect(trainer.checkAnswer(q('decimal', '8', { latex: '2{,}4 \\div 0{,}3' }), '8').isCorrect).toBe(true);
+      // Вопрос без типа — та же строгая проверка, а не старый разбор выражений
+      expect(trainer.checkAnswer({ answer: '76' }, '45+31').isCorrect).toBe(false);
+      expect(trainer.checkAnswer({ answer: '76' }, '76').isCorrect).toBe(true);
+      expect(trainer.checkAnswer(q('decimal', '0.25', { latex: '0,5 \\cdot 0,5' }), '1/4').isCorrect).toBe(true);
+      const qf = q('fraction', '23/20', { resNum: 23, resDen: 20 });
+      for (const input of ['23/20', '46/40', '1 3/20', '1,15']) {
+        expect(trainer.checkAnswer(qf, input).isCorrect).toBe(true);
+      }
+      expect(trainer.checkAnswer(q('fraction', '-7/4', { resNum: -7, resDen: 4 }), '-1 3/4').isCorrect).toBe(true);
+      expect(trainer.checkAnswer(qf, '1 3/21').isCorrect).toBe(false);
     });
 
-    it('действия, скобки и модуль', () => {
-      expect(trainer.checkAnswer(q('integer', '12'), '144/12').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '12'), '3·4').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '25'), '(2+3)^2').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '7'), '|-7|').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(q('integer', '1119'), '(791 + 328)').isCorrect).toBe(true);
-    });
-
-    it('обыкновенная дробь принимает выражение в числителе', () => {
-      const qf = q('fraction', '1/2', { resNum: 1, resDen: 2 });
-      expect(trainer.checkAnswer(qf, '√4/4').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(qf, '2/4').isCorrect).toBe(true);
-      expect(trainer.checkAnswer(qf, '1/3').isCorrect).toBe(false);
+    it('сгенерированные примеры: свой ответ верен, переписанный пример — нет', () => {
+      for (const cat of ['addsub2', 'addsub3', 'multdiv', 'fractions', 'decimals', 'negatives', 'mix']) {
+        for (const diff of ['normal', 'hard', 'expert']) {
+          for (let i = 0; i < 40; i++) {
+            const item = trainer.generateQuestion(cat, diff, 'basic');
+            if (!['integer', 'decimal', 'fraction'].includes(item.type)) continue;
+            expect(trainer.checkAnswer(item, item.answer).isCorrect).toBe(true);
+            // Пример в виде, который ученик может напечатать: 45+31, 54/9, (3/4)+(2/5)
+            const example = String(item.latex || '')
+              .replace(/\\cdot|\\times/g, '*').replace(/\\div|:/g, '/')
+              .replace(/\\frac\{(\d+)\}\{(\d+)\}/g, '($1/$2)')
+              .replace(/\\left|\\right/g, '').replace(/[{}\\\s]/g, '').replace(/=.*$/, '');
+            // Одна дробь «6/8» — равная запись ответа, а не пример; пример — с действием.
+            const hasAction = /[+\-*]/.test(example.replace(/^-/, '')) || /\\div|:/.test(String(item.latex || ''));
+            if (hasAction) {
+              expect(trainer.checkAnswer(item, example).isCorrect).toBe(false);
+            }
+          }
+        }
+      }
     });
 
     it('незакрытая запись и слова ответом не считаются', () => {
