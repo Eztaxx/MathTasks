@@ -204,3 +204,32 @@ describe('«Учебник»: глава', () => {
     expect(css).toContain('html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,');
   });
 });
+
+describe('«Учебник»: страница задачи', () => {
+  const app = read('../public/app.js');
+  const showTask = app.slice(app.indexOf('async function showTask('), app.indexOf('async function renderSimilarTasks('));
+
+  it('плашка задачи ставится под флагом дважды: по каталогу до запроса и после него', () => {
+    const early = showTask.indexOf('renderUcTaskHead(row ?');
+    const fetch = showTask.indexOf(".from('tasks')");
+    const late = showTask.indexOf('renderUcTaskHead(topic, task.subtopic_id, crumbsTaskTitle)');
+    expect(early).toBeGreaterThan(-1);
+    expect(early).toBeLessThan(fetch);
+    expect(late).toBeGreaterThan(fetch);
+    expect(showTask).toMatch(/if \(isUc\(\)\) renderUcTaskHead\(topic, task\.subtopic_id, crumbsTaskTitle\);/);
+  });
+
+  it('прогресс после ответа на странице задачи не превращает её в страницу темы', () => {
+    expect(app).toMatch(/nbPage === 'task'\) \{[\s\S]{0,200}isUc\(\) \? ucChapterMetaHtml\(currentActiveTopic, \{ cw: false \}\) : nbTopicBar/);
+  });
+
+  it('доски главы не задевают страницу задачи: там доска — .nb-board, а не вся карточка', () => {
+    expect(css).not.toContain('html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current');
+    expect(css).toContain('#view-list[data-uc-page="task"] #list-tasks .nb-board)');
+  });
+
+  it('сетка главы без параграфов не перебивает сетку страницы задачи', () => {
+    expect(css).not.toContain('#view-list[data-uc-page]:has(> #list-subtopics[hidden]):not([hidden])');
+    expect(css).toMatch(/#view-list\[data-uc-page="task"\]:not\(\[hidden\]\) \{\s*grid-template-columns: minmax\(0, 1fr\); grid-template-areas: "head" "tasks" "nav" "similar";/);
+  });
+});

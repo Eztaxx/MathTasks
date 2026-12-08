@@ -3003,7 +3003,7 @@ function renderUcHero() {
    «Начал» (#list-title, #list-meta, #list-subtopics, #list-actions); новое —
    номер, обёртка #uc-ex-head и nav#uc-chapter-tabs. resetUcChapterHead
    возвращает всё на место для других видов #view-list. */
-function ucChapterMetaHtml(topic) {
+function ucChapterMetaHtml(topic, { cw = true } = {}) {
   const tr = window.MathTasks.t || (k => k);
   const prog = getTopicProgress(topic.id);
   const total = prog.total || taskCount(topic.id);
@@ -3011,11 +3011,24 @@ function ucChapterMetaHtml(topic) {
   return `<div class="uc-ch-progress">
     <p class="uc-ch-solved"><span>${escapeHtml(tr('uc_solved_line', { solved: prog.solved, total }))}</span><span>${prog.percent}%</span></p>
     <span class="uc-ch-bar" aria-hidden="true"><span style="width:${prog.percent}%"></span></span>
-    ${total >= MIN_CONTROL_WORK_TASKS ? `<a class="uc-ch-cw" href="/control-work/${encodeURIComponent(topic.slug)}">
+    ${cw && total >= MIN_CONTROL_WORK_TASKS ? `<a class="uc-ch-cw" href="/control-work/${encodeURIComponent(topic.slug)}">
       <span class="uc-ch-cw-title">${escapeHtml(tr('cw_badge_short'))}</span>
       <span class="uc-ch-cw-sub">${escapeHtml(tr('uc_cw_sub'))}</span>
     </a>` : ''}
   </div>`;
+}
+
+// Большой номер главы в плашке (только для глаз: номер есть и в заголовке, и в пути).
+function setUcChapterNum(header, num) {
+  let numEl = header.querySelector('.uc-ch-num');
+  if (!numEl) {
+    numEl = document.createElement('span');
+    numEl.className = 'uc-ch-num';
+    numEl.setAttribute('aria-hidden', 'true');
+    header.prepend(numEl);
+  }
+  numEl.textContent = num;
+  numEl.hidden = !num;
 }
 
 function renderUcChapterHead(topic, sub) {
@@ -3029,15 +3042,7 @@ function renderUcChapterHead(topic, sub) {
   viewList.classList.add(`sec-${section}`);
 
   const { num, title, program } = ucTopicNames(topic);
-  let numEl = header.querySelector('.uc-ch-num');
-  if (!numEl) {
-    numEl = document.createElement('span');
-    numEl.className = 'uc-ch-num';
-    numEl.setAttribute('aria-hidden', 'true');
-    header.prepend(numEl);
-  }
-  numEl.textContent = num;
-  numEl.hidden = !num;
+  setUcChapterNum(header, num);
   // В плашке — глава и на странице параграфа: параграф назван над задачами.
   document.querySelector('#list-title').textContent = title;
   const desc = document.querySelector('#list-description');
@@ -3094,6 +3099,40 @@ function resetUcChapterHead() {
   }
   const tabs = document.querySelector('#uc-chapter-tabs');
   if (tabs) { tabs.innerHTML = ''; tabs.hidden = true; }
+}
+
+/* ── «Учебник»: страница задачи ────────────────────────────────────────
+   Тот же лист, что у главы: плашка цветом раздела — номер главы, ссылки на
+   главу и параграф, «Задача №N», сколько решено в главе; под ней доска и
+   колонка «Помощь», закладки глав — за правым обрезом. Первый раз плашка
+   ставится по каталогу до запроса задачи (заголовок — «Задача» без номера),
+   второй — с номером: высота не меняется, лист не прыгает. */
+function renderUcTaskHead(topic, subId, title) {
+  const viewList = document.querySelector('#view-list');
+  const header = viewList?.querySelector('.list-header');
+  if (!header) return;
+  viewList.dataset.ucPage = 'task';
+  document.querySelector('#list-title').textContent = title;
+  if (!topic) {
+    // Задачи нет в каталоге: плашка без главы — без остатков прошлой страницы.
+    viewList.classList.remove('sec-alg', 'sec-geo', 'sec-stat');
+    header.querySelector('.uc-ch-num')?.remove();
+    document.querySelector('#list-description').hidden = true;
+    document.querySelector('#list-meta').innerHTML = '';
+    return;
+  }
+  viewList.classList.remove('sec-alg', 'sec-geo', 'sec-stat');
+  viewList.classList.add(`sec-${ucSection(topic)}`);
+  const { num, title: chapterTitle } = ucTopicNames(topic);
+  setUcChapterNum(header, num);
+  const sub = subId ? allSubtopics.find(s => s.id === subId) : null;
+  const subLabel = sub ? ['§', subtopicCode(sub, topic), loc(sub, 'title')].filter(Boolean).join(' ') : '';
+  const desc = document.querySelector('#list-description');
+  desc.innerHTML = `<span class="uc-task-where"><a href="/topic/${encodeURIComponent(topic.slug)}">${escapeHtml([num, chapterTitle].filter(Boolean).join(' '))}</a>${sub
+    ? ` · <a href="/subtopic/${encodeURIComponent(sub.slug)}">${escapeHtml(subLabel)}</a>` : ''}</span>`;
+  desc.hidden = false;
+  document.querySelector('#list-meta').innerHTML = ucChapterMetaHtml(topic, { cw: false });
+  renderUcChapterTabs(topic);
 }
 
 /* Параграфы главы: номер, название, сколько решено из скольких. */
@@ -6907,10 +6946,20 @@ async function showTask(rawId) {
   if (!Number.isFinite(id)) { notFound(); setMeta(metaText('meta_not_found_task')); return; }
 
   listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('state_loading_task')}</p>`;
+  if (isUc()) {
+    const row = publishedTaskRows.find(item => Number(item.id) === id);
+    renderUcTaskHead(row ? allTopics.find(item => item.id === row.topic_id) : null, row?.subtopic_id, (window.MathTasks.t || (k => k))('task_prefix'));
+  }
+  const routePath = location.pathname;
   const { data, error } = await db.from('tasks').select(TASK_SELECT)
     .eq('is_published', true).eq('id', id).limit(1);
+  // Пока шёл запрос, ученик ушёл (ссылка на главу в плашке видна сразу) — чужой лист не трогаем.
+  if (location.pathname !== routePath) return;
   const task = data?.[0];
-  if (error || !task) { notFound(); listTasks.innerHTML = ''; setMeta(metaText('meta_not_found_task')); return; }
+  if (error || !task) {
+    if (isUc()) resetUcChapterHead();
+    notFound(); listTasks.innerHTML = ''; setMeta(metaText('meta_not_found_task')); return;
+  }
 
   const topic = allTopics.find(item => item.id === task.topic_id);
   const subject = topic ? subjectById(topic.subject_id) : null;
@@ -6942,6 +6991,7 @@ async function showTask(rawId) {
     description: '',
     meta: topic ? nbTopicBar(topic) : (grade ? `<span class="grade-badge">${gradeLabel(grade)}</span>` : '')
   });
+  if (isUc()) renderUcTaskHead(topic, task.subtopic_id, crumbsTaskTitle);
   /* Описание — из условия задачи, тем же текстом, что отдаёт воркер
      (worker/seo.js): у сотен задач оно иначе было одинаковым. */
   const taskDesc = window.MathTasksLib?.taskDescription
@@ -6962,6 +7012,7 @@ async function showTask(rawId) {
   // «Задача на весах»: для подходящих линейных уравнений — предложение под доской.
   window.MathTasksScale?.mount(listTasks.querySelector('article.task'), task);
   await renderTaskNeighbours(task);
+  if (location.pathname !== routePath) return;
   await renderSimilarTasks(task);
 }
 
@@ -6977,6 +7028,8 @@ async function renderSimilarTasks(task) {
   const { data, error } = await db.from('tasks').select(cols)
     .eq('is_published', true).eq('topic_id', task.topic_id).neq('id', task.id)
     .order('position').order('created_at', { ascending: true });
+  // Ушли со страницы задачи, пока шёл запрос, — блок не нужен.
+  if (document.querySelector('#view-list')?.dataset.nbPage !== 'task') return;
   if (error || !data || !data.length) return;
 
   const sameLevel = data.filter(t => t.difficulty === task.difficulty);
@@ -7003,6 +7056,8 @@ async function renderTaskNeighbours(task) {
   const { data } = await db.from('tasks').select(multilingualColumns ? 'id, title, title_lv, position' : 'id, title, position')
     .eq('is_published', true).eq('topic_id', task.topic_id)
     .order('position').order('created_at', { ascending: true });
+  // Ушли со страницы задачи, пока шёл запрос, — блок не нужен.
+  if (document.querySelector('#view-list')?.dataset.nbPage !== 'task') return;
   const siblings = data || [];
   const index = siblings.findIndex(item => item.id === task.id);
   if (index === -1 || siblings.length < 2) return;
@@ -7444,7 +7499,7 @@ function updateTopicHeaderProgress() {
   const viewList = document.querySelector('#view-list');
   if (viewList?.dataset.nbPage === 'task') {
     const meta = document.querySelector('#list-meta');
-    if (meta) meta.innerHTML = nbTopicBar(currentActiveTopic);
+    if (meta) meta.innerHTML = isUc() ? ucChapterMetaHtml(currentActiveTopic, { cw: false }) : nbTopicBar(currentActiveTopic);
     return;
   }
   renderTopicHeaderMeta(currentActiveTopic, currentTopicTasks);

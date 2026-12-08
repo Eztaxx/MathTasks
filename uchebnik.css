@@ -103,10 +103,12 @@ html.uc.dark, html.uc.dark body {
    Этап за этапом отсюда уходят перенесённые части (PLAN.md, этапы 2–7).
    Этап 2: главная (#view-home) перенесена. Этап 3: глава и параграф —
    плашка, параграфы, режимы, доски; в мосте остаются тренажёр главы (он
-   общий по виду с /trainer — этап 7) и карточка контрольной. */
+   общий по виду с /trainer — этап 7) и карточка контрольной. Этап 4:
+   страница задачи; «Задача на весах» под доской пока в мосте. */
 html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page]),
 html.uc #view-list[data-uc-page] > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),
 html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,
+html.uc #view-list[data-uc-page] #list-tasks > :is(.nb-scale-offer, .nb-scale),
 html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript) {
   zoom: .8;
   --nb-zoom: .8;
@@ -640,7 +642,7 @@ html.uc .uc-ex-head .list-tool-btn:is(:hover, .active) { border-color: var(--uc-
 html.uc #view-list[data-uc-page] > :is(#list-tasks, #list-anchors) { grid-area: tasks; margin-top: 30px; padding-right: 36px; }
 html.uc #view-list[data-uc-page] > #topic-control-work-slot { grid-area: cw; padding-right: 36px; }
 /* Глава без параграфов — одна колонка. */
-html.uc main#home > #view-list[data-uc-page]:has(> #list-subtopics[hidden]):not([hidden]) {
+html.uc main#home > #view-list[data-uc-page="topic"]:has(> #list-subtopics[hidden]):not([hidden]) {
   grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "ex" "tasks" "cw";
 }
 html.uc #view-list[data-uc-page]:has(> #list-subtopics[hidden]) > :is(.uc-ex-head, #list-tasks, #list-anchors, #topic-control-work-slot) { padding-left: 36px; }
@@ -681,10 +683,11 @@ html.uc .uc-ch-tab[aria-current="page"] { width: 76px; box-shadow: inset 0 -3px 
     margin: 0; padding-bottom: 32px; border-radius: 0; box-shadow: none;
     grid-template-areas: "crumbs" "head" "tabs" "pars" "ex" "tasks" "cw";
   }
-  html.uc main#home > #view-list[data-uc-page]:has(> #list-subtopics[hidden]):not([hidden]) {
+  html.uc main#home > #view-list[data-uc-page="topic"]:has(> #list-subtopics[hidden]):not([hidden]) {
     grid-template-areas: "crumbs" "head" "tabs" "ex" "tasks" "cw";
   }
-  html.uc #view-list[data-uc-page] > #list-breadcrumb { grid-area: crumbs; position: static; padding: 10px 16px; font-size: 13px; }
+  /* Строка пути заполняется после ответа базы — высота одной строки держится заранее. */
+  html.uc #view-list[data-uc-page] > #list-breadcrumb { grid-area: crumbs; position: static; min-height: calc(1.5em + 20px); padding: 10px 16px; font-size: 13px; line-height: 1.5; }
   html.uc #view-list[data-uc-page] > .list-header { padding: 16px; border-radius: 0; column-gap: 14px; }
   html.uc #view-list[data-uc-page] .uc-ch-num { font-size: 52px; }
   html.uc #view-list[data-uc-page] #list-title { font-size: 26px; }
@@ -716,89 +719,89 @@ html.uc #view-list[data-uc-page] #list-tasks {
   --board: var(--uc-board); --board-deep: #163A2B; --board-edge: var(--uc-board-frame);
   --board-frame: rgba(242, 244, 238, .55); --chalk: var(--uc-chalk); --chalk-3: #B8C4B6;
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) {
   margin: 46px 0 34px 10px; padding: 24px 26px 20px 44px;
   border: 7px solid var(--uc-board-frame); border-bottom-width: 16px; border-radius: 12px;
   background: var(--uc-board) radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 6px 6px;
   box-shadow: 0 22px 36px -24px rgba(23, 26, 33, .6);
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task)::after { display: none; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-meta { gap: 10px; min-height: 0; margin: 0 0 10px; padding: 0; border: 0; font-size: 13px; color: #CDE6D6; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-meta :is(.task-where, .task-where b) { color: #CDE6D6; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-number {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board)::after { display: none; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-meta { gap: 10px; min-height: 0; margin: 0 0 10px; padding: 0; border: 0; font-size: 13px; color: #CDE6D6; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-meta :is(.task-where, .task-where b) { color: #CDE6D6; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-number {
   position: absolute; left: -17px; top: -23px; z-index: 1;
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px;
   background: var(--uc-sec); color: #FFFFFF; text-decoration: none;
   font-size: 20px; font-weight: 800; box-shadow: 0 8px 14px -8px rgba(23, 26, 33, .6);
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-number:hover { filter: brightness(1.12); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(.task-solved-badge) .task-number { background: #237A35; color: transparent; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(.task-solved-badge) .task-number::after {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-number:hover { filter: brightness(1.12); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(.task-solved-badge) .task-number { background: #237A35; color: transparent; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(.task-solved-badge) .task-number::after {
   content: ""; position: absolute; inset: 12px; background: #FFFFFF;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-solved-badge { padding: 0; border: 0; background: none; color: #A9E5B6; font-size: 13px; font-weight: 700; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-condition { font-family: var(--uc-f-math); font-size: 21px; line-height: 1.55; color: var(--uc-chalk); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-condition .katex { font-size: 1.12em; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-figure {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-solved-badge { padding: 0; border: 0; background: none; color: #A9E5B6; font-size: 13px; font-weight: 700; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-condition { font-family: var(--uc-f-math); font-size: 21px; line-height: 1.55; color: var(--uc-chalk); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-condition .katex { font-size: 1.12em; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-figure {
   display: block; box-sizing: border-box; width: auto; max-width: min(100%, 420px); height: auto; margin-top: 14px;
   border: 6px solid #FFFFFF; border-radius: 6px; background: #FFFFFF;
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-tags-row { margin-top: 12px; gap: 6px; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-tag-chip {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-tags-row { margin-top: 12px; gap: 6px; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-tag-chip {
   padding: 2px 8px; border: 1px solid rgba(242, 244, 238, .35); border-radius: 6px; background: none;
   color: #CDE6D6; font-size: 12px;
 }
 /* Чертёж — справа от условия, когда лист широкий. */
 @media (min-width: 1100px) {
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(> .task-figure) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); column-gap: 26px; align-items: start; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(> .task-figure) > * { grid-column: 1 / -1; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(> .task-figure) > .task-condition-wrap { grid-column: 1; grid-row: 2; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(> .task-figure) > .task-figure { grid-column: 2; grid-row: 2; max-width: 100%; margin-top: 4px; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(> .task-figure) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); column-gap: 26px; align-items: start; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(> .task-figure) > * { grid-column: 1 / -1; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(> .task-figure) > .task-condition-wrap { grid-column: 1; grid-row: 2; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(> .task-figure) > .task-figure { grid-column: 2; grid-row: 2; max-width: 100%; margin-top: 4px; }
 }
 
 /* Ответ: поле, «Проверить», под ними строка формата. */
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-self-check { display: flex; flex-direction: column; margin-top: 16px; padding: 0; border: 0; background: none; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-self-check > * { order: 2; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-self-check > :is(.quick-math-bar, .self-check-form) { order: 0; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-self-check > .self-check-tips {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-self-check { display: flex; flex-direction: column; margin-top: 16px; padding: 0; border: 0; background: none; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-self-check > * { order: 2; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-self-check > :is(.quick-math-bar, .self-check-form) { order: 0; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-self-check > .self-check-tips {
   order: 1; display: flex; flex-wrap: wrap; gap: 0 14px; margin: 8px 0 0; padding: 0; list-style: none;
   font-size: 13px; line-height: 1.5; color: #CDE6D6;
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-self-check > .self-check-tips[hidden] { display: none; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-tip { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .answer-label { font-family: var(--uc-f-math); font-size: 21px; color: var(--uc-chalk); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) input.self-check-input {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-self-check > .self-check-tips[hidden] { display: none; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-tip { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .answer-label { font-family: var(--uc-f-math); font-size: 21px; color: var(--uc-chalk); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) input.self-check-input {
   flex: 0 1 220px; min-width: 110px; height: 46px; padding: 0 12px;
   border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: rgba(0, 0, 0, .18); color: var(--uc-chalk);
   font-family: var(--uc-f-math); font-size: 19px;
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) input.self-check-input::placeholder { color: rgba(242, 244, 238, .72); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(.self-check-result.error) input.self-check-input:not(.is-right),
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) input.self-check-input.is-wrong { border: 2px solid #FFB38A; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .answer-unit { font-family: var(--uc-f-math); font-size: 20px; color: var(--uc-chalk); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .math-kb-toggle { width: 46px; height: 46px; border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: transparent; color: var(--uc-chalk); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-btn {
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) input.self-check-input::placeholder { color: rgba(242, 244, 238, .72); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(.self-check-result.error) input.self-check-input:not(.is-right),
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) input.self-check-input.is-wrong { border: 2px solid #FFB38A; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .answer-unit { font-family: var(--uc-f-math); font-size: 20px; color: var(--uc-chalk); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .math-kb-toggle { width: 46px; height: 46px; border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: transparent; color: var(--uc-chalk); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-btn {
   height: 46px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--uc-chalk); color: var(--uc-board);
   font-size: 15px; font-weight: 800;
 }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-btn:hover { background: #FFFFFF; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-result:not([hidden]) { margin-top: 12px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 700; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-result.error { color: #FFB38A; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-result.success { color: #A9E5B6; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .self-check-lock { margin-top: 8px; font-size: 13px; color: #B8C4B6; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) :is(.self-check-reset, .self-check-accept) { min-height: 38px; border-width: 1px; border-color: rgba(242, 244, 238, .6); border-radius: 8px; font-size: 14px; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-btn:hover { background: #FFFFFF; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-result:not([hidden]) { margin-top: 12px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 700; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-result.error { color: #FFB38A; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-result.success { color: #A9E5B6; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-lock { margin-top: 8px; font-size: 13px; color: #B8C4B6; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) :is(.self-check-reset, .self-check-accept) { min-height: 38px; border-width: 1px; border-color: rgba(242, 244, 238, .6); border-radius: 8px; font-size: 14px; }
 
 /* Подсказка · ответ · решение. */
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-actions-bar { margin-top: 14px; gap: 8px; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-actions-bar { margin-top: 14px; gap: 8px; }
 /* Рамку и цвет кнопок задаёт слой nb-force «Начал» (!important) — здесь только размер. */
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .solution-toggle { height: 38px; min-height: 38px; padding: 0 14px; border-radius: 8px; font-size: 14px; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .reveal { border-radius: 8px; }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .reveal .math { font-family: var(--uc-f-math); }
-html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) :focus-visible { outline-color: #FFD43B; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .solution-toggle { height: 38px; min-height: 38px; padding: 0 14px; border-radius: 8px; font-size: 14px; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .reveal { border-radius: 8px; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .reveal .math { font-family: var(--uc-f-math); }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) :focus-visible { outline-color: #FFD43B; }
 
 /* «По одной»: карточка во всю ширину колонки, как доски списка; номера-ярлыка
    у неё нет — номер стоит в строке «Задача N из M» над ней. */
@@ -814,9 +817,95 @@ html.uc #view-list[data-uc-page] .tasks-more :is(.text-button, .tasks-page-num) 
 html.uc #view-list[data-uc-page] .tasks-more .tasks-page-num.active { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
 
 @media (max-width: 720px) {
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) { margin: 34px 0 26px 6px; padding: 20px 16px 16px 20px; border-width: 5px 5px 12px; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-number { left: -13px; top: -19px; width: 38px; height: 38px; font-size: 17px; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task):has(.task-solved-badge) .task-number::after { inset: 10px; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) .task-condition { font-size: 19px; }
-  html.uc #view-list[data-uc-page] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task) input.self-check-input { flex: 1 1 140px; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) { margin: 34px 0 26px 6px; padding: 20px 16px 16px 20px; border-width: 5px 5px 12px; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-number { left: -13px; top: -19px; width: 38px; height: 38px; font-size: 17px; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(.task-solved-badge) .task-number::after { inset: 10px; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .task-condition { font-size: 19px; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) input.self-check-input { flex: 1 1 140px; }
+}
+
+/* ── 12 Страница задачи ───────────────────────────────────────────────── */
+/* Лист главы (data-uc-page="task" ставит renderUcTaskHead ещё до запроса
+   задачи): плашка цветом раздела ниже ростом — номер главы, ссылки на главу
+   и параграф, «Задача №N», сколько решено в главе. Под ней доска (.nb-board)
+   и колонка «Помощь» (.nb-help) рядом, ниже — соседние и похожие задачи. */
+html.uc :where(#view-list[data-uc-page]) { --uc-sec: var(--uc-alg); --uc-sec-ink: var(--uc-alg-ink); }
+html.uc main#home > #view-list[data-uc-page="task"]:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tasks" "nav" "similar";
+}
+html.uc #view-list[data-uc-page="task"] > .list-header { grid-template-areas: "num desc meta" "num title meta"; padding: 18px 36px 20px; }
+html.uc #view-list[data-uc-page="task"] .uc-ch-num { font-size: 64px; }
+html.uc #view-list[data-uc-page="task"] #list-title { font-size: 32px; }
+html.uc #view-list[data-uc-page="task"] #list-description { align-self: end; font-size: 15px; font-weight: 600; opacity: 1; }
+html.uc #view-list[data-uc-page="task"] #list-description a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .55); text-underline-offset: 3px; }
+html.uc #view-list[data-uc-page="task"] #list-description a:hover { text-decoration-color: currentColor; }
+html.uc #view-list[data-uc-page="task"] #list-meta { align-self: center; min-height: 0; }
+
+/* Доска и «Помощь» рядом; место над доской — под ярлык с номером. */
+html.uc #view-list[data-uc-page="task"] > #list-tasks { margin-top: 0; margin-bottom: 0; }
+html.uc #view-list[data-uc-page="task"] #list-tasks > article.task { gap: 28px 32px; margin: 44px 0 0; }
+html.uc #view-list[data-uc-page="task"] #list-tasks > article.task > .nb-board { margin: 0 0 0 10px; }
+html.uc #view-list[data-uc-page="task"] #list-tasks > article.task > .nb-board .task-condition { font-size: 24px; }
+html.uc #view-list[data-uc-page="task"] #list-tasks > article.task > .nb-board .answer-label { font-size: 22px; }
+
+/* Кнопки «Помощи» красит слой nb-force (!important) через переменные «Начал» —
+   здесь задаём сами переменные: линейки листа, наведение и открытое — цвет раздела. */
+html.uc #view-list[data-uc-page="task"] .nb-help {
+  --ink-1: var(--uc-ink); --ink-2: var(--uc-ink-2); --ink-3: var(--uc-ink-3);
+  --rule: var(--uc-rule); --rule-2: var(--uc-rule-3); --board-frame: var(--uc-rule);
+  --yellow-tint: var(--uc-desk); --yellow: color-mix(in srgb, var(--uc-sec) 12%, var(--uc-sheet)); --on-yellow: var(--uc-sec-ink);
+  flex: 1 1 300px; max-width: 380px;
+  border: 1px solid var(--uc-rule-2); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: 0 10px 24px -18px rgba(23, 26, 33, .45);
+}
+/* Без overflow: hidden — иначе обрезается кольцо фокуса; низ последней строки скругляем сами. */
+html.uc #view-list[data-uc-page="task"] .nb-help > :last-child { border-radius: 0 0 11px 11px; }
+html.uc #view-list[data-uc-page="task"] .nb-help-title { padding: 14px 18px 12px; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--uc-ink-3); }
+html.uc #view-list[data-uc-page="task"] .nb-help .solution-toggle { gap: 12px; min-height: 50px; padding: 12px 18px; border-radius: 0; font-size: 16px; font-weight: 700; }
+html.uc #view-list[data-uc-page="task"] .nb-help .solution-toggle.is-locked { font-weight: 600; }
+html.uc #view-list[data-uc-page="task"] .nb-help .reveal { padding: 14px 18px 16px; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none; }
+html.uc #view-list[data-uc-page="task"] .nb-help .reveal .math { font-family: var(--uc-f-math); font-size: 18px; line-height: 1.55; }
+html.uc #view-list[data-uc-page="task"] .nb-help .reveal.answer .math { font-size: 24px; line-height: 1.3; }
+html.uc #view-list[data-uc-page="task"] .nb-help .solution-missing { padding: 14px 18px; border-top: 1px solid var(--uc-rule); font-size: 15px; color: var(--uc-ink-2); }
+
+/* Соседние задачи — две карточки; похожие — строками с линейками. */
+html.uc #view-list[data-uc-page="task"] > #task-nav { grid-area: nav; gap: 12px; margin: 36px 0 0; padding: 0 36px; }
+html.uc #view-list[data-uc-page="task"] .task-nav-link {
+  gap: 2px; min-height: 0; padding: 12px 18px;
+  border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
+}
+html.uc #view-list[data-uc-page="task"] .task-nav-link:hover { border-color: var(--uc-sec); background: var(--uc-sheet); box-shadow: inset 0 0 0 1px var(--uc-sec); }
+html.uc #view-list[data-uc-page="task"] .task-nav-link span { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--uc-ink-3); }
+html.uc #view-list[data-uc-page="task"] .task-nav-link strong { font-size: 16px; font-weight: 700; line-height: 1.35; }
+html.uc #view-list[data-uc-page="task"] > #similar-tasks { grid-area: similar; margin: 36px 0 0; padding: 0 36px; }
+html.uc #view-list[data-uc-page="task"] .similar-title { margin: 0 0 10px; font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: 0; color: var(--uc-ink); }
+html.uc #view-list[data-uc-page="task"] .similar-list { border-bottom: 1px solid var(--uc-rule); }
+html.uc #view-list[data-uc-page="task"] .similar-list a { gap: 4px 16px; padding: 12px 10px; border-top: 1px solid var(--uc-rule); color: var(--uc-ink); }
+html.uc #view-list[data-uc-page="task"] .similar-list a:hover { background: var(--uc-desk); }
+html.uc #view-list[data-uc-page="task"] .similar-name { font-family: var(--f-ui); font-size: 16px; line-height: 1.4; }
+html.uc #view-list[data-uc-page="task"] .similar-diff { font-size: 13px; }
+
+@media (max-width: 1099.98px) {
+  html.uc #view-list[data-uc-page="task"] > .list-header { grid-template-areas: "num desc" "num title" "meta meta"; }
+}
+/* «Помощь» уходит под доску, когда рядом не помещается (доска 620 + колонка 300 + поля) — тогда во всю ширину. */
+@media (max-width: 1199.98px) {
+  html.uc #view-list[data-uc-page="task"] .nb-help { max-width: none; flex-basis: 100%; }
+}
+@media (max-width: 720px) {
+  html.uc main#home > #view-list[data-uc-page="task"]:not([hidden]) { grid-template-areas: "crumbs" "head" "tasks" "nav" "similar"; }
+  /* На телефоне закладки глав здесь не нужны: под плашкой сразу задача. */
+  html.uc #view-list[data-uc-page="task"] > .uc-chapter-tabs { display: none; }
+  /* Путь: «Задача №N» есть в плашке — в строке пути её нет, сжимается название главы. */
+  html.uc #view-list[data-uc-page="task"] > #list-breadcrumb > :nth-last-child(-n+2) { display: none; }
+  html.uc #view-list[data-uc-page="task"] > #list-breadcrumb > a:nth-last-child(3) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  html.uc #view-list[data-uc-page="task"] > .list-header { padding: 14px 16px 16px; }
+  html.uc #view-list[data-uc-page="task"] .uc-ch-num { font-size: 40px; }
+  html.uc #view-list[data-uc-page="task"] #list-title { font-size: 24px; }
+  html.uc #view-list[data-uc-page="task"] #list-description { font-size: 14px; }
+  html.uc #view-list[data-uc-page="task"] #list-tasks > article.task { gap: 20px; margin-top: 34px; }
+  html.uc #view-list[data-uc-page="task"] #list-tasks > article.task > .nb-board { margin-left: 6px; }
+  html.uc #view-list[data-uc-page="task"] #list-tasks > article.task > .nb-board .task-condition { font-size: 20px; }
+  html.uc #view-list[data-uc-page="task"] :is(#task-nav, #similar-tasks) { padding: 0 16px; }
+  html.uc #view-list[data-uc-page="task"] .task-nav-link.next { text-align: left; align-items: flex-start; }
 }
