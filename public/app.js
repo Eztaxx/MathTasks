@@ -1962,6 +1962,8 @@ let taskViewMode = 'list'; // 'list' | 'single' | 'compact'
 try {
   const saved = localStorage.getItem('math-tasks:view-mode');
   if (saved === 'single' || saved === 'list' || saved === 'compact') taskViewMode = saved;
+  // «Учебник» (PLAN.md, решение 10): на телефоне по умолчанию — «По одной».
+  else if (document.documentElement.classList.contains('uc') && window.matchMedia('(max-width: 720px)').matches) taskViewMode = 'single';
 } catch {}
 
 let singleTaskIndex = 0;
@@ -2994,6 +2996,151 @@ function renderUcHero() {
     : '');
 }
 
+/* ── «Учебник»: страница главы ─────────────────────────────────────────
+   Плашка главы цветом раздела (номер, короткое название, вопрос программы,
+   сколько решено, контрольная), параграфы слева, над задачами — «Упражнения»
+   и режимы, закладки глав класса за правым обрезом листа. Узлы те же, что у
+   «Начал» (#list-title, #list-meta, #list-subtopics, #list-actions); новое —
+   номер, обёртка #uc-ex-head и nav#uc-chapter-tabs. resetUcChapterHead
+   возвращает всё на место для других видов #view-list. */
+function ucChapterMetaHtml(topic) {
+  const tr = window.MathTasks.t || (k => k);
+  const prog = getTopicProgress(topic.id);
+  const total = prog.total || taskCount(topic.id);
+  if (!total) return '';
+  return `<div class="uc-ch-progress">
+    <p class="uc-ch-solved"><span>${escapeHtml(tr('uc_solved_line', { solved: prog.solved, total }))}</span><span>${prog.percent}%</span></p>
+    <span class="uc-ch-bar" aria-hidden="true"><span style="width:${prog.percent}%"></span></span>
+    ${total >= MIN_CONTROL_WORK_TASKS ? `<a class="uc-ch-cw" href="/control-work/${encodeURIComponent(topic.slug)}">
+      <span class="uc-ch-cw-title">${escapeHtml(tr('cw_badge_short'))}</span>
+      <span class="uc-ch-cw-sub">${escapeHtml(tr('uc_cw_sub'))}</span>
+    </a>` : ''}
+  </div>`;
+}
+
+function renderUcChapterHead(topic, sub) {
+  const tr = window.MathTasks.t || (k => k);
+  const viewList = document.querySelector('#view-list');
+  const header = viewList?.querySelector('.list-header');
+  if (!header) return;
+  const section = ucSection(topic);
+  viewList.dataset.ucPage = 'topic';
+  viewList.classList.remove('sec-alg', 'sec-geo', 'sec-stat');
+  viewList.classList.add(`sec-${section}`);
+
+  const { num, title, program } = ucTopicNames(topic);
+  let numEl = header.querySelector('.uc-ch-num');
+  if (!numEl) {
+    numEl = document.createElement('span');
+    numEl.className = 'uc-ch-num';
+    numEl.setAttribute('aria-hidden', 'true');
+    header.prepend(numEl);
+  }
+  numEl.textContent = num;
+  numEl.hidden = !num;
+  // В плашке — глава и на странице параграфа: параграф назван над задачами.
+  document.querySelector('#list-title').textContent = title;
+  const desc = document.querySelector('#list-description');
+  const about = program || (isTopicInGrade(topic, 'visparigais') ? loc(topic, 'description') : '');
+  desc.textContent = [about, tr(`uc_sec_${section}`), countLabel('topic_tasks', taskCount(topic.id))].filter(Boolean).join(' · ');
+  desc.hidden = false;
+  // Прогресс и контрольная — сразу по каталогу, не дожидаясь задач: плашка не меняет высоту.
+  document.querySelector('#list-meta').innerHTML = ucChapterMetaHtml(topic);
+
+  let exHead = document.querySelector('#uc-ex-head');
+  if (!exHead) {
+    exHead = document.createElement('div');
+    exHead.id = 'uc-ex-head';
+    exHead.className = 'uc-ex-head';
+    exHead.innerHTML = '<h2 class="uc-ex-title"></h2>';
+    listTasks.before(exHead);
+  }
+  exHead.append(listActions);
+  exHead.querySelector('.uc-ex-title').textContent = sub
+    ? `${tr('uc_exercises')} · § ${[subtopicCode(sub, topic), loc(sub, 'title')].filter(Boolean).join(' ')}`
+    : tr('uc_exercises');
+  /* Параграфы и строка режимов — тоже сразу, по указателю задач из каталога:
+     иначе они появлялись после загрузки задач и сдвигали лист (на телефоне
+     путь и закладки глав уезжали вниз, CLS 0,79). Задачи потом перерисуют
+     строку режимов тем же кодом. */
+  renderSubtopicNav(topic, sub?.id);
+  /* Пока задачи не пришли, строка режимов только держит место: её кнопки
+     работали бы с задачами прошлой страницы (печать, фильтр, сортировка).
+     inert снимает renderPrintActions с настоящими задачами. При смене языка
+     задачи этой страницы уже загружены — строку не трогаем. */
+  const loaded = currentTopicTasks.length > 0
+    && currentTopicTasks.every(task => (sub ? task.subtopic_id === sub.id : task.topic_id === topic.id));
+  const ids = sub
+    ? publishedTaskRows.filter(row => row.subtopic_id === sub.id).map(row => row.id)
+    : (topicTasksMap.get(topic.id) || []);
+  if (!loaded && ids.length) {
+    renderPrintActions(ids.map(id => ({ id })));
+    listActions.inert = true;
+  }
+  renderUcChapterTabs(topic);
+}
+
+function resetUcChapterHead() {
+  const viewList = document.querySelector('#view-list');
+  if (!viewList) return;
+  delete viewList.dataset.ucPage;
+  viewList.classList.remove('sec-alg', 'sec-geo', 'sec-stat');
+  listActions.inert = false;
+  viewList.querySelector('.list-header .uc-ch-num')?.remove();
+  const exHead = document.querySelector('#uc-ex-head');
+  if (exHead) {
+    viewList.querySelector('.list-header')?.append(listActions);
+    exHead.remove();
+  }
+  const tabs = document.querySelector('#uc-chapter-tabs');
+  if (tabs) { tabs.innerHTML = ''; tabs.hidden = true; }
+}
+
+/* Параграфы главы: номер, название, сколько решено из скольких. */
+function ucParagraphsHtml(topic, list, activeId) {
+  const tr = window.MathTasks.t || (k => k);
+  const solved = new Set(getSolvedTasks());
+  const solvedBySub = new Map();
+  publishedTaskRows.forEach(({ id, subtopic_id: subId }) => {
+    if (subId && solved.has(Number(id))) solvedBySub.set(subId, (solvedBySub.get(subId) || 0) + 1);
+  });
+  const all = `<li><a class="uc-par uc-par-all" href="/topic/${encodeURIComponent(topic.slug)}"${activeId ? '' : ' aria-current="page"'}>
+    <span class="uc-par-text">${escapeHtml(tr('uc_pars_all'))}</span><span class="uc-par-count">${taskCount(topic.id)}</span>
+  </a></li>`;
+  const rows = list.map(s => {
+    const count = subtopicCounts.get(s.id) || 0;
+    const code = subtopicCode(s, topic);
+    return `<li><a class="uc-par${count ? '' : ' is-empty'}" href="/subtopic/${encodeURIComponent(s.slug)}"${s.id === activeId ? ' aria-current="page"' : ''}>
+      <span class="uc-par-num">${code ? `§ ${escapeHtml(code)}` : ''}</span>
+      <span class="uc-par-text">${escapeHtml(loc(s, 'title'))}</span>
+      <span class="uc-par-count">${count ? `${solvedBySub.get(s.id) || 0}/${count}` : '0'}</span>
+    </a></li>`;
+  }).join('');
+  return `<h2 class="uc-pars-title">${escapeHtml(tr('uc_pars'))}</h2><ol class="uc-pars">${all}${rows}</ol>`;
+}
+
+/* Закладки глав класса за правым обрезом листа, цветом раздела. */
+function renderUcChapterTabs(topic) {
+  const nav = document.querySelector('#uc-chapter-tabs');
+  if (!nav) return;
+  const tr = window.MathTasks.t || (k => k);
+  const chapters = topic.grade ? sortTopicsByNumber(allTopics.filter(t => isTopicInGrade(t, topic.grade))) : [];
+  if (chapters.length < 2) { nav.innerHTML = ''; nav.hidden = true; return; }
+  nav.setAttribute('aria-label', `${tr('uc_chapter_label')}: ${gradeLabel(topic.grade)}`);
+  nav.innerHTML = `<div class="uc-tabs-inner"><span class="uc-tabs-label">${escapeHtml(tr('uc_chapter_label'))}</span>${chapters.map(t => {
+    const { num, title } = ucTopicNames(t);
+    const label = escapeHtml([num, title].filter(Boolean).join(' ')).replace(/"/g, '&quot;');
+    return `<a class="uc-ch-tab sec-${ucSection(t)}" href="/topic/${encodeURIComponent(t.slug)}" title="${label}"${t.id === topic.id ? ' aria-current="page"' : ''}>${escapeHtml(num || title)}</a>`;
+  }).join('')}</div>`;
+  nav.hidden = false;
+  // На телефоне закладки — лентой: текущая глава должна быть видна.
+  const strip = nav.firstElementChild;
+  const current = strip.querySelector('[aria-current="page"]');
+  if (current && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, current.offsetLeft - strip.offsetLeft - 16);
+  // У Mat. I 22 главы: столбец закладок прокручивается, текущая не должна прятаться внизу.
+  if (current && strip.scrollHeight > strip.clientHeight) strip.scrollTop = Math.max(0, current.offsetTop - strip.offsetTop - strip.clientHeight / 2);
+}
+
 function renderUcToc() {
   const tr = window.MathTasks.t || (k => k);
   const topics = topicsForGrade(allTopics);
@@ -3165,6 +3312,7 @@ function fillTopicHeader(topic, sub = null) {
     ? metaText('meta_subtopic_desc', { subtopic: loc(sub, 'title') })
     : (loc(topic, 'description') || metaText('meta_topic_desc', { topic: topicTitle }));
   setMeta(topic.grade ? `${title}, ${gradeLabel(topic.grade)}` : title, description);
+  if (isUc()) renderUcChapterHead(topic, sub);
 }
 
 // Каждый список сам решает, что ему нужно; остальные контейнеры гасим.
@@ -3172,6 +3320,7 @@ function resetListBlocks() {
   // Вид страницы для оформления «Начала»: task — доска с одной задачей, topic — страница темы.
   const viewList = document.querySelector('#view-list');
   if (viewList) { delete viewList.dataset.nbPage; delete viewList.dataset.nbSet; }
+  resetUcChapterHead();
   document.querySelector('#nb-set-strip')?.remove();
   document.querySelector('#nb-set-done')?.remove();
   document.querySelector('#similar-tasks')?.remove();
@@ -3388,6 +3537,18 @@ function renderSubtopicNav(topic, activeSubtopicId = null) {
   if (!listSubtopics) return;
   const list = subtopicsOf(topic.id);
   if (!list.length) { listSubtopics.hidden = true; listSubtopics.innerHTML = ''; return; }
+  if (isUc()) {
+    // Лента параграфов (до 1099 px) после перерисовки остаётся на месте; в первый раз — к текущему.
+    const prevScroll = listSubtopics.querySelector('.uc-pars')?.scrollLeft;
+    listSubtopics.innerHTML = ucParagraphsHtml(topic, list, activeSubtopicId);
+    listSubtopics.hidden = false;
+    const strip = listSubtopics.querySelector('.uc-pars');
+    const current = strip?.querySelector('[aria-current="page"]');
+    if (strip && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollLeft = prevScroll ?? Math.max(0, (current?.offsetLeft || 0) - strip.offsetLeft - 16);
+    }
+    return;
+  }
   const tr = window.MathTasks.t || (k => k);
   const total = taskCounts.get(topic.id) || 0;
 
@@ -3950,6 +4111,7 @@ function renderCurrentTopicTasks() {
 }
 
 function renderPrintActions(tasks) {
+  listActions.inert = false;
   const enough = tasks.length > 0;
   listActions.hidden = !enough;
   if (!enough) { listActions.innerHTML = ''; return; }
@@ -4112,7 +4274,9 @@ function renderTopicHeaderMeta(topic, tasks) {
     </a>
   ` : '';
 
-  metaEl.innerHTML = `<div class="topic-header-meta-row">${progHtml}${skolaChip}${cwBtnHtml}</div>`;
+  metaEl.innerHTML = isUc() ? ucChapterMetaHtml(topic) : `<div class="topic-header-meta-row">${progHtml}${skolaChip}${cwBtnHtml}</div>`;
+  // «Учебник»: у параграфов стоит «решено/всего» — после ответа обновляем и их.
+  if (isUc() && listSubtopics && !listSubtopics.hidden && topic === currentActiveTopic) renderSubtopicNav(topic, currentSubtopic?.id);
   const viewList = document.querySelector('#view-list');
   if (viewList) viewList.dataset.nbPage = 'topic';
 }

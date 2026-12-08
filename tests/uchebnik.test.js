@@ -184,6 +184,23 @@ describe('«Учебник»: главная', () => {
   });
 
   it('части главной «Учебника» без флага скрыты', () => {
-    expect(nachala).toMatch(/\.uc-grade-tabs, \.uc-hero, \.uc-all-grades \{ display: none; \}/);
+    expect(nachala).toMatch(/\.uc-grade-tabs, \.uc-hero, \.uc-all-grades, \.uc-chapter-tabs \{ display: none; \}/);
+  });
+});
+
+describe('«Учебник»: глава', () => {
+  const app = read('../public/app.js');
+
+  it('плашка главы собирается только под флагом, а другие виды #view-list её снимают', () => {
+    expect(app).toMatch(/if \(isUc\(\)\) renderUcChapterHead\(topic, sub\);/);
+    expect(app).toMatch(/function resetListBlocks\(\) \{[\s\S]{0,400}resetUcChapterHead\(\);/);
+  });
+
+  it('шрифт условия STIX Two Text подключён в общем запросе шрифтов главной', () => {
+    expect(html).toMatch(/fonts\.googleapis\.com\/css2\?[^"]*family=STIX\+Two\+Text/);
+  });
+
+  it('тренажёр главы остаётся в мосте масштаба (он общий по виду с /trainer)', () => {
+    expect(css).toContain('html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,');
   });
 });

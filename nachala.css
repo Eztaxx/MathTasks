@@ -314,7 +314,7 @@ body main#home { margin: 0; padding: 0; max-width: none; min-height: calc(100vh 
 .nb-logo svg { flex: none; }
 .nb-logo .uc-mark { display: none; } /* знак «Учебника»: виден только под html.uc */
 /* Части главной «Учебника» (закладки классов, блок цифры, «Все классы»): без флага скрыты. */
-.uc-grade-tabs, .uc-hero, .uc-all-grades { display: none; }
+.uc-grade-tabs, .uc-hero, .uc-all-grades, .uc-chapter-tabs { display: none; }
 .nb-header .nb-logo { order: 1; margin-right: 20px; }
 .nb-tabs { order: 2; display: flex; flex-wrap: wrap; gap: 0 8px; }
 .nb-tab {
