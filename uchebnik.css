@@ -100,8 +100,9 @@ html.uc.dark, html.uc.dark body {
 /* Всё, что ещё не перенесено, — в прежнем масштабе 0,8: разделы страницы,
    окна, шпаргалка, клавиатура формул, уведомления. Внутри свои --nb-zoom,
    ширина и поля, пересчитанные так, чтобы на экране всё совпало с шапкой.
-   Этап за этапом отсюда уходят перенесённые части (PLAN.md, этапы 2–7). */
-html.uc main#home > :not(.nb-header, .nb-footer),
+   Этап за этапом отсюда уходят перенесённые части (PLAN.md, этапы 2–7).
+   Этап 2: главная (#view-home) перенесена. */
+html.uc main#home > :not(.nb-header, .nb-footer, #view-home),
 html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript) {
   zoom: .8;
   --nb-zoom: .8;
@@ -260,3 +261,266 @@ html.uc .nb-footer-nav a:hover,
 html.uc .nb-footer-nav button:hover { color: var(--uc-ink); }
 html.uc .nb-footer-bottom { border-top: 1px solid var(--uc-rule-2); }
 html.uc .nb-footer-bottom .nb-wrap { padding-top: 14px; padding-bottom: 20px; font-size: 13px; color: var(--uc-ink-3); }
+
+/* ── 07 Главная: лист, закладки классов, первый экран ─────────────────── */
+/* Лист — сам #view-home: белый, с тенью, на столе. Закладки классов торчат
+   за правым обрезом листа и едут вместе с прокруткой. */
+html.uc main#home > #view-home {
+  position: relative; box-sizing: border-box; width: auto; max-width: none;
+  margin: 24px calc(max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) + 76px) 0 max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad));
+  padding: 32px 40px 48px;
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-radius: 6px 0 6px 6px; box-shadow: var(--uc-shadow);
+  font-variant-numeric: tabular-nums;
+}
+html.uc #view-home > .nb-hero { display: none; }
+
+html.uc .uc-grade-tabs { display: block; position: absolute; top: 0; bottom: 0; left: 100%; width: 76px; }
+html.uc .uc-tabs-inner {
+  position: sticky; top: 80px; display: flex; flex-direction: column; gap: 3px; padding-top: 28px;
+}
+/* Столбец закладок ~520 px: в невысоком окне (ноутбук с масштабом 150 %) липкий обрезался бы снизу. */
+@media (max-height: 640px) {
+  html.uc .uc-tabs-inner { position: static; }
+}
+html.uc .uc-tabs-label { padding: 0 0 6px 8px; font-size: 12px; font-weight: 700; color: var(--uc-ink-2); }
+html.uc .uc-grade-tabs button {
+  display: flex; align-items: center; width: 68px; height: 36px; padding: 0 0 0 10px;
+  border: 0; border-radius: 0 8px 8px 0; background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: 0 4px 10px -6px rgba(23, 26, 33, .45);
+  font-size: 14px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer;
+}
+html.uc .uc-grade-tabs button:hover { width: 72px; background: var(--uc-desk); }
+/* Текущая — по aria-pressed: класс is-current со всей страницы снимают стрелки в главе. */
+html.uc .uc-grade-tabs button[aria-pressed="true"] { width: 76px; background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc.dark .uc-grade-tabs button { background: #262626; }
+html.uc.dark .uc-grade-tabs button:hover { background: #333333; }
+html.uc.dark .uc-grade-tabs button[aria-pressed="true"] { background: var(--uc-ink); }
+
+/* Блок цифры класса и заголовок; строка кнопок держит высоту до загрузки каталога. */
+html.uc .uc-hero { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 32px; align-items: stretch; }
+html.uc .uc-hero-digit {
+  display: flex; align-items: flex-end; min-height: 180px; padding: 14px 18px; overflow: hidden;
+  border-radius: 14px; background: var(--uc-ink); color: var(--uc-sheet);
+  font-size: 160px; font-weight: 800; line-height: .8; letter-spacing: -0.04em;
+}
+html.uc .uc-hero-digit.is-wide { font-size: 72px; white-space: nowrap; }
+html.uc .uc-hero-body { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-width: 0; }
+html.uc .uc-hero-title {
+  margin: 0; min-height: 1.05em; font-size: 48px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance;
+}
+html.uc .uc-hero-lead { margin: 10px 0 0; min-height: 1.5em; max-width: 60ch; font-size: 18px; color: var(--uc-ink-2); }
+html.uc .uc-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 52px; }
+html.uc .uc-continue {
+  display: inline-flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px 22px;
+  border-radius: 10px; background: var(--uc-sec); color: var(--uc-on-sec); text-decoration: none;
+}
+html.uc .uc-continue:hover { filter: brightness(1.1); }
+html.uc .uc-continue-title { font-size: 17px; font-weight: 800; line-height: 1.2; }
+html.uc .uc-continue-sub { font-size: 13px; opacity: .9; }
+html.uc .uc-btn {
+  display: inline-flex; align-items: center; height: 52px; padding: 0 20px;
+  border: 1.5px solid var(--uc-ink); border-radius: 10px; background: transparent; color: var(--uc-ink);
+  font-size: 16px; font-weight: 700; text-decoration: none;
+}
+html.uc .uc-btn:hover { background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .uc-solve-all { font-size: 15px; font-weight: 600; color: var(--uc-ink-2); text-underline-offset: 3px; }
+html.uc .uc-solve-all:hover { color: var(--uc-ink); }
+
+/* Цвет раздела для любого элемента с классом sec-* */
+html.uc .sec-alg { --uc-sec: var(--uc-alg); --uc-sec-ink: var(--uc-alg-ink); }
+html.uc .sec-geo { --uc-sec: var(--uc-geo); --uc-sec-ink: var(--uc-geo-ink); }
+html.uc .sec-stat { --uc-sec: var(--uc-stat); --uc-sec-ink: var(--uc-stat-ink); }
+
+/* ── 08 Главная: оглавление и колонка справа ──────────────────────────── */
+@media (min-width: 1100px) {
+  html.uc #view-home {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 34%); column-gap: 48px;
+    grid-template-areas: "hero hero" "topics today" "duel today" "insights today";
+  }
+  html.uc #view-home > .uc-hero { grid-area: hero; }
+  html.uc #view-home > .home-today:not([hidden]),
+  html.uc #view-home > .home-today.no-daily { grid-area: today; grid-row: 2 / span 3; margin-top: 40px; }
+}
+html.uc #view-home > .topics { padding-top: 40px; }
+html.uc .topics .section-heading { margin: 0; }
+html.uc #topics-heading { font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
+html.uc #topics { display: block; border: 0; }
+html.uc .uc-toc-group { margin-top: 22px; }
+html.uc .uc-toc-head {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 4px;
+  color: var(--uc-sec-ink); font-size: 16px; font-weight: 800;
+}
+html.uc .uc-toc-head span { width: 14px; height: 14px; border-radius: 3px; background: var(--uc-sec); }
+html.uc .uc-toc-list { margin: 0; padding: 0; list-style: none; }
+html.uc .uc-toc-list li { border-top: 1px solid var(--uc-rule); }
+html.uc .uc-toc-row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start;
+  padding: 12px 0; color: var(--uc-ink); text-decoration: none;
+}
+html.uc .uc-toc-row:hover .uc-toc-title { text-decoration: underline; text-underline-offset: 3px; }
+html.uc .uc-toc-num {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 56px; height: 40px; border: 2px solid var(--uc-sec-ink); border-radius: 8px;
+  color: var(--uc-sec-ink); font-size: 17px; font-weight: 800;
+}
+html.uc .uc-toc-num:empty { visibility: hidden; }
+html.uc .uc-toc-body { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
+html.uc .uc-toc-text { min-width: 0; }
+html.uc .uc-toc-title { display: block; font-size: 18px; font-weight: 700; line-height: 1.3; }
+html.uc .uc-toc-program { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--uc-ink-3); }
+html.uc .uc-toc-dots { flex: 1; min-width: 32px; margin-bottom: 6px; border-bottom: 2px dotted var(--uc-dots); }
+html.uc .uc-toc-status { flex: none; padding-bottom: 1px; font-size: 14px; font-weight: 700; color: var(--uc-ink-3); white-space: nowrap; }
+html.uc .uc-toc-status.is-ok { color: var(--uc-ok); }
+html.uc #topics > .empty-state { margin: 16px 0 0; font-size: 16px; color: var(--uc-ink-2); }
+html.uc .uc-all-grades {
+  display: inline-flex; align-items: center; height: 38px; margin-top: 20px; padding: 0 14px;
+  border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); background: transparent; color: var(--uc-ink-2);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+}
+html.uc .uc-all-grades:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .uc-all-grades[hidden] { display: none; }
+
+/* Колонка справа: задача дня на доске, под ней — где она и «Другая задача»; серия. */
+html.uc #view-home > .home-today:not([hidden]) {
+  display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 0; padding: 0; border: 0;
+}
+html.uc #view-home > .home-today .home-side { display: none; }
+html.uc #view-home > .home-today .home-daily { padding: 0; border: 0; background: none; }
+html.uc .uc-daily-title { margin: 0 0 14px; font-size: 22px; font-weight: 800; }
+html.uc .uc-board {
+  padding: 7px 7px 16px; border-radius: 12px; background: var(--uc-board-frame);
+  box-shadow: 0 18px 30px -22px rgba(23, 26, 33, .6);
+}
+html.uc .uc-board > article.task {
+  --sheet: var(--uc-board); --paper: #163A2B;
+  --ink-1: var(--uc-chalk); --ink-2: #DCE3D3; --ink-3: #B8C4B6;
+  --rule: rgba(242, 244, 238, .25); --rule-2: rgba(242, 244, 238, .55);
+  --nb-blue: var(--uc-chalk); --on-blue: var(--uc-board); --blue-tint: #2A5541;
+  --yellow: #2A5541; --on-yellow: var(--uc-chalk); --yellow-tint: #244D3A;
+  --red: #FF8A7A; --red-tint: #4A2A24; --red-ink: #FFB4A8;
+  --ink: var(--ink-1); --muted: var(--ink-2); --line: var(--rule);
+  margin: 0; padding: 20px 22px 18px; border: 0; border-radius: 7px;
+  background: var(--uc-board) radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 6px 6px;
+  color: var(--uc-chalk);
+}
+html.uc .uc-board .task-meta { display: none; }
+html.uc .uc-board .task-condition { font-family: var(--f-serif); font-size: 20px; line-height: 1.5; color: var(--uc-chalk); }
+html.uc .uc-board .katex { color: inherit; }
+html.uc .uc-board .task-self-check { margin-top: 14px; }
+html.uc .uc-board .self-check-tips { display: none; }
+html.uc .uc-board :is(.self-check-input, .math-kb-toggle, .self-check-btn) { height: 44px; border-radius: 8px; }
+html.uc .uc-board .self-check-input {
+  border: 1px solid rgba(242, 244, 238, .55); background: rgba(0, 0, 0, .18); color: var(--uc-chalk);
+  font-family: var(--f-serif); font-size: 18px;
+}
+/* Колонка узкая (от 380 px): поле ответа сжимается, доска не вылезает за край листа. */
+html.uc #view-home > .home-today :is(.home-daily, .uc-board, .uc-board article.task, .task-self-check, .self-check-form, .answer-field) { min-width: 0; }
+html.uc .uc-board .self-check-input { flex-basis: 110px; }
+html.uc .uc-board .self-check-input::placeholder { color: rgba(242, 244, 238, .72); }
+html.uc .uc-board .math-kb-toggle { width: 44px; border: 1px solid rgba(242, 244, 238, .55); background: transparent; color: var(--uc-chalk); }
+html.uc .uc-board .self-check-btn {
+  padding: 0 18px; border: 0; background: var(--uc-chalk); color: var(--uc-board);
+  font-size: 15px; font-weight: 800;
+}
+html.uc .uc-board .answer-label { font-family: var(--f-serif); font-size: 20px; color: var(--uc-chalk); }
+html.uc .uc-board .self-check-lock { margin-top: 8px; font-size: 13px; color: #B8C4B6; }
+html.uc .uc-board .task-actions-bar { margin-top: 12px; gap: 8px; }
+html.uc .uc-board .solution-toggle { height: 34px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 14px; }
+html.uc .uc-board :focus-visible { outline-color: #FFD43B; }
+html.uc .uc-daily-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 14px 0 0;
+  font-size: 14px; color: var(--uc-ink-3);
+}
+html.uc .uc-daily-meta button {
+  padding: 0; border: 0; background: none; color: var(--uc-ink); cursor: pointer;
+  font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+/* Заглушка, пока грузится задача: место заголовка (47 px) и доски средней высоты — серия ниже почти не прыгает. */
+html.uc .home-daily-skeleton { height: 420px; margin-top: 47px; border-radius: 12px; background: var(--uc-board-frame); opacity: .5; }
+html.uc .home-daily-empty { font-size: 16px; color: var(--uc-ink-2); }
+/* Пустой класс: вместо задачи — заглушка; плашка «Задача дня» — заголовком, как над доской. */
+html.uc .home-daily-badge {
+  height: auto; padding: 0; background: none; color: var(--uc-ink);
+  font-size: 22px; font-weight: 800; letter-spacing: 0; text-transform: none;
+}
+html.uc .home-daily-empty-go { color: var(--uc-ink); font-size: 15px; }
+
+/* Серия — одна строка: «N дней подряд», клетки недели, ссылка. */
+html.uc #view-home > .home-today .home-streak {
+  margin-top: 8px; padding: 16px 0 0; border: 0; border-top: 1px solid var(--uc-rule);
+  background: none; color: var(--uc-ink);
+}
+html.uc .home-streak .home-card-label,
+html.uc .home-streak-count small,
+html.uc .home-streak-head .home-card-label { color: var(--uc-ink-3); font-size: 13px; letter-spacing: 0; text-transform: none; }
+html.uc #view-home > .home-today .home-streak-value strong { font-size: 32px; }
+html.uc #view-home > .home-today .home-streak-value b { font-size: 16px; }
+html.uc #view-home > .home-today .home-streak-empty { font-size: 16px; }
+html.uc .home-streak-day { color: var(--uc-ink-3); }
+html.uc .home-streak-day i {
+  max-width: 30px; border: 1.5px solid var(--uc-ink); border-radius: 4px; background: transparent; color: var(--uc-ink);
+  font-size: 13px;
+}
+html.uc .home-streak-day.is-done i { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .home-streak-day.is-today i { outline: 2px solid var(--uc-focus); outline-offset: 2px; }
+html.uc .home-streak-day small { font-size: 12px; color: var(--uc-ink-3); }
+html.uc .home-streak-link { min-height: 32px; color: var(--uc-ink); font-size: 14px; }
+
+/* Под оглавлением — компактно: дуэль, слабые места, контрольные, экзамен. */
+html.uc #view-home > .home-duel {
+  gap: 14px 20px; margin-top: 40px; padding: 16px 20px;
+  border: 1px solid var(--uc-rule-2); border-radius: 10px; background: var(--uc-sheet);
+}
+html.uc .home-duel::before { width: 24px; height: 24px; background: var(--uc-geo); }
+html.uc .home-duel-body h2 { font-size: 18px; font-weight: 800; }
+html.uc .home-duel-body p { margin-top: 4px; font-size: 14px; color: var(--uc-ink-3); }
+html.uc .home-duel-actions :is(.primary-button, .secondary-button) {
+  min-height: 38px; padding: 0 14px; border-width: 1px; border-radius: var(--uc-r); font-size: 14px; font-weight: 700;
+}
+html.uc .home-duel-actions .primary-button { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc #view-home > .home-insights:not([hidden]) { gap: 14px; margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+html.uc .home-insight { gap: 8px; padding: 16px 20px; border: 1px solid var(--uc-rule-2); border-radius: 10px; }
+html.uc .home-insight::before { width: 20px; height: 20px; background: var(--uc-alg); }
+html.uc .home-insight.is-weak::before { background: var(--uc-geo); }
+html.uc .home-insight:is(.is-exam, .is-trainer)::before { background: var(--uc-stat); }
+html.uc .home-insight-label { font-size: 18px; font-weight: 800; }
+html.uc .home-insight p { font-size: 14px; color: var(--uc-ink-3); }
+html.uc .home-insight-go { font-size: 14px; }
+
+/* ── 09 Главная на телефоне и планшете ────────────────────────────────── */
+@media (max-width: 1099.98px) {
+  html.uc #view-home > .home-today:not([hidden]) { margin-top: 40px; }
+}
+@media (max-width: 720px) {
+  /* Лист во всю ширину, закладки — лентой над первым экраном. */
+  html.uc main#home > #view-home { margin: 0; padding: 0 16px 32px; border-radius: 0; box-shadow: none; }
+  html.uc .uc-grade-tabs { position: static; width: auto; margin: 0 -16px 20px; border-bottom: 1px solid var(--uc-rule-2); }
+  html.uc .uc-tabs-inner {
+    position: static; flex-direction: row; gap: 4px; padding: 10px 16px; overflow-x: auto; scrollbar-width: none;
+  }
+  html.uc .uc-tabs-label { display: none; }
+  html.uc .uc-grade-tabs button,
+  html.uc .uc-grade-tabs button:hover,
+  html.uc .uc-grade-tabs button[aria-pressed="true"] {
+    flex: none; width: auto; min-width: 40px; height: 36px; padding: 0 12px; justify-content: center;
+    border-radius: 8px; box-shadow: inset 0 0 0 1px var(--uc-rule-3);
+  }
+  html.uc .uc-grade-tabs button[aria-pressed="true"] { box-shadow: none; }
+  html.uc .uc-hero { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
+  html.uc .uc-hero-digit { min-height: 84px; padding: 8px 10px; border-radius: 10px; font-size: 76px; }
+  html.uc .uc-hero-digit.is-wide { font-size: 24px; }
+  html.uc .uc-hero-title { font-size: 28px; }
+  html.uc .uc-hero-lead { font-size: 15px; }
+  html.uc .uc-hero-actions { grid-column: 1 / -1; }
+  html.uc .uc-hero-body { display: contents; }
+  html.uc .uc-continue { flex: 1 1 100%; }
+  html.uc .uc-toc-row { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+  html.uc .uc-toc-num { width: 48px; height: 36px; font-size: 15px; }
+  html.uc .uc-toc-title { font-size: 16px; }
+  html.uc .uc-toc-program { font-size: 13px; }
+  html.uc .uc-toc-body { flex-wrap: wrap; align-items: baseline; }
+  html.uc .uc-toc-dots { display: none; }
+  html.uc .uc-toc-text { flex: 1 1 100%; }
+  html.uc .uc-toc-status { font-size: 13px; }
+}

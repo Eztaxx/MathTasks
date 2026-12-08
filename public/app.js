@@ -230,8 +230,8 @@ function renderGradeControls() {
   const short = document.querySelector('#topbar-grade-short');
   if (short) short.textContent = gradeShortLabel();
   select.closest('.topbar-grade')?.classList.toggle('is-set', Boolean(selectedGrade));
-  // Клетки класса на первом экране главной: выбранная — жёлтая.
-  document.querySelectorAll('.nb-grade [data-grade-value]').forEach(button => {
+  // Клетки класса на первом экране главной: выбранная — жёлтая. Закладки «Учебника» — так же.
+  document.querySelectorAll('.nb-grade [data-grade-value], #uc-grade-tabs [data-grade-value]').forEach(button => {
     const on = button.dataset.gradeValue === select.value;
     button.classList.toggle('is-current', on);
     button.setAttribute('aria-pressed', String(on));
@@ -927,7 +927,7 @@ function setTaskSolved(taskId, solved) {
     localStorage.setItem('math-tasks:solved', JSON.stringify(list));
   } catch {}
   updateProgressCounter();
-  if (currentView === 'home') refreshHomeSide();
+  if (currentView === 'home') refreshHomeProgress();
   if (solved) checkAchievements();
 }
 
@@ -2489,6 +2489,12 @@ function renderTopicGroups(container, groups) {
    темы», и класс из заголовка пропадал. */
 function renderHeadings() {
   const tr = window.MathTasks.t || (k => k);
+  if (isUc()) {
+    // В «Учебнике» класс назван в большом заголовке над оглавлением.
+    topicsHeading.textContent = selectedGrade ? tr('uc_toc') : tr('popular_topics');
+    renderUcHero();
+    return;
+  }
   const suffix = selectedGrade ? ` — ${gradeLabel(selectedGrade)}` : '';
   topicsHeading.textContent = (selectedGrade ? (tr('topics_heading') || 'Tēmas') : tr('popular_topics')) + suffix;
 }
@@ -2603,13 +2609,24 @@ function dailyCard(task) {
   const figureBtn = figureUrl
     ? `<button type="button" class="home-daily-other home-daily-figure" data-daily-figure="${escapeHtml(figureUrl)}" data-figure-alt="${escapeHtml(taskTitleText(task))}">📐 ${escapeHtml(tr('home_daily_figure'))}</button>`
     : '';
+  const card = taskCard(task, { linkTitle: false, inlineFigure: false, adminTools: false });
+  if (isUc()) {
+    // «Учебник»: условие на доске, под ней — где задача и «Другая задача».
+    const where = [sub && topic ? subtopicTitle(sub, topic) : '', difficultyText(task.difficulty)].filter(Boolean);
+    const ucFigure = figureUrl
+      ? `<button type="button" class="uc-daily-figure" data-daily-figure="${escapeHtml(figureUrl)}" data-figure-alt="${escapeHtml(taskTitleText(task))}">${escapeHtml(tr('home_daily_figure'))}</button>`
+      : '';
+    return `<h2 class="uc-daily-title">${escapeHtml(tr('home_daily_badge'))}</h2>
+    <div class="uc-board">${card}</div>
+    <p class="uc-daily-meta">${where.map(text => `<span>${escapeHtml(text)}</span>`).join('')}${ucFigure}<button type="button" class="uc-daily-other" data-daily-other>${escapeHtml(tr('uc_daily_other'))}</button></p>`;
+  }
   return `<div class="home-daily-head">
       <span class="home-daily-badge">${escapeHtml(tr('home_daily_badge'))}</span>
       <span class="home-daily-meta">${escapeHtml(meta)}</span>
       ${figureBtn}
       <button type="button" class="home-daily-other" data-daily-other>↻ ${escapeHtml(tr('home_daily_other'))}</button>
     </div>
-    ${taskCard(task, { linkTitle: false, inlineFigure: false, adminTools: false })}
+    ${card}
     <div class="home-daily-foot">${enterHint}${topicLink}</div>`;
 }
 
@@ -2705,6 +2722,13 @@ function refreshHomeSide() {
   if (side) side.innerHTML = homeContinueCard();
   const streakRow = document.querySelector('#home-streak-row');
   if (streakRow) streakRow.innerHTML = homeStreakCard();
+}
+
+/* Решена задача или пришёл прогресс с другого устройства. В «Учебнике»
+   «Продолжить» и «3 из 12» стоят на первом экране и в оглавлении — их тоже. */
+function refreshHomeProgress() {
+  refreshHomeSide();
+  if (isUc() && allTopics.length) { renderUcHero(); renderUcToc(); }
 }
 
 /* Задача дня показывается сразу: загруженная задача лежит в браузере до
@@ -2823,10 +2847,173 @@ function sortTopicsByNumber(topics) {
   return keyed.map(item => item.topic);
 }
 
+/* ── «Учебник» (флаг html.uc, docs/design/uchebnik/PLAN.md) ─────────── */
+
+/* Пока перенос не принят, новый вид включается только флагом в браузере:
+   uc-flag.js ставит класс uc на <html>. Без флага код ниже не работает. */
+function isUc() { return document.documentElement.classList.contains('uc'); }
+
+/* Раздел программы — цвет переплёта: алгебра, геометрия, статистика.
+   Разделы базы (функции, планиметрия…) сведены к трём. */
+const UC_SECTIONS = {
+  algebra: 'alg', funkcijas: 'alg', trigonometrija: 'alg', 'matematiskais-analizs': 'alg',
+  geometrija: 'geo', geometry: 'geo', planimetrija: 'geo', stereometrija: 'geo',
+  statistika: 'stat', statistics: 'stat', 'kombinatorika-un-varbutibas': 'stat'
+};
+const ucSection = topic => UC_SECTIONS[subjectById(topic.subject_id)?.slug] || 'alg';
+
+/* Номер, короткое название главы и вопрос программы. Короткие названия 1–9
+   классов — в public/topic-names.js; без записи там название — сам вопрос. */
+function ucTopicNames(topic) {
+  const full = topicTitleOf(topic);
+  const numbered = full.match(/^(\d+(?:\.\d+)*)\.?\s+(.+)$/);
+  const num = numbered ? numbered[1] : '';
+  const program = numbered ? numbered[2] : full;
+  const short = window.MathTasksTopicNames?.[topic.slug]?.[getLang() === 'ru' ? 'ru' : 'lv'] || '';
+  // «Cik kopā, cik palika?» — короткое название совпадает с вопросом: второй строкой его не повторяем.
+  const same = short && short.toLowerCase() === program.replace(/[?？]\s*$/, '').toLowerCase();
+  return { num, title: short || program, program: short && !same ? program : '' };
+}
+
+function ucTocRow(topic, showGrade) {
+  const tr = window.MathTasks.t || (k => k);
+  const { num, title, program } = ucTopicNames(topic);
+  const count = taskCount(topic.id);
+  const progress = getTopicProgress(topic.id);
+  let status = countLabel('topic_tasks', count);
+  let cls = '';
+  if (!count) status = tr('topic_no_tasks');
+  else if (progress.isComplete) { status = tr('topic_state_done'); cls = ' is-ok'; }
+  else if (progress.solved) { status = tr('uc_solved_of', { solved: progress.solved, total: progress.total }); cls = ' is-ok'; }
+  const second = [showGrade && topic.grade ? gradeLabel(topic.grade) : '', program].filter(Boolean).join(' · ');
+  return `<li><a class="uc-toc-row" href="/topic/${encodeURIComponent(topic.slug)}">
+    <span class="uc-toc-num">${escapeHtml(num)}</span>
+    <span class="uc-toc-body">
+      <span class="uc-toc-text"><span class="uc-toc-title">${escapeHtml(title)}</span>${second ? `<span class="uc-toc-program">${escapeHtml(second)}</span>` : ''}</span>
+      <span class="uc-toc-dots" aria-hidden="true"></span>
+      <span class="uc-toc-status${cls}">${escapeHtml(status)}</span>
+    </span>
+  </a></li>`;
+}
+
+/* Оглавление: главы по разделам, разделы — в порядке первой своей главы
+   (у 9 класса сначала геометрия: 9.1 — подобные треугольники). */
+function ucTocHtml(topics, showGrade = false) {
+  const tr = window.MathTasks.t || (k => k);
+  const groups = new Map();
+  for (const topic of sortTopicsByNumber(topics)) {
+    const section = ucSection(topic);
+    if (!groups.has(section)) groups.set(section, []);
+    groups.get(section).push(topic);
+  }
+  return [...groups].map(([section, list]) => `<section class="uc-toc-group sec-${section}">
+    <h3 class="uc-toc-head"><span aria-hidden="true"></span>${escapeHtml(tr(`uc_sec_${section}`))}</h3>
+    <ol class="uc-toc-list">${list.map(topic => ucTocRow(topic, showGrade)).join('')}</ol>
+  </section>`).join('');
+}
+
+/* Что показать под заголовком: строка «N глав, M задач» и глава для
+   «Продолжить»/«Начать». Считается по каталогу; запоминается, чтобы при
+   следующем заходе нарисовать первый экран до каталога, как renderGradeActionsEarly. */
+function ucHeroModel(grade) {
+  const tr = window.MathTasks.t || (k => k);
+  const topics = topicsForGrade(allTopics);
+  const total = topics.reduce((sum, topic) => sum + taskCount(topic.id), 0);
+  if (!total) return { empty: true, lead: grade ? tr('uc_hero_lead_empty') : '', go: null };
+  const place = continuePlace();
+  const own = place && (!grade || isTopicInGrade(place.topic, grade)) ? place : null;
+  const next = own ? null : sortTopicsByNumber(topics).find(topic => taskCount(topic.id) && !getTopicProgress(topic.id).isComplete);
+  const topic = own?.topic || next;
+  let go = null;
+  if (topic) {
+    const { num, title: name } = ucTopicNames(topic);
+    const progress = own?.progress || getTopicProgress(topic.id);
+    const sub = own
+      ? (num ? tr('uc_chapter_sub', { num, solved: progress.solved, total: progress.total }) : tr('uc_solved_of', { solved: progress.solved, total: progress.total }))
+      : (num ? tr('uc_chapter_sub_new', { num, tasks: countLabel('topic_tasks', taskCount(topic.id)) }) : countLabel('topic_tasks', taskCount(topic.id)));
+    go = { slug: topic.slug, section: ucSection(topic), title: tr(own ? 'uc_continue' : 'uc_start', { title: name }), sub };
+  }
+  return { empty: false, lead: tr('uc_hero_lead', { chapters: countLabel('uc_chapters', topics.length), tasks: countLabel('topic_tasks', total) }), go };
+}
+
+/* Первый экран: большая цифра класса, заголовок, сколько глав и задач,
+   «Продолжить» (или «Начать» с первой незаконченной главы), сет дня и
+   «решать все подряд». До загрузки каталога строку и кнопки берём из
+   прошлого показа того же класса на том же языке, иначе первый экран
+   прыгал бы, когда кнопки переносятся (телефон, длинное название главы). */
+function renderUcHero() {
+  // Функция объявлена выше места, где её зовут на старте (renderHeadings), — константы держим внутри.
+  const UC_DIGITS = { visparigais: 'V', 'matematika-1': 'I', 'matematika-2': 'II' };
+  const UC_HERO_KEY = 'math-tasks:uc-hero';
+  if (!isUc()) return;
+  const digit = document.querySelector('#uc-hero-digit');
+  const title = document.querySelector('#uc-hero-title');
+  const lead = document.querySelector('#uc-hero-lead');
+  const actions = document.querySelector('#uc-hero-actions');
+  if (!digit || !title || !lead || !actions) return;
+  const tr = window.MathTasks.t || (k => k);
+  const grade = selectedGrade;
+  // На телефоне закладки — лентой с прокруткой: текущий класс должен быть виден.
+  const strip = document.querySelector('#uc-grade-tabs .uc-tabs-inner');
+  // Текущая закладка — по aria-pressed: класс is-current снимают стрелки на странице главы (goToCard).
+  const current = strip?.querySelector('[aria-pressed="true"]');
+  if (strip && current && strip.scrollWidth > strip.clientWidth) {
+    strip.scrollLeft = Math.max(0, current.offsetLeft - strip.offsetLeft - 16);
+  }
+  digit.textContent = grade ? (UC_DIGITS[grade] || String(grade)) : '1–12';
+  digit.classList.toggle('is-wide', !grade);
+  title.textContent = !grade ? tr('uc_hero_title_all')
+    : typeof grade === 'number' ? tr('uc_hero_title', { grade: gradeLabel(grade) })
+      : gradeLabel(grade);
+
+  let model = null;
+  if (allTopics.length) {
+    model = ucHeroModel(grade);
+    try { localStorage.setItem(UC_HERO_KEY, JSON.stringify({ ...model, grade: grade ?? null, lang: getLang() })); } catch {}
+  } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem(UC_HERO_KEY) || 'null');
+      if (saved && saved.grade === (grade ?? null) && saved.lang === getLang()) model = saved;
+    } catch {}
+  }
+  if (!model) { lead.textContent = ''; actions.innerHTML = ''; return; }
+  lead.textContent = model.lead || '';
+  if (model.empty) {
+    actions.innerHTML = grade ? `<a class="uc-btn" href="/trainer">${escapeHtml(tr('home_daily_empty_go'))}</a>` : '';
+    return;
+  }
+  const go = model.go
+    ? `<a class="uc-continue sec-${escapeHtml(model.go.section)}" href="/topic/${encodeURIComponent(model.go.slug)}">
+      <span class="uc-continue-title">${escapeHtml(model.go.title)}</span>
+      <span class="uc-continue-sub">${escapeHtml(model.go.sub)}</span>
+    </a>`
+    : '';
+  actions.innerHTML = go + (grade
+    ? `<a class="uc-btn" href="/set">${escapeHtml(tr('nb_set_link'))}</a>
+      <a class="uc-solve-all" href="${gradeHref(grade)}/tasks">${escapeHtml(tr('uc_solve_all'))}</a>`
+    : '');
+}
+
+function renderUcToc() {
+  const tr = window.MathTasks.t || (k => k);
+  const topics = topicsForGrade(allTopics);
+  topicsElement.innerHTML = topics.length
+    ? ucTocHtml(selectedGrade ? topics : popularTopics(topics), !selectedGrade)
+    : `<p class="empty-state">${escapeHtml(selectedGrade ? tr('empty_topics_grade', { grade: gradeLabel(selectedGrade) }) : tr('empty_topics'))}</p>`;
+  // «Все классы» нужна только тогда, когда класс выбран.
+  document.querySelector('#view-home .uc-all-grades')?.toggleAttribute('hidden', !selectedGrade);
+}
+
 async function loadHome() {
   renderGradeActions();
   renderHomeToday();
   const topics = topicsForGrade(allTopics);
+  if (isUc()) {
+    renderUcHero();
+    renderUcToc();
+    renderHomeInsights();
+    return;
+  }
   topicsElement.innerHTML = topics.length
     ? (selectedGrade
       ? sortTopicsByNumber(topics).map((topic, index) => topicCard(topic, index, false)).join('')
@@ -8135,7 +8322,7 @@ async function refreshSession() {
 window.addEventListener('math-tasks:authenticated', refreshSession);
 window.addEventListener('math-tasks:progress-synced', () => {
   updateProgressCounter();
-  if (currentView === 'home') refreshHomeSide();
+  if (currentView === 'home') refreshHomeProgress();
   if (currentView === 'progress') showProgress();
   else checkAchievements();
 });

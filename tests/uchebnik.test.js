@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import i18n from '../public/i18n.js';
 
 /* Оформление «Учебник» переносится на сайт по этапам (docs/design/uchebnik/PLAN.md).
    Пока не принято владельцем, оно включается только флагом в браузере, а без флага
@@ -129,5 +130,60 @@ describe('«Учебник»: флаг в браузере', () => {
   it('?design=nachala выключает', () => {
     const r = runFlag({ search: '?design=nachala', stored: 'uchebnik' });
     expect(r).toMatchObject({ on: false, stored: null, meta: '#14213D' });
+  });
+});
+
+describe('«Учебник»: главная', () => {
+  const app = read('../public/app.js');
+  const names = (() => {
+    const context = { window: {} };
+    vm.runInNewContext(read('../public/topic-names.js'), context);
+    return context.window.MathTasksTopicNames;
+  })();
+
+  it('короткие названия глав 1–9 классов: оба языка, без пустых', () => {
+    const entries = Object.entries(names);
+    // 73 главы на 08.12.2026; новые записи дописываются, поэтому «не меньше».
+    expect(entries.length).toBeGreaterThanOrEqual(73);
+    for (const [slug, name] of entries) {
+      expect(slug, slug).toMatch(/^skola2030-g[1-9]-\d+-/);
+      expect(name.lv?.trim(), slug).toBeTruthy();
+      expect(name.ru?.trim(), slug).toBeTruthy();
+    }
+  });
+
+  it('словарь подключён до app.js', () => {
+    expect(html).toMatch(/<script src="\/topic-names\.js\?v=\d{8}-\d+"><\/script>\s*<script src="\/app\.js"><\/script>/);
+  });
+
+  it('новые подписи есть на обоих языках', () => {
+    // Любая строка 'uc_…' в app.js — ключ перевода (в том числе в tr(own ? 'uc_continue' : 'uc_start')).
+    // uc_chapters — основа форм числа (countLabel), сам ключ не нужен: формы проверены ниже.
+    const keys = [...new Set([...app.matchAll(/'(uc_[a-z_]+)'/g)].map(m => m[1]))].filter(k => k !== 'uc_chapters');
+    expect(keys).toContain('uc_start');
+    keys.push('uc_sec_alg', 'uc_sec_geo', 'uc_sec_stat', 'uc_chapters_one', 'uc_chapters_other');
+    expect(keys.length).toBeGreaterThan(10);
+    for (const lang of ['lv', 'ru']) {
+      for (const key of keys) expect(i18n.TRANSLATIONS[lang][key], `${lang}.${key}`).toBeTruthy();
+    }
+  });
+
+  // renderHeadings зовёт isUc на старте, выше по файлу: стрелочная функция в const упала бы (TDZ).
+  it('isUc — объявление функции, а не const', () => {
+    expect(app).toMatch(/function isUc\(\) \{/);
+    expect(app).not.toMatch(/const isUc/);
+  });
+
+  it('текущая закладка держится на aria-pressed, а не на is-current', () => {
+    expect(css).toMatch(/\.uc-grade-tabs button\[aria-pressed="true"\]/);
+    expect(css).not.toMatch(/\.uc-grade-tabs button\.is-current/);
+  });
+
+  it('на доске свой --blue-tint: плашка «Ответ» читается мелом', () => {
+    expect(css).toMatch(/\.uc-board > article\.task \{[^}]*--blue-tint:/);
+  });
+
+  it('части главной «Учебника» без флага скрыты', () => {
+    expect(nachala).toMatch(/\.uc-grade-tabs, \.uc-hero, \.uc-all-grades \{ display: none; \}/);
   });
 });
