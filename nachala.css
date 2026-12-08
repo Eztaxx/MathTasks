@@ -14,8 +14,11 @@
 /* nb-force объявлен раньше legacy: при !important побеждает более ранний
    слой, и только так перекрываются старые правила с !important. Сюда — лишь
    то, что старые !important иначе ломают. */
-@layer nb-force, legacy, nachala;
+/* uchebnik — новое оформление «Учебник» (docs/design/uchebnik/PLAN.md). Его правила
+   действуют только под html.uc (флаг public/uc-flag.js), без флага сайт прежний. */
+@layer nb-force, legacy, nachala, uchebnik;
 @import url('./style.css') layer(legacy);
+@import url('./uchebnik.css') layer(uchebnik);
 
 @layer nb-force {
   @media screen {
@@ -309,6 +312,7 @@ body main#home { margin: 0; padding: 0; max-width: none; min-height: calc(100vh 
   font-size: 26px; font-weight: 700; letter-spacing: -0.025em; line-height: 1;
 }
 .nb-logo svg { flex: none; }
+.nb-logo .uc-mark { display: none; } /* знак «Учебника»: виден только под html.uc */
 .nb-header .nb-logo { order: 1; margin-right: 20px; }
 .nb-tabs { order: 2; display: flex; flex-wrap: wrap; gap: 0 8px; }
 .nb-tab {

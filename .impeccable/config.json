@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "duel.html"
+        ],
+        "createdAt": "2026-12-03T23:18:35.951Z",
+        "reason": "Claude: #duel-share-preview gets its src from duel-page.js after a game; empty src in static HTML is intentional"
+      }
+    ]
+  }
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>G · Учебник — телефон, главная</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&amp;family=STIX+Two+Text:ital@0;1&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#171A21;text-underline-offset:3px}
+:focus-visible{outline:3px solid #2155CD;outline-offset:2px}
+.g-board :focus-visible{outline-color:#FFD43B}
+.g-board input::placeholder{color:rgba(242,244,238,0.72)}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1760px; background: #FFFFFF; color: #171A21; font-family: 'Golos Text', system-ui, sans-serif; font-size: 16px; line-height: 1.5; font-variant-numeric: tabular-nums">
+
+  <header style="display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 16px; border-bottom: 1px solid #D5DAE2">
+    <a href="#" style="display: flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 800; font-size: 18px">
+      <span aria-hidden="true" style="display: inline-flex; width: 24px; height: 26px; border-radius: 3px 6px 6px 3px; overflow: hidden; box-shadow: inset 3px 0 0 rgba(0,0,0,0.25)"><span style="flex: 1; background: #2155CD"></span><span style="flex: 1; background: #B8400B"></span><span style="flex: 1; background: #6741D9"></span></span>
+      MathTasks
+    </a>
+    <button type="button" aria-label="Поиск" style="margin-left: auto; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #171A21; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button type="button" aria-label="Меню" style="width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #171A21; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+
+  <nav aria-label="Класс" style="display: flex; gap: 4px; padding: 0 16px; overflow-x: auto; border-bottom: 1px solid #D5DAE2; background: #F7F8FA">
+    <sc-for list="{{tabs}}" as="b" hint-placeholder-count="12">
+      <a href="#" aria-current="{{b.current}}" style="flex: none; display: inline-flex; align-items: center; height: 44px; margin-top: {{b.mt}}; padding: 0 12px; border-radius: 0 0 8px 8px; background: {{b.bg}}; color: {{b.fg}}; text-decoration: none; font-weight: 700; font-size: 14px">{{b.label}}</a>
+    </sc-for>
+  </nav>
+
+  <main style="padding: 20px 16px 40px">
+    <section style="display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: end">
+      <div aria-hidden="true" style="height: 84px; border-radius: 10px; background: #171A21; color: #FFFFFF; display: flex; align-items: flex-end; padding: 6px 10px; font-weight: 800; font-size: 76px; line-height: 0.8; letter-spacing: -0.04em">9</div>
+      <h1 style="margin: 0; font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.01em">Математика, 9 класс</h1>
+    </section>
+    <a href="G-Phone-Topic.dc.html" style="display: flex; flex-direction: column; margin-top: 16px; padding: 10px 16px; border-radius: 10px; background: #B8400B; color: #FFFFFF; text-decoration: none">
+      <span style="font-weight: 800; font-size: 16px">Продолжить: Подобные треугольники</span>
+      <span style="font-size: 13px; color: #FFE9DC">глава 9.1 · решено 34 из 225</span>
+    </a>
+    <div style="display: flex; gap: 8px; margin-top: 8px">
+      <a href="#" style="flex: 1; height: 46px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1.5px solid #171A21; text-decoration: none; font-weight: 700; font-size: 15px">Сет дня: 5 задач</a>
+    </div>
+
+    <h2 style="margin: 28px 0 0; font-weight: 800; font-size: 24px">Оглавление</h2>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <div style="margin-top: 16px">
+        <h3 style="margin: 0 0 2px; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: {{g.color}}"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 3px; background: {{g.color}}"></span>{{g.name}}</h3>
+        <ol style="list-style: none; margin: 0; padding: 0">
+          <sc-for list="{{g.items}}" as="t" hint-placeholder-count="3">
+            <li style="border-top: 1px solid #E4E7EC">
+              <a href="G-Phone-Topic.dc.html" style="display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 56px; padding: 8px 0; text-decoration: none">
+                <span style="display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 36px; border-radius: 8px; border: 2px solid {{g.color}}; color: {{g.color}}; font-weight: 800; font-size: 15px; box-sizing: border-box">{{t.num}}</span>
+                <span style="font-weight: 700; font-size: 16px; line-height: 1.3">{{t.short}}</span>
+                <span style="font-size: 13px; font-weight: 700; color: {{t.statusColor}}; text-align: right">{{t.status}}</span>
+              </a>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+    </sc-for>
+
+    <h2 style="margin: 28px 0 10px; font-weight: 800; font-size: 20px">Задача дня</h2>
+    <article class="g-board" aria-label="Задача дня" style="border-radius: 12px; background: #C3C9D2; padding: 6px 6px 0">
+      <div style="border-radius: 7px; background: #1E4A38; background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px); background-size: 6px 6px; padding: 16px; color: #F2F4EE">
+        <p style="margin: 0; font-family: 'STIX Two Text', Georgia, serif; font-size: 19px; line-height: 1.5">Дана арифметическая прогрессия 100, 94, 88, … Найдите её двенадцатый член <i>a</i><sub>12</sub>.</p>
+        <form style="display: flex; gap: 8px; align-items: center; margin-top: 12px">
+          <label for="gp-daily" style="font-family: 'STIX Two Text', Georgia, serif; font-size: 19px; flex: none"><i>a</i><sub>12</sub> =</label>
+          <input id="gp-daily" type="text" inputmode="decimal" placeholder="Ответ" style="flex: 1; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid rgba(242,244,238,0.55); border-radius: 8px; background: rgba(0,0,0,0.18); color: #F2F4EE; font: 400 18px 'STIX Two Text', Georgia, serif">
+        </form>
+        <button type="button" style="width: 100%; height: 46px; margin-top: 8px; border: 0; border-radius: 8px; background: #F2F4EE; color: #1E4A38; font: 800 16px 'Golos Text', sans-serif; cursor: pointer">Проверить</button>
+      </div>
+      <div aria-hidden="true" style="height: 8px"></div>
+    </article>
+    <p style="margin: 8px 0 0; font-size: 14px; color: #5A606C">Глава 9.7 · базовый уровень · <a href="#" style="font-weight: 700">Другая задача</a></p>
+
+    <section aria-label="Серия: 4 дня подряд, рекорд 9" style="display: flex; align-items: center; gap: 12px; margin-top: 22px; padding-top: 14px; border-top: 1px solid #E4E7EC">
+      <span style="font-weight: 800">4 дня подряд</span>
+      <span aria-hidden="true" style="display: flex; gap: 4px">
+        <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+          <span style="width: 12px; height: 20px; border-radius: 3px; background: {{d.bg}}; border: 1.5px solid #171A21; box-sizing: border-box"></span>
+        </sc-for>
+      </span>
+      <span style="margin-left: auto; font-size: 13px; color: #5A606C">рекорд 9</span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const geo = '#B8400B', alg = '#2155CD';
+    const labels = ['1','2','3','4','5','6','7','8','9','Vispārīgais','Mat. I','Mat. II'];
+    const tabs = labels.map(l => {
+      const cur = l === '9';
+      return { label: l.length < 3 ? l + ' кл.' : l, current: cur ? 'page' : 'false', bg: cur ? '#171A21' : '#FFFFFF', fg: cur ? '#FFFFFF' : '#171A21', mt: cur ? '0' : '-6px' };
+    });
+    const st = (done, total) => done > 0 ? { status: done + '/' + total, statusColor: '#237A35' } : { status: total + ' задач', statusColor: '#5A606C' };
+    const groups = [
+      { name: 'Геометрия', color: geo, items: [
+        Object.assign({ num: '9.1', short: 'Подобные треугольники' }, st(34, 225)),
+        Object.assign({ num: '9.2', short: 'Трапеция' }, st(0, 225)),
+        Object.assign({ num: '9.3', short: 'Тригонометрия прямоугольного треугольника' }, st(12, 135))
+      ]},
+      { name: 'Алгебра и числа', color: alg, items: [
+        Object.assign({ num: '9.4', short: 'Разложение на множители' }, st(0, 180)),
+        Object.assign({ num: '9.5', short: 'Квадратное уравнение и квадратичная функция' }, st(0, 225)),
+        Object.assign({ num: '9.6', short: 'Системы с двумя неизвестными' }, st(0, 135)),
+        Object.assign({ num: '9.7', short: 'Числовые последовательности' }, st(5, 135))
+      ]}
+    ];
+    const week = [0,1,2,3,4,5,6].map(i => ({ bg: i < 4 ? '#171A21' : '#FFFFFF' }));
+    return { tabs, groups, week };
+  }
+}
+</script>
+</body>
+</html>

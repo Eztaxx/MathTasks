@@ -1,0 +1,262 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   «Учебник» — новое оформление MathTasks (декабрь 2026).
+   Макеты: docs/design/uchebnik/G-*.dc.html, план переноса — PLAN.md там же,
+   контракт направления — .impeccable/surfaces/index-html.md.
+
+   Как устроено. Файл подключается из nachala.css слоем «uchebnik» — он
+   последний и сильнее «Начал» и старого style.css (кроме их !important).
+   Каждое правило начинается с html.uc: класс ставит public/uc-flag.js,
+   только если посетитель включил новый вид (?design=uchebnik). Без класса
+   ни одно правило отсюда не действует — сайт прежний.
+
+   Перенос идёт по этапам. Части, которые ещё не перенесены, остаются в
+   прежнем масштабе 0,8 — «мост масштаба» ниже; с каждым этапом он короче.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── 01 Цвет и размеры ────────────────────────────────────────────────── */
+/* Раздел программы — цвет переплёта: алгебра синяя, геометрия оранжевая,
+   статистика фиолетовая. *-ink — тот же цвет для текста: в тёмной теме он
+   светлее, а заливка остаётся прежней (белый текст на ней ≥ 4.5:1). */
+html.uc {
+  --uc-desk: #E9ECF1;        /* стол под листом */
+  --uc-sheet: #FFFFFF;       /* лист */
+  --uc-ink: #171A21;
+  --uc-ink-2: #464C59;
+  --uc-ink-3: #5A606C;
+  --uc-rule: #E4E7EC;        /* линейки между строками */
+  --uc-rule-2: #D5DAE2;      /* края шапки, подвала */
+  --uc-rule-3: #C6CCD6;      /* рамки полей и кнопок */
+  --uc-dots: #B9C0CB;        /* точки-отточие в оглавлении */
+  --uc-alg: #2155CD;
+  --uc-geo: #B8400B;
+  --uc-stat: #6741D9;
+  --uc-alg-ink: #2155CD;
+  --uc-geo-ink: #B8400B;
+  --uc-stat-ink: #6741D9;
+  --uc-on-sec: #FFFFFF;
+  --uc-ok: #237A35;          /* «решено N из M» */
+  --uc-focus: #2155CD;
+  --uc-select: #FFE58A;
+  --uc-board: #1E4A38;       /* доска с условием */
+  --uc-board-frame: #C3C9D2; /* алюминиевая рамка */
+  --uc-chalk: #F2F4EE;
+  --uc-shadow: 0 1px 2px rgba(23, 26, 33, .08), 0 18px 40px -28px rgba(23, 26, 33, .35);
+  --uc-f-math: 'STIX Two Text', Georgia, 'Times New Roman', serif;
+  --uc-r: 8px;
+  /* Лист почти на всю ширину экрана; потолок — только для очень широких мониторов. */
+  --uc-page: 2320px;
+  --uc-pad: clamp(16px, 2.5vw, 48px);
+}
+html.uc.dark {
+  --uc-desk: #141414;
+  --uc-sheet: #1E1E1E;
+  --uc-ink: #EDEDED;
+  --uc-ink-2: #B3B3B3;
+  --uc-ink-3: #9C9C9C;
+  --uc-rule: #2A2A2A;
+  --uc-rule-2: #303030;
+  --uc-rule-3: #4A4A4A;
+  --uc-dots: #4A4A4A;
+  --uc-alg-ink: #8AB4FF;
+  --uc-geo-ink: #FF9A5C;
+  --uc-stat-ink: #B49CFF;
+  --uc-ok: #6FCF86;
+  --uc-focus: #8AB4FF;
+  --uc-select: #FFE08A;
+  --uc-board: #1B3A2B;
+  --uc-board-frame: #5A616C;
+  --uc-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 18px 40px -28px rgba(0, 0, 0, .8);
+}
+
+/* Токены «Начал» — на цвета «Учебника», чтобы ещё не перенесённые части
+   перекрасились сами. body повторён: тёмная тема «Начал» объявляет токены
+   и на body.dark. */
+html.uc, html.uc body {
+  --paper: var(--uc-desk);
+  --sheet: var(--uc-sheet);
+  --ink-1: var(--uc-ink);
+  --ink-2: var(--uc-ink-2);
+  --ink-3: var(--uc-ink-3);
+  --rule: var(--uc-rule-2);
+  --rule-2: var(--uc-dots);
+  --nb-blue: var(--uc-ink);
+  --on-blue: var(--uc-sheet);
+  --ink: var(--ink-1);
+  --muted: var(--ink-2);
+  --line: var(--rule);
+  --blue: var(--nb-blue);
+  --accent: var(--nb-blue);
+  /* Масштаб 1: макеты нарисованы в натуральную величину. Ширина — своя. */
+  --nb-zoom: 1;
+  --nb-page: var(--uc-page);
+  --nb-pad: var(--uc-pad);
+}
+html.uc.dark, html.uc.dark body {
+  --nb-blue: var(--uc-alg-ink);
+  --on-blue: #0E1420;
+}
+
+/* ── 02 Мост масштаба ─────────────────────────────────────────────────── */
+/* Всё, что ещё не перенесено, — в прежнем масштабе 0,8: разделы страницы,
+   окна, шпаргалка, клавиатура формул, уведомления. Внутри свои --nb-zoom,
+   ширина и поля, пересчитанные так, чтобы на экране всё совпало с шапкой.
+   Этап за этапом отсюда уходят перенесённые части (PLAN.md, этапы 2–7). */
+html.uc main#home > :not(.nb-header, .nb-footer),
+html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript) {
+  zoom: .8;
+  --nb-zoom: .8;
+  --nb-page: calc(var(--uc-page) / .8);
+  --nb-pad: calc(var(--uc-pad) / .8);
+}
+
+/* ── 03 Основа ────────────────────────────────────────────────────────── */
+html.uc, html.uc body { background: var(--uc-desk); }
+html.uc :focus-visible { outline: 3px solid var(--uc-focus); outline-offset: 2px; }
+html.uc ::selection { background: var(--uc-select); color: #171A21; }
+
+/* Знак — книжка с тремя полосами разделов (вместо фигур «Начал»). */
+html.uc .nb-logo > svg:not(.uc-mark) { display: none; }
+html.uc .nb-logo .uc-mark { display: block; flex: none; }
+
+/* ── 04 Шапка ─────────────────────────────────────────────────────────── */
+/* Белый лист с тонкой линией снизу; текущий раздел — черта под вкладкой. */
+html.uc .nb-header,
+html.uc .nb-footer {
+  --ink-1: var(--uc-ink);
+  --ink-2: var(--uc-ink-2);
+  --ink-3: var(--uc-ink-3);
+  --sheet: var(--uc-sheet);
+  --rule: var(--uc-rule-2);
+  --nb-blue: var(--uc-ink);
+  --on-blue: var(--uc-sheet);
+  --ink: var(--ink-1);
+  --muted: var(--ink-2);
+  --line: var(--rule);
+}
+html.uc .nb-header {
+  --paper: var(--uc-sheet);
+  min-height: 64px; gap: 8px 12px;
+  padding: 0 max(var(--uc-pad), calc((100% - var(--uc-page)) / 2 + var(--uc-pad)));
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-bottom: 1px solid var(--uc-rule-2);
+}
+html.uc :is(.nb-header, .nb-footer) .nb-logo { gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+html.uc .nb-header .nb-logo { margin-right: 16px; }
+html.uc .nb-header .uc-mark { width: 28px; height: 30px; }
+
+html.uc .nb-tabs { gap: 2px; }
+html.uc .nb-tab {
+  height: 40px; padding: 0 12px; border-bottom: 0;
+  color: var(--uc-ink-2); font-size: 15px; font-weight: 600;
+}
+html.uc .nb-tab:hover { color: var(--uc-ink); box-shadow: inset 0 -3px 0 var(--uc-rule-3); }
+html.uc .nb-tab[aria-current="page"] { color: var(--uc-ink); box-shadow: inset 0 -3px 0 var(--uc-ink); }
+
+html.uc .nb-header .nb-icon-btn {
+  width: 38px; height: 38px; border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
+  background: var(--uc-sheet); color: var(--uc-ink-2);
+}
+html.uc .nb-header .nb-icon-btn:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .nb-header .nb-icon-btn svg { width: 18px; height: 18px; }
+
+/* Без overflow: hidden — иначе обрезается кольцо фокуса; скругление — у крайних кнопок. */
+html.uc .nb-header .lang-switcher { border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); }
+html.uc .nb-header .lang-btn {
+  height: 36px; min-width: 40px; padding: 0 10px; border: 0;
+  background: var(--uc-sheet); color: var(--uc-ink-2); font-size: 13px; font-weight: 700;
+}
+html.uc .nb-header .lang-btn + .lang-btn { margin-left: 0; }
+html.uc .nb-header .lang-btn:first-child { border-radius: 7px 0 0 7px; }
+html.uc .nb-header .lang-btn:last-child { border-radius: 0 7px 7px 0; }
+html.uc .nb-header .lang-btn:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .nb-header .lang-btn.active { background: var(--uc-ink); color: var(--uc-sheet); }
+
+html.uc .nb-header .nb-progress-btn {
+  min-height: 38px; padding: 0 14px; border: 1px solid var(--uc-ink); border-radius: var(--uc-r);
+  background: transparent; color: var(--uc-ink); font-size: 14px; font-weight: 700;
+}
+html.uc .nb-header .nb-progress-btn:hover { background: var(--uc-ink); color: var(--uc-sheet); }
+
+/* Поиск: на широком экране — поле прямо в шапке, на узком — кнопка и строка под шапкой. */
+html.uc .nb-searchbar .search {
+  height: 44px; gap: 8px; padding: 0 12px;
+  border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
+  background: var(--uc-sheet); color: var(--uc-ink-3);
+}
+html.uc .nb-searchbar .search input { font-size: 16px; text-overflow: ellipsis; }
+/* Фокус — кольцом вокруг всего поля, а не вокруг внутреннего input. */
+html.uc .nb-searchbar .search input:focus-visible { outline: 0; }
+html.uc .nb-searchbar .search:focus-within { outline: 3px solid var(--uc-focus); outline-offset: 2px; }
+/* Поле в шапке — от 1440 px: уже шапка с вкладками и полем переносится на вторую строку. */
+@media (min-width: 1440px) {
+  html.uc .nb-header .nb-search-btn { display: none; }
+  html.uc .nb-header .nb-searchbar { display: block; order: 3; flex: 0 1 280px; margin-left: auto; padding: 0; }
+  html.uc .nb-searchbar .search { height: 38px; }
+  html.uc .nb-searchbar .search svg { width: 15px; height: 15px; }
+  html.uc .nb-searchbar .search input { font-size: 14px; }
+}
+@media (max-width: 720px) {
+  html.uc .nb-header { min-height: 56px; }
+  html.uc .nb-header .nb-logo { font-size: 18px; margin-right: 0; }
+  html.uc .nb-header .uc-mark { width: 24px; height: 26px; }
+  html.uc .nb-header .nb-searchbar { padding: 0 0 12px; }
+}
+
+/* ── 05 Меню — выдвижная панель ───────────────────────────────────────── */
+html.uc body .sidebar {
+  width: min(340px, 88vw); padding: 16px 16px 24px;
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-right: 1px solid var(--uc-rule-2); box-shadow: var(--uc-shadow);
+}
+html.uc body .sidebar-scrim { background: rgba(23, 26, 33, .45); }
+html.uc .sidebar .sidebar-home-btn {
+  min-height: 44px; border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
+  font-size: 15px; font-weight: 700;
+}
+html.uc .sidebar .sidebar-home-btn:hover { background: var(--uc-desk); }
+html.uc .sidebar .sidebar-home-btn.active { background: var(--uc-ink); border-color: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .sidebar-track-header {
+  margin: 20px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--uc-ink-3);
+}
+html.uc .sidebar-track-subgroup { border-top: 0; }
+html.uc .sidebar-track-card,
+html.uc .sidebar-action-card {
+  min-height: 48px; padding: 8px 10px; border-bottom: 1px solid var(--uc-rule); border-radius: 6px;
+}
+html.uc .sidebar-track-card:hover,
+html.uc .sidebar-action-card:hover { background: var(--uc-desk); }
+html.uc .sidebar-track-card.active,
+html.uc .sidebar-action-card.active { background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .sidebar-track-card.active span,
+html.uc .sidebar-action-card.active span { color: inherit; }
+html.uc .track-card-body strong,
+html.uc .action-card-body strong { font-size: 15px; font-weight: 700; }
+html.uc .track-card-body span,
+html.uc .action-card-body span { font-size: 13px; color: var(--uc-ink-3); }
+html.uc .sidebar-footer { border-top: 1px solid var(--uc-rule-2); }
+html.uc .sidebar-grade,
+html.uc .sidebar .about,
+html.uc .nb-menu-theme { border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); }
+html.uc .sidebar-grade small { font-size: 12px; letter-spacing: .08em; color: var(--uc-ink-3); }
+html.uc .sidebar-grade strong { font-size: 15px; }
+
+/* ── 06 Подвал ────────────────────────────────────────────────────────── */
+/* Не тёмная полоса, а продолжение стола: тонкая линия и приглушённый текст. */
+html.uc .nb-footer {
+  --paper: var(--uc-desk);
+  background: var(--uc-desk); color: var(--uc-ink);
+  border-top: 1px solid var(--uc-rule-2);
+}
+html.uc main#home > .nb-footer { margin-top: 72px; }
+/* Пока грузится каталог (boot-sub), подвал отодвинут на экран вниз — иначе он прыгает (сдвиг вёрстки). */
+html.uc.boot-sub main#home > .nb-footer { margin-top: 100vh; }
+html.uc .nb-footer-main { padding-top: 28px; padding-bottom: 32px; }
+html.uc .nb-footer .nb-logo { font-size: 18px; }
+html.uc .nb-footer-brand p { margin-top: 12px; max-width: 46ch; font-size: 14px; color: var(--uc-ink-3); }
+html.uc .nb-footer-nav { gap: 10px 24px; }
+html.uc .nb-footer-nav a,
+html.uc .nb-footer-nav button { color: var(--uc-ink-2); font-size: 14px; font-weight: 600; }
+html.uc .nb-footer-nav a:hover,
+html.uc .nb-footer-nav button:hover { color: var(--uc-ink); }
+html.uc .nb-footer-bottom { border-top: 1px solid var(--uc-rule-2); }
+html.uc .nb-footer-bottom .nb-wrap { padding-top: 14px; padding-bottom: 20px; font-size: 13px; color: var(--uc-ink-3); }

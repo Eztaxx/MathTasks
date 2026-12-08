@@ -35,3 +35,6 @@ docs/subtopic-generation.json
 
 # сборка чертежей (scripts/figs): результат лежит в бакете task-images
 scripts/figs/out/
+
+# Кеш хука impeccable — локальное состояние
+.impeccable/hook.cache.json
