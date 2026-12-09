@@ -2927,7 +2927,11 @@ function ucHeroModel(grade) {
   const next = own ? null : sortTopicsByNumber(topics).find(topic => taskCount(topic.id) && !getTopicProgress(topic.id).isComplete);
   const topic = own?.topic || next;
   let go = null;
-  if (topic) {
+  /* Класс не выбран и продолжать нечего: «Начать» с главы 1 первого курса в
+     списке уводила бы первоклассника и выпускника в одно место — ведём к выбору класса. */
+  if (!grade && !own) {
+    go = { pick: true, section: 'alg', title: tr('uc_pick_grade'), sub: tr('uc_pick_grade_sub') };
+  } else if (topic) {
     const { num, title: name } = ucTopicNames(topic);
     const progress = own?.progress || getTopicProgress(topic.id);
     const sub = own
@@ -2984,16 +2988,29 @@ function renderUcHero() {
     actions.innerHTML = grade ? `<a class="uc-btn" href="/trainer">${escapeHtml(tr('home_daily_empty_go'))}</a>` : '';
     return;
   }
-  const go = model.go
-    ? `<a class="uc-continue sec-${escapeHtml(model.go.section)}" href="/topic/${encodeURIComponent(model.go.slug)}">
-      <span class="uc-continue-title">${escapeHtml(model.go.title)}</span>
-      <span class="uc-continue-sub">${escapeHtml(model.go.sub)}</span>
-    </a>`
+  const goInner = model.go
+    ? `<span class="uc-continue-title">${escapeHtml(model.go.title)}</span>
+      <span class="uc-continue-sub">${escapeHtml(model.go.sub)}</span>`
     : '';
+  const go = !model.go ? ''
+    : model.go.pick
+      ? `<button type="button" class="uc-continue sec-${escapeHtml(model.go.section)}" data-uc-pick-grade>${goInner}</button>`
+      : `<a class="uc-continue sec-${escapeHtml(model.go.section)}" href="/topic/${encodeURIComponent(model.go.slug)}">${goInner}</a>`;
   actions.innerHTML = go + (grade
     ? `<a class="uc-btn" href="/set">${escapeHtml(tr('nb_set_link'))}</a>
       <a class="uc-solve-all" href="${gradeHref(grade)}/tasks">${escapeHtml(tr('uc_solve_all'))}</a>`
     : '');
+  // «Выбери свой класс»: к закладкам классов, фокус — на первую, закладки на миг подсвечены.
+  actions.querySelector('[data-uc-pick-grade]')?.addEventListener('click', () => {
+    const tabs = document.querySelector('#uc-grade-tabs');
+    if (!tabs) return;
+    const first = tabs.querySelector('[data-grade-value]');
+    // Прокрутка — только если первой закладки не видно (на компьютере закладки рядом с кнопкой).
+    first?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    first?.focus({ preventScroll: true });
+    tabs.classList.add('is-hint');
+    setTimeout(() => tabs.classList.remove('is-hint'), 1600);
+  });
 }
 
 /* ── «Учебник»: страница главы ─────────────────────────────────────────

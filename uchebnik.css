@@ -329,6 +329,10 @@ html.uc .uc-continue {
 html.uc .uc-continue:hover { filter: brightness(1.1); }
 html.uc .uc-continue-title { font-size: 17px; font-weight: 800; line-height: 1.2; }
 html.uc .uc-continue-sub { font-size: 13px; opacity: .9; }
+/* «Выбери свой класс» (класс не выбран) — кнопка, а не ссылка: ведёт к закладкам классов. */
+html.uc button.uc-continue { margin: 0; border: 0; font: inherit; text-align: left; cursor: pointer; }
+/* Закладки классов на миг подсвечены после «Выбери свой класс». */
+html.uc .uc-grade-tabs.is-hint button:not([aria-pressed="true"]) { background: var(--uc-select); color: #171A21; }
 html.uc .uc-btn {
   display: inline-flex; align-items: center; height: 52px; padding: 0 20px;
   border: 1.5px solid var(--uc-ink); border-radius: 10px; background: transparent; color: var(--uc-ink);

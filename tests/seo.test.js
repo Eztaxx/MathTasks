@@ -84,7 +84,7 @@ describe('seo: адрес → вид страницы', () => {
   it('подписи классов — как в приложении на русском', () => {
     expect(gradeLabelRu(6)).toBe('6 класс');
     expect(gradeLabelRu('visparigais')).toBe('Vispārīgais līmenis');
-    expect(gradeLabelRu(11)).toBe('Optimālais līmenis');
+    expect(gradeLabelRu(11)).toBe('Matemātika I (Optimālais)');
   });
 });
 
