@@ -66,7 +66,7 @@ function runFlag({ search = '', stored = null, dark = false } = {}) {
   return { on: classes.has('uc'), stored: store.get('math-tasks:design') ?? null, replaced, meta: meta.content };
 }
 
-describe('«Учебник»: без флага сайт прежний', () => {
+describe('«Учебник»: без класса uc сайт прежний (выход ?design=nachala)', () => {
   it('каждое правило uchebnik.css начинается с html.uc', () => {
     const list = selectors(css);
     expect(list.length).toBeGreaterThan(20);
@@ -108,28 +108,28 @@ describe('«Учебник»: без флага сайт прежний', () => 
 });
 
 describe('«Учебник»: флаг в браузере', () => {
-  it('по умолчанию выключен', () => {
-    expect(runFlag()).toMatchObject({ on: false, stored: null, replaced: [] });
-  });
-
-  it('?design=uchebnik включает и запоминает, адрес очищается', () => {
-    const r = runFlag({ search: '?design=uchebnik' });
-    expect(r.on).toBe(true);
-    expect(r.stored).toBe('uchebnik');
-    expect(r.replaced).toEqual(['/topic/x#t']);
+  it('по умолчанию включён (с 10.12.2026 — для всех)', () => {
+    const r = runFlag();
+    expect(r).toMatchObject({ on: true, stored: null, replaced: [] });
     expect(r.meta).toBe('#FFFFFF');
   });
 
-  it('запомненный выбор действует без параметра; другие параметры адреса остаются', () => {
-    expect(runFlag({ stored: 'uchebnik' }).on).toBe(true);
-    const r = runFlag({ search: '?s=1&design=uchebnik', dark: true });
-    expect(r.replaced).toEqual(['/topic/x?s=1#t']);
-    expect(r.meta).toBe('#1E1E1E');
+  it('?design=nachala выключает и запоминает, адрес очищается', () => {
+    const r = runFlag({ search: '?design=nachala' });
+    expect(r).toMatchObject({ on: false, stored: 'nachala', meta: '#14213D' });
+    expect(r.replaced).toEqual(['/topic/x#t']);
   });
 
-  it('?design=nachala выключает', () => {
-    const r = runFlag({ search: '?design=nachala', stored: 'uchebnik' });
-    expect(r).toMatchObject({ on: false, stored: null, meta: '#14213D' });
+  it('запомненный выход действует без параметра; другие параметры адреса остаются', () => {
+    expect(runFlag({ stored: 'nachala' }).on).toBe(false);
+    const r = runFlag({ search: '?s=1&design=nachala' });
+    expect(r.replaced).toEqual(['/topic/x?s=1#t']);
+  });
+
+  it('?design=uchebnik возвращает «Учебник»; старая отметка uchebnik тоже включает', () => {
+    const r = runFlag({ search: '?design=uchebnik', stored: 'nachala', dark: true });
+    expect(r).toMatchObject({ on: true, stored: null, meta: '#1E1E1E' });
+    expect(runFlag({ stored: 'uchebnik' }).on).toBe(true);
   });
 });
 

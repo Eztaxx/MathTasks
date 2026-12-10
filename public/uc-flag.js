@@ -1,18 +1,18 @@
-/* Флаг нового оформления «Учебник» (перенос по docs/design/uchebnik/PLAN.md).
-   Пока перенос не закончен, новый вид видит только тот, кто включил его в своём
-   браузере: ?design=uchebnik включает, ?design=nachala выключает, выбор хранится
-   в localStorage. Класс uc на <html> ставится до первой отрисовки — отдельным
-   файлом, потому что встроенные скрипты запрещены политикой CSP.
-   Без флага сайт прежний: все правила uchebnik.css начинаются с html.uc. */
+/* Оформление «Учебник» (перенос по docs/design/uchebnik/PLAN.md) включено для всех
+   с 10.12.2026. Старый вид «Начала» пока остаётся запасным выходом: ?design=nachala
+   выключает «Учебник» в этом браузере, ?design=uchebnik возвращает; выбор хранится
+   в localStorage. Флаг и старые стили убираются на этапе 8. Класс uc на <html>
+   ставится до первой отрисовки — отдельным файлом, потому что встроенные скрипты
+   запрещены политикой CSP. Все правила uchebnik.css начинаются с html.uc. */
 (() => {
   const KEY = 'math-tasks:design';
-  let on = false;
+  let on = true;
   try {
     const url = new URL(location.href);
     const want = url.searchParams.get('design');
-    if (want === 'uchebnik') localStorage.setItem(KEY, 'uchebnik');
-    else if (want === 'nachala') localStorage.removeItem(KEY);
-    on = localStorage.getItem(KEY) === 'uchebnik';
+    if (want === 'nachala') localStorage.setItem(KEY, 'nachala');
+    else if (want === 'uchebnik') localStorage.removeItem(KEY);
+    on = localStorage.getItem(KEY) !== 'nachala';
     if (want !== null) {
       // Параметр больше не нужен: адрес остаётся чистым для ссылок и истории.
       url.searchParams.delete('design');
