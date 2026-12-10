@@ -233,3 +233,30 @@ describe('«Учебник»: страница задачи', () => {
     expect(css).toMatch(/#view-list\[data-uc-page="task"\]:not\(\[hidden\]\) \{\s*grid-template-columns: minmax\(0, 1fr\); grid-template-areas: "head" "tasks" "nav" "similar";/);
   });
 });
+
+describe('«Учебник»: правки приёмки', () => {
+  it('чертёж на доске держит место до загрузки — без сдвига вёрстки', () => {
+    expect(css).toMatch(/> \.task-figure \{\s*width: min\(100%, 360px\); max-width: 100%; aspect-ratio: 231 \/ 150; object-fit: contain;/);
+  });
+
+  it('шрифты доски запрашиваются заранее, только под флагом', () => {
+    const on = flag.indexOf("root.classList.add('uc')");
+    const warm = flag.indexOf('document.fonts.load');
+    expect(on).toBeGreaterThan(-1);
+    expect(warm).toBeGreaterThan(on);
+    expect(flag).toContain('"STIX Two Text"');
+    expect(flag).toContain('KaTeX_Main');
+  });
+
+  it('ссылка «к содержанию» — первая в body, без флага скрыта, текст на двух языках', () => {
+    expect(html).toMatch(/<body>\s*<a class="uc-skip" href="#uc-content" data-i18n="uc_skip">/);
+    expect(html).toContain('<span id="uc-content"></span>');
+    expect(nachala).toContain('.uc-skip { display: none; }');
+    expect(css).toMatch(/html\.uc \.uc-skip \{\s*display: block;/);
+    for (const lang of ['lv', 'ru']) expect(i18n.TRANSLATIONS[lang].uc_skip, lang).toBeTruthy();
+  });
+
+  it('замок у подсказки — значком, без эмодзи', () => {
+    expect(css).toMatch(/html\.uc \.self-check-lock::before \{\s*content: "";/);
+  });
+});

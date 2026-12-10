@@ -2960,4 +2960,7 @@ body.plot-fs { overflow: hidden; }
 #plot-fullscreen .fs-close, #plot-fullscreen[aria-pressed="true"] .fs-open { display: none; }
 #plot-fullscreen[aria-pressed="true"] .fs-close { display: inline; }
 
+/* Ссылка «к содержанию» — только у «Учебника» (uchebnik.css, раздел 13). */
+.uc-skip { display: none; }
+
 }

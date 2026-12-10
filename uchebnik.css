@@ -228,7 +228,7 @@ html.uc .sidebar .sidebar-home-btn {
 html.uc .sidebar .sidebar-home-btn:hover { background: var(--uc-desk); }
 html.uc .sidebar .sidebar-home-btn.active { background: var(--uc-ink); border-color: var(--uc-ink); color: var(--uc-sheet); }
 html.uc .sidebar-track-header {
-  margin: 20px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--uc-ink-3);
+  margin: 20px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-3);
 }
 html.uc .sidebar-track-subgroup { border-top: 0; }
 html.uc .sidebar-track-card,
@@ -249,7 +249,7 @@ html.uc .sidebar-footer { border-top: 1px solid var(--uc-rule-2); }
 html.uc .sidebar-grade,
 html.uc .sidebar .about,
 html.uc .nb-menu-theme { border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); }
-html.uc .sidebar-grade small { font-size: 12px; letter-spacing: .08em; color: var(--uc-ink-3); }
+html.uc .sidebar-grade small { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--uc-ink-3); }
 html.uc .sidebar-grade strong { font-size: 15px; }
 
 /* ── 06 Подвал ────────────────────────────────────────────────────────── */
@@ -864,7 +864,7 @@ html.uc #view-list[data-uc-page="task"] .nb-help {
 }
 /* Без overflow: hidden — иначе обрезается кольцо фокуса; низ последней строки скругляем сами. */
 html.uc #view-list[data-uc-page="task"] .nb-help > :last-child { border-radius: 0 0 11px 11px; }
-html.uc #view-list[data-uc-page="task"] .nb-help-title { padding: 14px 18px 12px; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--uc-ink-3); }
+html.uc #view-list[data-uc-page="task"] .nb-help-title { padding: 14px 18px 12px; font-size: 14px; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--uc-ink-3); }
 html.uc #view-list[data-uc-page="task"] .nb-help .solution-toggle { gap: 12px; min-height: 50px; padding: 12px 18px; border-radius: 0; font-size: 16px; font-weight: 700; }
 html.uc #view-list[data-uc-page="task"] .nb-help .solution-toggle.is-locked { font-weight: 600; }
 html.uc #view-list[data-uc-page="task"] .nb-help .reveal { padding: 14px 18px 16px; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none; }
@@ -879,7 +879,7 @@ html.uc #view-list[data-uc-page="task"] .task-nav-link {
   border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
 }
 html.uc #view-list[data-uc-page="task"] .task-nav-link:hover { border-color: var(--uc-sec); background: var(--uc-sheet); box-shadow: inset 0 0 0 1px var(--uc-sec); }
-html.uc #view-list[data-uc-page="task"] .task-nav-link span { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--uc-ink-3); }
+html.uc #view-list[data-uc-page="task"] .task-nav-link span { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-3); }
 html.uc #view-list[data-uc-page="task"] .task-nav-link strong { font-size: 16px; font-weight: 700; line-height: 1.35; }
 html.uc #view-list[data-uc-page="task"] > #similar-tasks { grid-area: similar; margin: 36px 0 0; padding: 0 36px; }
 html.uc #view-list[data-uc-page="task"] .similar-title { margin: 0 0 10px; font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: 0; color: var(--uc-ink); }
@@ -912,4 +912,72 @@ html.uc #view-list[data-uc-page="task"] .similar-diff { font-size: 13px; }
   html.uc #view-list[data-uc-page="task"] #list-tasks > article.task > .nb-board .task-condition { font-size: 20px; }
   html.uc #view-list[data-uc-page="task"] :is(#task-nav, #similar-tasks) { padding: 0 16px; }
   html.uc #view-list[data-uc-page="task"] .task-nav-link.next { text-align: left; align-items: flex-start; }
+}
+
+/* ── 13 Приёмка: правки по финальному ревью ───────────────────────────── */
+/* Чертёж: место держится до загрузки картинки, иначе строки доски прыгают
+   (сдвиг вёрстки 0,1 на главе). Почти все чертежи 231×150 или 4:3 — рамка
+   этой пропорции, картинка вписывается без искажения. */
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) > .task-figure {
+  width: min(100%, 360px); max-width: 100%; aspect-ratio: 231 / 150; object-fit: contain;
+}
+/* Широкий лист: чертёж занимает и строку тегов, теги — сразу под условием. */
+@media (min-width: 1100px) {
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(> .task-figure) > .task-figure { grid-row: 2 / span 2; }
+  html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board):has(> .task-figure) > .task-tags-row { grid-column: 1; grid-row: 3; align-self: start; }
+}
+/* Строка ответа: единица — рядом с полем, клавиатура формул — к кнопке. */
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) :is(.self-check-form, .answer-field) > .answer-unit { order: 1; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) :is(.self-check-form, .answer-field) > .math-kb-toggle { order: 2; }
+html.uc :is(#view-list[data-uc-page="topic"] #list-tasks :is(article.task.nb-current, .nb-boards > article.task, .sv-card > article.task), #view-list[data-uc-page="task"] #list-tasks .nb-board) .self-check-form > .self-check-btn { order: 3; }
+/* Замок — значком, а не эмодзи. */
+html.uc .self-check-lock::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* Серия: пустой день — пустая клетка, как в макете (точка остаётся в подсказке). */
+html.uc .home-streak-day:not(.is-done) i { color: transparent; }
+/* Подписи — обычным регистром, как во всём макете. */
+html.uc :is(.reveal-label, .sv-map-label) { letter-spacing: 0; text-transform: none; }
+/* Между панелью режимов и первой доской — только место под номер-ярлык. */
+html.uc #view-list[data-uc-page="topic"] > #list-tasks { margin-top: 4px; }
+/* Ссылка «к содержанию» — первая по Tab, видна только с фокусом. */
+html.uc .uc-skip {
+  display: block; position: fixed; top: 8px; left: 8px; z-index: 300; padding: 10px 16px;
+  border-radius: var(--uc-r); background: var(--uc-ink); color: var(--uc-sheet); font-weight: 700; text-decoration: none;
+  transform: translateY(-200%);
+}
+html.uc .uc-skip:focus { transform: none; }
+
+/* Телефон: условие задачи — на первом экране, как в макете. */
+@media (max-width: 720px) {
+  html.uc .uc-ch-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; width: auto; }
+  html.uc .uc-ch-progress > :not(.uc-ch-cw) { grid-column: 1; }
+  html.uc .uc-ch-progress > .uc-ch-cw { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; padding: 6px 12px; }
+  html.uc .uc-ch-cw-title { font-size: 15px; }
+  html.uc .uc-ch-cw-sub { font-size: 12px; }
+  html.uc #view-list[data-uc-page] #list-meta { max-width: none; }
+  html.uc #view-list[data-uc-page] > .uc-ex-head { padding-top: 14px; }
+  html.uc #view-list[data-uc-page="topic"] .uc-ex-title { display: none; }
+  html.uc .uc-ex-head #print-toggle-btn { display: none; }
+  html.uc #view-list[data-uc-page="topic"] > #list-tasks { margin-top: 0; }
+  html.uc #view-list[data-uc-page] #list-tasks .single-view > .sv-top { margin: 12px 0 0; }
+  /* У карточки «По одной» номера-ярлыка нет — запас сверху под него не нужен. */
+  html.uc #view-list[data-uc-page="topic"] #list-tasks .single-view > .sv-card > article.task { margin: 12px 0 24px; }
+  /* Под оглавлением — коротко: названия и ссылки, без пояснений. */
+  html.uc #view-home > .home-duel { margin-top: 28px; padding: 14px 16px; }
+  /* У «Слабых мест» с ошибками в абзаце — название темы: его оставляем. */
+  html.uc .home-duel-body p,
+  html.uc .home-insight p:not(:has(b)) { display: none; }
+  html.uc #view-home > .home-insights:not([hidden]) { gap: 8px; margin-top: 8px; }
+  html.uc .home-insight { padding: 12px 16px; }
+  html.uc .home-insight-label { font-size: 16px; }
+}
+/* Панель режимов — в строке заголовка «Упражнения», а не отдельным рядом. */
+html.uc .uc-ex-head > #list-actions:not([hidden]) { flex: 0 1 auto; width: auto; }
+@media (max-width: 720px) {
+  /* Карточки под оглавлением — строкой: значок и название рядом, ссылка ниже. */
+  html.uc .home-insight { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  html.uc .home-insight > * { grid-column: 2; }
 }
