@@ -2968,6 +2968,9 @@ function renderUcHero() {
   }
   digit.textContent = grade ? (UC_DIGITS[grade] || String(grade)) : '1–12';
   digit.classList.toggle('is-wide', !grade);
+  // Ступень школы красит блок цифры: 1–4, 5–9, старшая школа (Vispārīgais, Matemātika I/II).
+  if (!grade) delete digit.dataset.level;
+  else digit.dataset.level = typeof grade !== 'number' ? 'secondary' : grade <= 4 ? 'primary' : 'basic';
   title.textContent = !grade ? tr('uc_hero_title_all')
     : typeof grade === 'number' ? tr('uc_hero_title', { grade: gradeLabel(grade) })
       : gradeLabel(grade);
