@@ -1050,6 +1050,15 @@ html.uc .formulas-drawer-tab {
   box-shadow: 0 10px 24px -12px rgba(23, 26, 33, .5);
 }
 html.uc .formulas-drawer-tab:hover { background: var(--uc-ink); color: var(--uc-sheet); }
+/* Закладки классов и глав стоят у правого края и не прокручиваются: в невысоком
+   окне кнопка ложилась на нижние («Mat. II» не нажать). Там, где закладки
+   столбцом, кнопка встаёт левее столбца (76 px), над листом. */
+@media (min-width: 721px) {
+  html.uc body:has(#view-home:not([hidden]) #uc-grade-tabs) .formulas-drawer-tab,
+  html.uc body:has(#view-list[data-uc-page]:not([hidden]) > #uc-chapter-tabs:not([hidden])) .formulas-drawer-tab {
+    right: calc(max(var(--uc-pad), (100vw - var(--uc-page)) / 2 + var(--uc-pad)) + 88px);
+  }
+}
 
 /* Шпаргалка — лист, выезжающий справа. */
 html.uc .formulas-drawer {
