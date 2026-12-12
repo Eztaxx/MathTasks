@@ -95,9 +95,17 @@ describe('«Учебник»: без класса uc сайт прежний (в
     expect(html).not.toMatch(/uc-flag\.js[^>]*\b(defer|async)\b/);
   });
 
-  it('отдельные страницы и админка флаг не подключают', () => {
-    for (const page of ['trainer', 'exams', 'mock-exams', 'duel', 'plotter', 'admin']) {
-      expect(read(`../${page}.html`), page).not.toContain('uc-flag.js');
+  it('админка флаг не подключает', () => {
+    expect(read('../admin.html')).not.toContain('uc-flag.js');
+  });
+
+  it('этап 7.1: отдельные страницы подключают флаг сразу после theme-init.js', () => {
+    const flag = html.match(/\/uc-flag\.js\?v=[\d-]+/)[0];
+    for (const page of ['trainer', 'exams', 'mock-exams', 'duel', 'plotter']) {
+      const src = read(`../${page}.html`);
+      expect(src, page).toMatch(/<script src="\/theme-init\.js[^"]*"><\/script>\s*<script src="\/uc-flag\.js\?v=[\d-]+"><\/script>/);
+      // Та же версия, что на главной: иначе браузер держит две копии.
+      expect(src, page).toContain(flag);
     }
   });
 
@@ -327,5 +335,55 @@ describe('«Учебник», этап 6.3: списки на листе', () =>
     expect(all).toContain("('err_load_tasks')}</p>`;\n    renderPrintActions([]);\n    return;");
     const tag = app.slice(app.indexOf('async function showTag('), app.indexOf('/* ── Маршруты'));
     expect(tag.indexOf('holdUcListActions(2)')).toBeLessThan(tag.indexOf('fetchAllRows'));
+  });
+});
+
+describe('«Учебник», этап 7.1: шапка отдельных страниц', () => {
+  const pages = { trainer: '/trainer', duel: '/trainer', exams: '/exams', 'mock-exams': '/exams', plotter: '/plotter' };
+  const uc = read('../uchebnik.css');
+
+  it('четыре вкладки как на главной, текущий раздел отмечен', () => {
+    for (const [page, current] of Object.entries(pages)) {
+      const src = read(`../${page}.html`);
+      const nav = src.match(/<nav class="nb-tabs uc-page-tabs"[\s\S]*?<\/nav>/);
+      expect(nav, page).not.toBeNull();
+      const tabs = [...nav[0].matchAll(/<a class="nb-tab" href="([^"]+)"( aria-current="(?:page|true)")? data-i18n="(nb_tab_[a-z]+)">/g)];
+      // "page" — только если вкладка ведёт на эту же страницу.
+      for (const tab of tabs.filter(x => x[2])) expect(tab[2].includes('"page"'), page).toBe(tab[1] === `/${page}`);
+      expect(tabs.map(t => t[1]), page).toEqual(['/', '/trainer', '/exams', '/plotter']);
+      expect(tabs.filter(t => t[2]).map(t => t[1]), page).toEqual([current]);
+      expect(nav[0], page).toContain('data-i18n-aria="nb_sections"');
+    }
+  });
+
+  it('меню со всеми разделами, подписи из словаря на двух языках', () => {
+    const i18n = read('../public/i18n.js');
+    for (const page of Object.keys(pages)) {
+      const menu = read(`../${page}.html`).match(/<details class="topbar-menu uc-page-menu">[\s\S]*?<\/details>/);
+      expect(menu, page).not.toBeNull();
+      const keys = [...menu[0].matchAll(/data-i18n="([a-z_]+)"/g)].map(m => m[1]);
+      expect(keys.length, page).toBe(7);
+      for (const key of keys) expect((i18n.match(new RegExp(`\\b${key}:`, 'g')) || []).length, key).toBe(2);
+      expect((menu[0].match(/aria-current="page"/g) || []).length, page).toBe(1);
+      expect(menu[0], page).toContain('data-i18n-aria="menu_label"');
+    }
+  });
+
+  it('без флага вкладки и меню скрыты, мост масштаба не трогает шапку', () => {
+    expect(nachala).toMatch(/\.admin-topbar :is\(\.uc-page-tabs, \.uc-page-menu\) \{ display: none; \}/);
+    expect(uc).toMatch(/html\.uc body > :not\(main#home, \.admin-topbar,/);
+    expect(uc).toMatch(/html\.uc \.admin-topbar \.uc-page-tabs \{ display: flex;/);
+    expect(uc).toMatch(/@media \(max-width: 1240px\) \{\s*html\.uc \.admin-topbar :is\(\.uc-page-tabs, a\.nav-btn-link\) \{ display: none; \}/);
+  });
+});
+
+describe('«Учебник», этап 7.1: меню шапки закрывается', () => {
+  it('общий скрипт на всех пяти страницах, тренажёр не вешает своё на первое меню', () => {
+    const js = read('../public/topbar-menu.js');
+    expect(js).toContain("querySelectorAll('details.topbar-menu')");
+    for (const page of ['trainer', 'exams', 'mock-exams', 'duel', 'plotter']) {
+      expect(read(`../${page}.html`), page).toMatch(/<script src="\/topbar-menu\.js\?v=\d{8}-\d+" defer><\/script>/);
+    }
+    expect(read('../public/trainer-page.js')).not.toContain("document.querySelector('.topbar-menu')");
   });
 });

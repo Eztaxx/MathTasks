@@ -110,12 +110,15 @@ html.uc.dark, html.uc.dark body {
    (вход, аккаунт, печать, подсказка, график, формулы) и первый заход —
    раздел 16. Лист печати #print-sheet остаётся в 0,8: иначе изменится
    число страниц на бумаге. Этап 6.3: списки — поиск, сет дня, закладки,
-   теги, все задачи, раздел (data-uc-page="list") — раздел 17. */
+   теги, все задачи, раздел (data-uc-page="list") — раздел 17. Этап 7.1:
+   отдельные страницы (тренажёр, экзамены, дуэль, график) получили флаг;
+   их шапка .admin-topbar — в масштабе 1 (раздел 18), а содержимое (их
+   main — не main#home) пока в 0,8, как было. */
 html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page]),
 html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),
 html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,
 html.uc #view-list[data-uc-page] #list-tasks > :is(.nb-scale-offer, .nb-scale),
-html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog) {
+html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog) {
   zoom: .8;
   --nb-zoom: .8;
   --nb-page: calc(var(--uc-page) / .8);
@@ -164,7 +167,8 @@ html.uc .nb-tab {
   color: var(--uc-ink-2); font-size: 15px; font-weight: 600;
 }
 html.uc .nb-tab:hover { color: var(--uc-ink); box-shadow: inset 0 -3px 0 var(--uc-rule-3); }
-html.uc .nb-tab[aria-current="page"] { color: var(--uc-ink); box-shadow: inset 0 -3px 0 var(--uc-ink); }
+/* "true" — вкладка раздела на соседней странице (дуэль, пробные экзамены). */
+html.uc .nb-tab:is([aria-current="page"], [aria-current="true"]) { color: var(--uc-ink); box-shadow: inset 0 -3px 0 var(--uc-ink); }
 
 html.uc .nb-header .nb-icon-btn {
   width: 38px; height: 38px; border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
@@ -1614,4 +1618,119 @@ html.uc #view-list[data-uc-page="list"] > #nb-set-done:not([hidden]) {
   html.uc #view-list[data-uc-page="list"] .tags-catalog-grid { grid-template-columns: minmax(0, 1fr); }
   html.uc #view-list[data-uc-page="list"] > #nb-set-strip { gap: 4px; }
   html.uc #view-list[data-uc-page="list"] .nb-set-cell { padding: 10px 4px; }
+}
+
+/* ── 18 Отдельные страницы: шапка (этап 7.1) ──────────────────────────── */
+/* Тренажёр, дуэль, экзамены, пробные экзамены, графопостроитель: шапка —
+   белый лист, как на главной: знак, четыре вкладки разделов (текущая — с
+   чертой), справа меню со всеми разделами, язык и тема. Содержимое страниц
+   пока прежнее, в масштабе 0,8 (этапы 7.2–7.5). Кнопка «На главную», ярлык
+   страницы и ссылка «Тренажёр счёта» не нужны: их заменили вкладки. */
+html.uc .admin-topbar {
+  --ink-1: var(--uc-ink); --ink-2: var(--uc-ink-2); --ink-3: var(--uc-ink-3);
+  --paper: var(--uc-sheet); --sheet: var(--uc-sheet); --rule: var(--uc-rule-2);
+  --nb-blue: var(--uc-ink); --on-blue: var(--uc-sheet);
+  --ink: var(--ink-1); --muted: var(--ink-2); --line: var(--rule);
+  min-height: 64px; gap: 8px 12px;
+  padding: 0 max(var(--uc-pad), calc((100% - var(--uc-page)) / 2 + var(--uc-pad)));
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-bottom: 1px solid var(--uc-rule-2);
+}
+html.uc .admin-topbar .topbar-brand-wrap { gap: 12px; }
+html.uc .admin-topbar .nb-logo { gap: 10px; margin-right: 16px; color: var(--uc-ink); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+html.uc .admin-topbar .nb-logo > svg { width: 30px; height: 30px; }
+html.uc .admin-topbar :is(.topbar-home-btn, .admin-badge, .topbar-menu:not(.uc-page-menu), .nav-btn-link[href="/trainer"]) { display: none; }
+/* order 0: у .nb-tabs «Начал» order 2 — вкладки уезжали за кнопки справа. */
+html.uc .admin-topbar .uc-page-tabs { display: flex; order: 0; }
+html.uc .admin-topbar .uc-page-menu { display: block; }
+
+/* Тренажёры — переключателем, как режимы над задачами: подраздел «Практики». */
+html.uc .admin-topbar .trainer-switch { gap: 0; margin-left: 8px; padding: 3px; border-radius: 10px; background: var(--uc-desk); }
+html.uc .admin-topbar .trainer-switch-link {
+  height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 600;
+}
+html.uc .admin-topbar .trainer-switch-link:hover { color: var(--uc-ink); }
+html.uc .admin-topbar .trainer-switch-link:is([aria-current="page"], .active) { background: var(--uc-sheet); color: var(--uc-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(23, 26, 33, .15); }
+/* Соседняя страница экзаменов — ссылкой рядом с вкладками; «Скопировать ссылку» графика — такой же кнопкой. */
+html.uc .admin-topbar .nav-btn-link {
+  height: 38px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 600;
+}
+html.uc .admin-topbar .nav-btn-link:hover { border-color: var(--uc-ink); color: var(--uc-ink); }
+
+/* Кнопки справа — как на главной. */
+html.uc .admin-topbar :is(.topbar-menu-btn, .sound-toggle-btn, .nb-icon-btn) {
+  width: 38px; height: 38px; border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
+  background: var(--uc-sheet); color: var(--uc-ink-2);
+}
+html.uc .admin-topbar :is(.topbar-menu-btn, .sound-toggle-btn, .nb-icon-btn):hover,
+html.uc .admin-topbar .topbar-menu[open] > .topbar-menu-btn { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .admin-topbar .nb-icon-btn svg { width: 18px; height: 18px; }
+html.uc .admin-topbar .sound-toggle-btn::before { width: 18px; height: 18px; }
+html.uc .admin-topbar .lang-switcher { border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); }
+html.uc .admin-topbar .lang-btn {
+  height: 36px; min-width: 40px; padding: 0 10px; border: 0;
+  background: var(--uc-sheet); color: var(--uc-ink-2); font-size: 13px; font-weight: 700;
+}
+html.uc .admin-topbar .lang-btn + .lang-btn { margin-left: 0; }
+html.uc .admin-topbar .lang-btn:first-child { border-radius: 7px 0 0 7px; }
+html.uc .admin-topbar .lang-btn:last-child { border-radius: 0 7px 7px 0; }
+html.uc .admin-topbar .lang-btn:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .admin-topbar .lang-btn.active { background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .admin-topbar .timer-topbar-btn {
+  height: 38px; border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r);
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px;
+}
+html.uc .admin-topbar .timer-topbar-btn:hover { border-color: var(--uc-ink); }
+/* Панель таймера остаётся тёмной, как была: жёлтая кнопка «Старт» — от «Начал». */
+html.uc .admin-topbar .timer-dropdown { --nb-blue: var(--yellow); --on-blue: var(--on-yellow); }
+
+/* Меню — лист под кнопкой: все разделы сайта, текущий отмечен чертой. */
+html.uc .admin-topbar .topbar-menu-panel {
+  --ink-1: var(--uc-ink); --ink-2: var(--uc-ink-2); --sheet: var(--uc-sheet); --rule: var(--uc-rule);
+  min-width: 260px; padding: 6px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: var(--uc-shadow);
+}
+html.uc .admin-topbar .topbar-menu-panel a {
+  min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px;
+  color: var(--uc-ink); font-size: 15px; font-weight: 600;
+}
+html.uc .admin-topbar .topbar-menu-panel a:hover { background: var(--uc-desk); }
+html.uc .admin-topbar .topbar-menu-panel a[aria-current="page"] { background: var(--uc-desk); box-shadow: inset 3px 0 0 var(--uc-ink); font-weight: 800; }
+
+/* Уже 1240 px вкладки и соседние ссылки уходят в меню, как на главной (там с 1100):
+   у тренажёра рядом переключатель, у пробных экзаменов — таймер, и до 1240 по-русски
+   ряд кнопок падал на вторую строку. */
+@media (max-width: 1240px) {
+  html.uc .admin-topbar :is(.uc-page-tabs, a.nav-btn-link) { display: none; }
+}
+@media (max-width: 720px) {
+  html.uc .admin-topbar { position: relative; z-index: 100; min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+  /* Меню — от правого края шапки: от кнопки оно уходило за экран. */
+  html.uc .admin-topbar .uc-page-menu { position: static; }
+  /* Отсчёт сверху, а не от низа шапки: у тренажёра под кнопками ещё строка переключателя. */
+  html.uc .admin-topbar .uc-page-menu .topbar-menu-panel { left: auto; right: var(--uc-pad); top: 52px; min-width: 260px; }
+  /* Таймер — так же от правого края шапки и не шире экрана. */
+  html.uc .admin-topbar .exam-timer-wrap { position: static; }
+  html.uc .admin-topbar .timer-dropdown { left: auto; right: var(--uc-pad); top: 52px; min-width: 0; width: min(340px, calc(100vw - 2 * var(--uc-pad))); box-sizing: border-box; }
+  html.uc .admin-topbar .nb-logo { margin-right: 0; font-size: 18px; }
+  html.uc .admin-topbar .nb-logo > svg { width: 26px; height: 26px; }
+  html.uc .admin-topbar .nb-logo span { display: inline; }
+  /* style.css ставил ряд кнопок отдельной строкой во всю ширину — здесь он помещается рядом со знаком. */
+  html.uc .admin-topbar .trainer-top-actions { width: auto; flex-wrap: nowrap; gap: 6px; margin-left: auto; justify-content: flex-end; }
+  /* Таймер на телефоне был пустой рамкой: цифры прятались, а значок скрыт «Началами». */
+  html.uc .admin-topbar .timer-topbar-btn { padding: 0 8px; }
+  html.uc .admin-topbar .timer-topbar-btn .timer-topbar-digits { display: inline; font-size: 14px; }
+}
+/* Переключатель тренажёров — своей строкой: по-латышски до 724 px он не помещался рядом. */
+@media (max-width: 760px) {
+  html.uc .admin-topbar .trainer-switch { order: 9; flex: 1 1 100%; margin: 0 0 4px; overflow-x: auto; scrollbar-width: none; }
+  html.uc .admin-topbar .trainer-switch-link { flex: 1 0 auto; justify-content: center; }
+}
+@media (max-width: 760px) and (min-width: 720.02px) {
+  html.uc .admin-topbar { padding-top: 8px; padding-bottom: 8px; }
+}
+@media (max-width: 420px) {
+  html.uc .admin-topbar .nb-logo span { display: none; }
 }
