@@ -1159,33 +1159,105 @@ html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .s
 }
 
 /* Тренажёр главы (он ещё в мосте масштаба 0,8 — размеры здесь до 0,8).
-   Строка: номер, условие во всю ширину, под ним слева поля ответа, сразу за
-   ними подсказка и «открыть». Раньше поля прижимались вправо, кнопки стояли
-   отдельно справа, а у условия с дробью выскакивала полоса прокрутки (потолок
-   высоты --drill-expr-max нужен сетке карточек, а здесь строки). Страницу
-   /trainer (trainer-sheet-grid) не трогаем. */
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item {
-  display: grid; grid-template-columns: 34px auto minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 12px 20px;
+   Оформление — как лист «Учебника»: сверху карточка с подсказкой и счётом
+   цветом раздела (вместо жёлтой полосы), справа от неё «Клавиатура»; задачи —
+   строками на одном листе со скруглёнными углами. Строка: номер цветом
+   раздела, условие шрифтом формул во всю ширину, под ним слева поля ответа,
+   сразу за ними подсказка и «открыть»; на телефоне — в столбик. Строка с
+   фокусом подсвечена цветом раздела, решённая — зелёным.
+   Раньше поля прижимались вправо, кнопки стояли отдельно справа, а у условия
+   с дробью выскакивала полоса прокрутки (потолок --drill-expr-max нужен сетке
+   карточек, а здесь строки). Страницу /trainer (trainer-sheet-grid) не трогаем. */
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container {
+  --tr-tint: color-mix(in srgb, var(--uc-sec, var(--uc-alg)) 7%, var(--uc-sheet));
+  --tr-tint-2: color-mix(in srgb, var(--uc-sec, var(--uc-alg)) 13%, var(--uc-sheet));
+  --tr-edge: color-mix(in srgb, var(--uc-sec, var(--uc-alg)) 28%, var(--uc-sheet));
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 12px;
 }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > * { grid-column: 1 / -1; }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner {
+  grid-column: 1; grid-row: 1; margin: 0; padding: 14px 22px;
+  border: 1px solid var(--tr-edge); border-radius: 12px; background: var(--tr-tint);
+  color: var(--uc-ink-2); font-size: 15px; font-weight: 600;
+}
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container .compact-drill-stats {
+  color: var(--uc-sec-ink, var(--uc-ink)); font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+}
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools { grid-column: 2; grid-row: 1; margin: 0; }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn {
+  height: 100%; min-height: 48px; padding: 0 20px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 15px; font-weight: 700;
+}
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn:is(:hover, [aria-pressed="true"]) { border-color: var(--uc-ink); }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-order { margin: 0; color: var(--uc-ink-2); font-size: 15px; }
+
+/* Лист со строками. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) {
+  overflow: hidden; border: 1px solid var(--uc-rule-2); border-radius: 12px; background: var(--uc-sheet); box-shadow: var(--uc-shadow);
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item {
+  display: grid; grid-template-columns: 44px auto minmax(0, 1fr); align-items: center; gap: 10px 14px;
+  min-height: 0; padding: 16px 24px 16px 18px; border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0;
+  background: transparent; box-shadow: inset 4px 0 0 transparent; transition: background-color .15s ease, box-shadow .15s ease;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:first-child { border-top: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:hover { background: var(--tr-tint); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:focus-within { background: var(--tr-tint-2); box-shadow: inset 4px 0 0 var(--uc-sec, var(--uc-ink)); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item.is-solved { background: color-mix(in srgb, var(--uc-ok) 7%, var(--uc-sheet)); }
 html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-body { display: contents; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num { grid-column: 1; grid-row: 1; align-self: start; width: auto; font-size: 16px; line-height: 29px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num {
+  grid-column: 1; grid-row: 1; align-self: start; width: auto; min-width: 0;
+  color: var(--uc-sec-ink, var(--uc-ink-3)); font-size: 17px; font-weight: 800; line-height: 31px; font-variant-numeric: tabular-nums; text-align: right;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item.is-solved .compact-drill-num { color: var(--uc-ok); }
 html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-expr {
   grid-column: 2 / -1; grid-row: 1; max-height: none; overflow: visible; padding-right: 0; scrollbar-gutter: auto;
-  font-size: 20px; line-height: 1.45;
+  font-family: var(--uc-f-math); font-size: 21px; line-height: 1.5; color: var(--uc-ink);
 }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; grid-row: 2; justify-content: flex-start; align-self: center; margin: 0; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 3; grid-row: 2; justify-self: start; align-self: center; gap: 6px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; grid-row: 2; justify-content: flex-start; align-self: center; gap: 8px 10px; margin: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 3; grid-row: 2; justify-self: start; align-self: center; gap: 6px; margin-left: 6px; }
 html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-column: 2 / -1; grid-row: 3; margin: 0; }
 html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note[hidden] { display: none; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .answer-label { font-size: 19px; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .answer-unit { font-size: 19px; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 0 0 120px; width: 120px; height: 42px; font-size: 18px; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn) { width: 40px; height: 40px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.answer-label, .answer-unit) { font-family: var(--uc-f-math); font-size: 19px; color: var(--uc-ink); }
+/* Поле ответа: скруглённое, рамка тоньше; фокус — цветом раздела. Решённое
+   и неверное красит старый style.css (зелёное — с !important). */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input {
+  flex: 0 0 128px; width: 128px; height: 44px; padding: 0 10px;
+  border: 1.5px solid color-mix(in srgb, var(--uc-ink) 30%, var(--uc-sheet)); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
+  font-family: var(--uc-f-math); font-size: 19px; font-weight: 400; text-align: center;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input::placeholder { color: var(--uc-ink-3); opacity: .8; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input:focus {
+  outline: none; border-color: var(--uc-sec, var(--uc-focus));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--uc-sec, var(--uc-focus)) 22%, transparent);
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input.error { border-color: var(--red); background: var(--red-tint); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-status.success { color: var(--uc-ok); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-status.error { color: var(--red); }
+/* Неверно: пояснение с верным ответом — плашкой под полями, кнопка «засчитать» — как остальные. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note:not([hidden]) { justify-self: start; padding: 8px 12px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--red) 9%, var(--uc-sheet)); color: var(--red-ink); font-size: 15px; line-height: 1.5; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note.warn:not([hidden]) { background: color-mix(in srgb, #D9A21B 14%, var(--uc-sheet)); color: var(--uc-ink); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note .self-check-accept { margin-left: 10px; padding: 4px 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px; font-weight: 700; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note .self-check-accept:hover { border-color: var(--uc-ink); }
+/* Подсказка, чертёж, «открыть» — тихие кнопки-значки. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn) {
+  display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0;
+  border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink-2); opacity: 1;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn):hover {
+  border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink);
+}
 /* Телефон: в столбик — условие, поля, кнопки. */
 @media (max-width: 720px) {
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 14px; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner { padding: 12px 16px; font-size: 14px; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container .compact-drill-stats { font-size: 26px; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner { grid-column: 1 / -1; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn { height: auto; min-height: 42px; padding: 0 14px; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 14px 16px 14px 12px; }
   html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 2; grid-row: 3; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 2; grid-row: 3; margin-left: 0; }
   html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-row: 4; }
   html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 1 1 100px; width: auto; min-width: 0; }
 }
