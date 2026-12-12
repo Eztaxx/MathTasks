@@ -106,12 +106,15 @@ html.uc.dark, html.uc.dark body {
    общий по виду с /trainer — этап 7) и карточка контрольной. Этап 4:
    страница задачи; «Задача на весах» под доской пока в мосте. Этап 6.1:
    клавиатура формул, шпаргалка и её кнопка, уведомление, просмотр чертежа
-   и ссылка «к содержанию» — в масштабе 1 (раздел 14). */
+   и ссылка «к содержанию» — в масштабе 1 (раздел 14). Этап 6.2: окна
+   (вход, аккаунт, печать, подсказка, график, формулы) и первый заход —
+   раздел 16. Лист печати #print-sheet остаётся в 0,8: иначе изменится
+   число страниц на бумаге. */
 html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page]),
 html.uc #view-list[data-uc-page] > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),
 html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,
 html.uc #view-list[data-uc-page] #list-tasks > :is(.nb-scale-offer, .nb-scale),
-html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog) {
+html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog) {
   zoom: .8;
   --nb-zoom: .8;
   --nb-page: calc(var(--uc-page) / .8);
@@ -304,18 +307,18 @@ html.uc .uc-grade-tabs button {
   box-shadow: inset 5px 0 0 var(--g), 0 4px 10px -6px rgba(23, 26, 33, .45);
   font-size: 14px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer;
 }
-html.uc .uc-grade-tabs [data-grade-value="1"] { --g: #D2373C; }
-html.uc .uc-grade-tabs [data-grade-value="2"] { --g: #C2540A; }
-html.uc .uc-grade-tabs [data-grade-value="3"] { --g: #FFB224; --g-ink: #171A21; }
-html.uc .uc-grade-tabs [data-grade-value="4"] { --g: #2B8A3E; }
-html.uc .uc-grade-tabs [data-grade-value="5"] { --g: #0C8577; }
-html.uc .uc-grade-tabs [data-grade-value="6"] { --g: #0B6FD6; }
-html.uc .uc-grade-tabs [data-grade-value="7"] { --g: #3E63DD; }
-html.uc .uc-grade-tabs [data-grade-value="8"] { --g: #8E4EC6; }
-html.uc .uc-grade-tabs [data-grade-value="9"] { --g: #C2298A; }
-html.uc .uc-grade-tabs [data-grade-value="visparigais"] { --g: #7C6A55; }
-html.uc .uc-grade-tabs [data-grade-value="matematika-1"] { --g: #1E3A8A; }
-html.uc .uc-grade-tabs [data-grade-value="matematika-2"] { --g: #9B1C1C; }
+html.uc :is(.uc-grade-tabs [data-grade-value="1"], .nb-start [data-start-grade="1"]) { --g: #D2373C; }
+html.uc :is(.uc-grade-tabs [data-grade-value="2"], .nb-start [data-start-grade="2"]) { --g: #C2540A; }
+html.uc :is(.uc-grade-tabs [data-grade-value="3"], .nb-start [data-start-grade="3"]) { --g: #FFB224; --g-ink: #171A21; }
+html.uc :is(.uc-grade-tabs [data-grade-value="4"], .nb-start [data-start-grade="4"]) { --g: #2B8A3E; }
+html.uc :is(.uc-grade-tabs [data-grade-value="5"], .nb-start [data-start-grade="5"]) { --g: #0C8577; }
+html.uc :is(.uc-grade-tabs [data-grade-value="6"], .nb-start [data-start-grade="6"]) { --g: #0B6FD6; }
+html.uc :is(.uc-grade-tabs [data-grade-value="7"], .nb-start [data-start-grade="7"]) { --g: #3E63DD; }
+html.uc :is(.uc-grade-tabs [data-grade-value="8"], .nb-start [data-start-grade="8"]) { --g: #8E4EC6; }
+html.uc :is(.uc-grade-tabs [data-grade-value="9"], .nb-start [data-start-grade="9"]) { --g: #C2298A; }
+html.uc :is(.uc-grade-tabs [data-grade-value="visparigais"], .nb-start [data-start-grade="visparigais"]) { --g: #7C6A55; }
+html.uc :is(.uc-grade-tabs [data-grade-value="matematika-1"], .nb-start [data-start-grade="matematika-1"]) { --g: #1E3A8A; }
+html.uc :is(.uc-grade-tabs [data-grade-value="matematika-2"], .nb-start [data-start-grade="matematika-2"]) { --g: #9B1C1C; }
 html.uc .uc-grade-tabs button:hover { width: 72px; background: color-mix(in srgb, var(--g) 30%, var(--uc-sheet)); }
 /* Текущая — по aria-pressed: класс is-current со всей страницы снимают стрелки в главе. */
 html.uc .uc-grade-tabs button[aria-pressed="true"] { width: 76px; background: var(--g); color: var(--g-ink); box-shadow: 0 6px 14px -6px rgba(23, 26, 33, .55); }
@@ -1110,4 +1113,177 @@ html.uc .lightbox-close:hover { background: var(--uc-ink); color: var(--uc-sheet
   html.uc .formulas-drawer-tab { right: 12px; bottom: 12px; width: 48px; height: 48px; padding: 0; }
   html.uc .toast-notice { right: 12px; bottom: 12px; left: 12px; }
   html.uc body.math-kb-open .toast-notice { bottom: calc(var(--math-kb-h, 260px) + 12px); }
+}
+
+/* ── 16 Окна и первый заход (этап 6.2) ───────────────────────────────── */
+/* Окна вышли из моста: лист со скруглением на затемнённом столе, заголовок
+   крупно, переключатели и кнопки — как на главной. Содержимое окон (формулы,
+   график) — в прежних размерах «Начал», теперь без уменьшения. */
+html.uc dialog { border: 0; border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); }
+html.uc dialog::backdrop { background: rgba(23, 26, 33, .6); backdrop-filter: none; }
+html.uc :is(.auth-dialog, .formulas-dialog, .plotter-dialog, .drill-hint-dialog) { border: 0; border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc .auth-dialog { width: min(460px, calc(100% - 32px)); padding: 24px 28px 28px; }
+html.uc .auth-dialog p { color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc :is(.auth-dialog h2, .formulas-dialog h2, .plotter-dialog h2, .drill-hint-dialog h3) {
+  font-family: var(--f-ui); font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; color: var(--uc-ink);
+}
+html.uc dialog .dialog-close {
+  width: 40px; height: 40px; border: 1.5px solid var(--uc-ink); border-radius: 8px;
+  background: transparent; color: var(--uc-ink); font-size: 22px;
+}
+html.uc dialog .dialog-close:hover { background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc dialog :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"]) {
+  height: 44px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 16px;
+}
+html.uc dialog :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="search"]):focus {
+  border-color: var(--uc-ink); outline: 3px solid var(--uc-focus); outline-offset: 1px; box-shadow: none;
+}
+html.uc .auth-dialog label { font-size: 14px; font-weight: 600; color: var(--uc-ink-2); }
+html.uc dialog .primary-button {
+  min-height: 48px; padding: 0 22px; border: 1.5px solid var(--uc-ink); border-radius: 10px;
+  background: var(--uc-ink); color: var(--uc-sheet); font-size: 16px; font-weight: 700; box-shadow: none;
+}
+html.uc dialog .primary-button:hover { background: var(--uc-ink-2); border-color: var(--uc-ink-2); }
+html.uc .account-dialog .text-button { font-size: 15px; font-weight: 700; color: var(--uc-ink); text-underline-offset: 3px; }
+
+/* Печать: подписи групп — обычным регистром, переключатели — как вкладки шпаргалки. */
+html.uc .auth-dialog.print-dialog { width: min(720px, calc(100% - 32px)); padding: 24px 28px 28px; }
+html.uc .print-dialog-lead { margin: 4px 0 20px; font-size: 15px; }
+html.uc .print-field > :first-child, html.uc .print-field legend {
+  font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-2);
+}
+html.uc .print-chip {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: transparent; color: var(--uc-ink); font-size: 14px; font-weight: 600;
+}
+html.uc .print-chip:hover { border-color: var(--uc-ink); background: transparent; }
+html.uc .print-chip.is-active { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .print-field-hint { font-size: 14px; color: var(--uc-ink-3); }
+html.uc .print-form > .print-check { font-size: 15px; }
+html.uc .print-form > .print-form-actions { border-top-color: var(--uc-rule); }
+html.uc .print-form-actions .text-button {
+  min-height: 48px; padding: 0 22px; border: 1.5px solid var(--uc-ink); border-radius: 10px; font-size: 16px; font-weight: 700;
+}
+html.uc .print-form-actions .primary-button { min-height: 48px; font-size: 16px; }
+
+/* Формулы: вкладки — как вкладки шпаргалки, карточки листов — с тонкой рамкой. */
+html.uc .formulas-dialog { width: min(94vw, 960px); padding: 24px 28px; }
+html.uc .formulas-dialog p { color: var(--uc-ink-2); }
+html.uc .formulas-main-tabs { gap: 6px; }
+html.uc :is(.formulas-main-tab, .formulas-tab) {
+  min-height: 38px; padding: 0 14px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: transparent; color: var(--uc-ink-2); font-size: 14px; font-weight: 600;
+}
+html.uc .formulas-main-tab + .formulas-main-tab { margin-left: 0; }
+html.uc :is(.formulas-main-tab, .formulas-tab):hover { border-color: var(--uc-ink); color: var(--uc-ink); }
+html.uc :is(.formulas-main-tab, .formulas-tab).active { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .formula-sheet-card { border: 1px solid var(--uc-rule-2); border-radius: 10px; background: var(--uc-sheet); }
+html.uc .formula-sheet-badge { border-radius: 6px; background: var(--uc-ink); color: var(--uc-sheet); font-size: 13px; }
+html.uc .formulas-dialog .formula-card { border: 1px solid var(--uc-rule); border-radius: 8px; background: transparent; }
+html.uc .formulas-dialog .formula-card-title { letter-spacing: 0; text-transform: none; font-size: 14px; color: var(--uc-ink-2); }
+
+/* График: поле формулы и кнопки — как в окнах выше. */
+html.uc .plotter-dialog { width: min(92vw, 820px); padding: 24px 28px; }
+html.uc .plotter-head p { color: var(--uc-ink-2); font-size: 15px; }
+html.uc .plotter-dialog .plotter-input-wrap input { height: 48px; font-size: 18px; }
+html.uc .plotter-dialog :is(.plotter-presets-label, .quick-math-bar-label) { font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-2); }
+html.uc .plotter-dialog .plotter-chip { min-height: 38px; border: 1px solid var(--uc-rule-3); border-radius: 8px; }
+html.uc .plotter-dialog .plotter-chip:hover { border-color: var(--uc-ink); background: transparent; }
+html.uc .plotter-dialog :is(.plotter-chip.active, .plotter-chip.is-active) { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .plotter-dialog .plot-stage { border: 1px solid var(--uc-rule-2); border-radius: 8px; }
+html.uc .plotter-dialog .plotter-zoom button { width: 40px; height: 40px; border: 1.5px solid var(--uc-ink); border-radius: 8px; }
+html.uc .plotter-dialog .plotter-input-wrap > .math-kb-toggle { width: 48px; height: 48px; border: 1px solid var(--uc-rule-3); border-radius: 8px; }
+@media (max-width: 640px) {
+  /* Поле, клавиатура и «Построить» не помещались в строку — кнопка уходила за край окна. */
+  html.uc .plotter-dialog .plotter-input-wrap { flex-wrap: wrap; }
+  html.uc .plotter-dialog .plotter-input-wrap input { flex: 1 1 0; min-width: 0; }
+  html.uc .plotter-dialog #plotter-draw-btn { flex: 1 1 100%; }
+}
+
+/* Подсказка тренажёра: значок «Разбор» — ярлык, а не смайлик. */
+html.uc .drill-hint-dialog { width: min(640px, calc(100% - 32px)); padding: 24px 28px; }
+html.uc .drill-hint-badge {
+  display: inline-block; padding: 4px 10px; border-radius: 6px; background: var(--uc-select); color: #171A21;
+  font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+
+html.uc .drill-hint-head { border-bottom-color: var(--uc-rule); }
+html.uc .drill-hint-section strong { font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-2); }
+html.uc .drill-hint-section .math { border: 0; border-radius: 8px; background: var(--uc-desk); color: var(--uc-ink); font-size: 17px; }
+html.uc .formulas-dialog-title-wrap p { margin-top: 4px; font-size: 15px; }
+
+/* «Сообщить об ошибке» — окно создаёт app.js (openReportDialog). */
+html.uc .report-dialog { width: min(480px, calc(100vw - 32px)); padding: 0; }
+html.uc .report-form { gap: 14px; padding: 24px 28px; }
+html.uc .report-form h3 { font-family: var(--f-ui); font-size: 22px; font-weight: 800; line-height: 1.2; }
+html.uc .report-lead { font-size: 15px; color: var(--uc-ink-2); }
+html.uc .report-kinds legend, html.uc .report-message { font-size: 14px; font-weight: 700; color: var(--uc-ink-2); }
+html.uc .report-kinds label { padding: 6px 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px; font-size: 14px; }
+html.uc .report-kinds label:has(input:checked) { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .report-message textarea { padding: 10px 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px; font-size: 16px; color: var(--uc-ink); }
+html.uc .report-message textarea:focus { border-color: var(--uc-ink); outline: 3px solid var(--uc-focus); outline-offset: 1px; }
+html.uc .report-actions .text-button { font-size: 15px; font-weight: 700; color: var(--uc-ink); text-underline-offset: 3px; }
+
+/* Первый заход — «В каком вы классе?»: шапка как у сайта, классы — цветные
+   закладки (те же цвета, что справа на главной), выбранный закрашен целиком. */
+html.uc .nb-start { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .nb-start-head {
+  --ink-1: var(--uc-ink); --ink-2: var(--uc-ink-2); --paper: var(--uc-sheet); --sheet: var(--uc-sheet);
+  min-height: 64px; padding: 0 max(var(--uc-pad), calc((100% - var(--uc-page)) / 2 + var(--uc-pad)));
+  background: var(--uc-sheet); color: var(--uc-ink); border-bottom: 1px solid var(--uc-rule-2);
+}
+html.uc .nb-start-head .nb-logo { gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+html.uc .nb-start-head .nb-logo > svg:not(.uc-mark) { width: 30px; height: 30px; }
+html.uc .nb-start-lang { border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); }
+html.uc .nb-start-lang .lang-btn {
+  height: 36px; min-width: 40px; padding: 0 10px; border: 0;
+  background: var(--uc-sheet); color: var(--uc-ink-2); font-size: 13px; font-weight: 700;
+}
+html.uc .nb-start-lang .lang-btn + .lang-btn { margin-left: 0; }
+html.uc .nb-start-lang .lang-btn:first-child { border-radius: 7px 0 0 7px; }
+html.uc .nb-start-lang .lang-btn:last-child { border-radius: 0 7px 7px 0; }
+html.uc .nb-start-lang .lang-btn:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .nb-start-lang .lang-btn.active { background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .nb-start-body {
+  max-width: 1180px; margin: 32px auto 48px; padding: 48px 56px 40px;
+  border-radius: 12px; background: var(--uc-sheet); box-shadow: var(--uc-shadow);
+  width: calc(100% - 2 * var(--uc-pad));
+}
+html.uc .nb-start-body .nb-eyebrow { font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-3); }
+html.uc .nb-start-body h1 { margin-top: 10px; font-size: clamp(36px, 4.4vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--uc-ink); }
+html.uc .nb-start-lead { margin-top: 14px; font-size: 18px; color: var(--uc-ink-2); }
+html.uc .nb-start-body h2.nb-eyebrow { margin-top: 36px; font-size: 15px; color: var(--uc-ink-2); }
+html.uc .nb-start-body #nb-start-high { margin-top: 28px; }
+html.uc :is(.nb-start-grade, .nb-start-level) {
+  --g: var(--uc-ink); --g-ink: #FFFFFF;
+  border: 0; border-radius: 10px; background: color-mix(in srgb, var(--g) 14%, var(--uc-sheet)); color: var(--uc-ink);
+  box-shadow: inset 6px 0 0 var(--g); transition: background .15s ease;
+}
+html.uc .nb-start-grade { height: 96px; padding-left: 6px; font-size: 44px; font-weight: 800; }
+html.uc .nb-start-level { min-height: 84px; padding: 14px 20px 14px 26px; }
+html.uc .nb-start-level b { font-size: 20px; font-weight: 800; }
+html.uc .nb-start-level span { font-size: 15px; color: var(--uc-ink-2); }
+html.uc :is(.nb-start-grade, .nb-start-level):hover { background: color-mix(in srgb, var(--g) 28%, var(--uc-sheet)); }
+html.uc :is(.nb-start-grade, .nb-start-level).is-on { background: var(--g); color: var(--g-ink); box-shadow: 0 8px 18px -8px rgba(23, 26, 33, .55); }
+html.uc .nb-start-level.is-on span { color: var(--g-ink); opacity: .9; }
+html.uc .nb-start-actions { margin-top: 32px; }
+html.uc .nb-start-go {
+  min-height: 56px; padding: 8px 26px; border: 0; border-radius: 10px;
+  background: var(--uc-ink); color: var(--uc-sheet); font-size: 18px; font-weight: 800;
+}
+html.uc .nb-start-go:hover { background: var(--uc-ink-2); }
+html.uc .nb-start-hint { font-size: 17px; color: var(--uc-ink-2); }
+html.uc .nb-start-all { font-size: 16px; font-weight: 700; color: var(--uc-ink); text-underline-offset: 3px; }
+html.uc .nb-start-note { margin-top: 36px; padding-top: 16px; border-top-color: var(--uc-rule); font-size: 14px; color: var(--uc-ink-3); }
+html.uc.dark :is(.nb-start-grade, .nb-start-level) { background: color-mix(in srgb, var(--g) 24%, var(--uc-sheet)); }
+html.uc.dark :is(.nb-start-grade, .nb-start-level):hover { background: color-mix(in srgb, var(--g) 38%, var(--uc-sheet)); }
+html.uc.dark :is(.nb-start-grade, .nb-start-level).is-on { background: var(--g); }
+@media (max-width: 720px) {
+  html.uc .nb-start-body { margin: 16px auto 24px; padding: 24px 20px; }
+  html.uc .nb-start-body h1 { font-size: 34px; }
+  html.uc .nb-start-lead { font-size: 16px; }
+  html.uc .nb-start-grade { height: 60px; font-size: 26px; }
+  html.uc .nb-start-level { min-height: 64px; }
+  html.uc .auth-dialog, html.uc .auth-dialog.print-dialog, html.uc :is(.formulas-dialog, .plotter-dialog, .drill-hint-dialog) { padding: 20px; }
 }

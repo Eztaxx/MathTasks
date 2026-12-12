@@ -280,3 +280,24 @@ describe('«Учебник», этап 6.1: клавиатура, шпаргал
     }
   });
 });
+
+describe('«Учебник», этап 6.2: окна и первый заход', () => {
+  it('окна и экран выбора класса выходят из моста, лист печати остаётся в 0,8', () => {
+    const bridge = css.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/);
+    const parts = bridge[1].split(',').map(s => s.trim());
+    expect(parts).toContain('#nb-start');
+    expect(parts).toContain('dialog');
+    expect(parts).not.toContain('#print-sheet');
+  });
+
+  it('классы на экране выбора — тех же цветов, что закладки на главной', () => {
+    for (const g of ['1', '5', '9', 'visparigais', 'matematika-1', 'matematika-2']) {
+      expect(css, g).toContain(`html.uc :is(.uc-grade-tabs [data-grade-value="${g}"], .nb-start [data-start-grade="${g}"]) {`);
+    }
+    expect(css).toMatch(/html\.uc :is\(\.nb-start-grade, \.nb-start-level\)\.is-on \{ background: var\(--g\);/);
+  });
+
+  it('подписи групп в окне печати — обычным регистром', () => {
+    expect(css).toMatch(/html\.uc \.print-field > :first-child, html\.uc \.print-field legend \{\s*font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none;/);
+  });
+});
