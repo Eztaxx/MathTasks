@@ -301,3 +301,31 @@ describe('«Учебник», этап 6.2: окна и первый заход'
     expect(css).toMatch(/html\.uc \.print-field > :first-child, html\.uc \.print-field legend \{\s*font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none;/);
   });
 });
+
+describe('«Учебник», этап 6.3: списки на листе', () => {
+  const app = read('../public/app.js');
+
+  it('списки помечаются видом list и получают доски главы', () => {
+    const fill = app.slice(app.indexOf('function fillListHeader('), app.indexOf('function fillTopicHeader('));
+    expect(fill).toContain("viewList.dataset.ucPage = 'list';");
+    expect(fill).toContain("viewList.dataset.nbPage ||= 'topic';");
+    // Доски главы — и в списках: ни одного правила досок только для главы.
+    expect(css).not.toMatch(/#view-list\[data-uc-page="topic"\] #list-tasks/);
+    expect(css).toContain('#view-list:is([data-uc-page="topic"], [data-uc-page="list"]) #list-tasks');
+  });
+
+  it('темы, переход по классам и группы раздела в списках — не в мосте 0,8', () => {
+    expect(css).toContain('html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),');
+    expect(css).toMatch(/html\.uc main#home > #view-list\[data-uc-page="list"\]:not\(\[hidden\]\) \{\s*display: block;/);
+  });
+
+  it('строка режимов во «Всех задачах» и у тега держит место до загрузки', () => {
+    const all = app.slice(app.indexOf('async function showAllTasks('), app.indexOf('const SET_CACHE_KEY'));
+    expect(all.indexOf('holdUcListActions(')).toBeGreaterThan(-1);
+    expect(all.indexOf('holdUcListActions(')).toBeLessThan(all.indexOf('fetchAllRows'));
+    // Ошибка загрузки — заглушка строки убирается.
+    expect(all).toContain("('err_load_tasks')}</p>`;\n    renderPrintActions([]);\n    return;");
+    const tag = app.slice(app.indexOf('async function showTag('), app.indexOf('/* ── Маршруты'));
+    expect(tag.indexOf('holdUcListActions(2)')).toBeLessThan(tag.indexOf('fetchAllRows'));
+  });
+});

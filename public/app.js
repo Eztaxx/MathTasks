@@ -3352,6 +3352,15 @@ function fillListHeader({ crumbs, title, description = '', meta = '' }) {
   descriptionElement.textContent = description;
   descriptionElement.hidden = !description;
   document.querySelector('#list-meta').innerHTML = meta;
+  /* «Учебник»: поиск, сет дня, закладки, теги, все задачи, раздел и «не
+     найдено» — на листе, как глава (uchebnik.css, раздел 17). Глава и
+     задача сразу после этого ставят свой вид — topic и task. Метка «Начал»
+     topic даёт задачам те же доски, что в главе (мел, рамка, кнопки). */
+  const viewList = document.querySelector('#view-list');
+  if (isUc() && viewList && !viewList.dataset.ucPage) {
+    viewList.dataset.ucPage = 'list';
+    viewList.dataset.nbPage ||= 'topic';
+  }
 }
 
 /* Шапка страницы темы или подтемы. Вынесена из showTopic/showSubtopic:
@@ -4355,6 +4364,15 @@ function renderTopicHeaderMeta(topic, tasks) {
 
 /* ── Все задачи ───────────────────────────────────────────────────── */
 
+/* «Учебник»: строка режимов над задачами — сразу, до загрузки задач, как в
+   главе: иначе она появлялась потом и сдвигала лист вниз. Пока задачи не
+   пришли, её кнопки не работают (inert снимает renderPrintActions). */
+function holdUcListActions(count) {
+  if (!isUc() || count < 1) return;
+  renderPrintActions(Array.from({ length: count }, () => ({ id: 0 })));
+  listActions.inert = true;
+}
+
 async function showAllTasks() {
   showView('list');
   resetListBlocks();
@@ -4367,11 +4385,20 @@ async function showAllTasks() {
   renderSidebar();
 
   listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('state_loading_tasks')}</p>`;
+  filterOnlyUnsolved = false;
+  currentTasksSort = 'default';
+  holdUcListActions(selectedGrade
+    ? topicsForGrade(allTopics).reduce((sum, topic) => sum + (topicTasksMap.get(topic.id) || []).length, 0)
+    : publishedTaskRows.length);
   /* Постранично, а не одним запросом с limit(500): класс рано или поздно
      перевалит за 500 задач, и хвост молча пропал бы из списка. */
   const { data, error } = await window.MathTasksLib.fetchAllRows(
     () => scopeToGrade(db.from('tasks').select(TASK_SELECT).eq('is_published', true)).order('id'));
-  if (error) { listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('err_load_tasks')}</p>`; return; }
+  if (error) {
+    listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('err_load_tasks')}</p>`;
+    renderPrintActions([]);
+    return;
+  }
   currentActiveTopic = null;
   currentSubtopic = null;
   /* Порядок по дате годится для ленты «новые задачи», но не для прохода
@@ -6827,6 +6854,17 @@ async function showSearch(rawQuery, acrossGrades, fallbackFrom = null) {
 
   fillListHeader({ crumbs, title: metaText('search_title_query', { query }) });
   setMeta(metaText('meta_search_title', { query }), metaText('meta_search_desc', { query }));
+  /* «Учебник»: строка «Найдено…» — сразу, с многоточием вместо чисел: на
+     телефоне она стоит над темами и, появляясь после запроса, сдвигала их. */
+  if (isUc()) {
+    const tr = window.MathTasks.t || (k => k);
+    const where = scoped
+      ? tr('search_scope_grade', { grade: gradeLabel(selectedGrade) })
+      : (fallbackFrom ? tr('search_scope_fallback', { grade: gradeLabel(fallbackFrom) }) : tr('search_scope_all'));
+    document.querySelector('#list-meta').innerHTML = `<span class="search-count">${tr('search_found', { where, counts: '…' })}</span>${scoped
+      ? `<a class="search-escape" href="/search?q=${encodeURIComponent(query)}&all=1">${escapeHtml(tr('search_all_grades'))}</a>`
+      : ''}`;
+  }
   // Ищем во всех классах — значит, у каждого результата видно, к какому классу он относится.
   renderTopicCards(listTopics, foundTopics, !scoped);
   listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('state_searching')}</p>`;
@@ -7204,6 +7242,14 @@ async function showTag(slug) {
   renderSidebar();
 
   listTasks.innerHTML = `<p class="empty-state">${tr('state_loading_tasks')}</p>`;
+  /* «Учебник»: строка числа задач и строка режимов держат место до загрузки —
+     иначе на телефоне задачи съезжали вниз, когда они появлялись. */
+  if (isUc()) {
+    document.querySelector('#list-meta').innerHTML = `<span class="search-count">${currentLang === 'lv' ? 'Uzdevumi' : 'Задач'}: …</span> <a class="search-escape" href="/tags">${currentLang === 'lv' ? '← Visas birkas' : '← Все теги'}</a>`;
+    filterOnlyUnsolved = false;
+    currentTasksSort = 'default';
+    holdUcListActions(2);
+  }
 
   /* Класс — глобальный контекст сайта, поэтому тег по умолчанию показывает
      задачи выбранного класса. Ссылка «во всех классах» снимает сужение —
