@@ -260,3 +260,23 @@ describe('«Учебник»: правки приёмки', () => {
     expect(css).toMatch(/html\.uc \.self-check-lock::before \{\s*content: "";/);
   });
 });
+
+describe('«Учебник», этап 6.1: клавиатура, шпаргалка, уведомление, чертёж', () => {
+  it('выходят из моста масштаба 0,8', () => {
+    const bridge = css.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/);
+    expect(bridge, 'правило моста для body').toBeTruthy();
+    for (const part of ['.uc-skip', '.math-kb', '#formulas-drawer-tab', '#formulas-drawer', '#toast-notice', '#lightbox-dialog']) {
+      expect(bridge[1].split(',').map(s => s.trim()), part).toContain(part);
+    }
+  });
+
+  it('отступ под клавиатурой — её настоящая высота, без поправки на 0,8', () => {
+    expect(css).not.toMatch(/math-kb-open \{ padding-bottom: calc\(var\(--math-kb-h, 260px\) \* \.8\)/);
+  });
+
+  it('у каждой части свой вид в «Учебнике»', () => {
+    for (const sel of ['.math-kb-key', '.formulas-drawer-tab', '.formulas-drawer', '.toast-notice', '.lightbox-dialog']) {
+      expect(css, sel).toContain(`html.uc ${sel} {`);
+    }
+  });
+});

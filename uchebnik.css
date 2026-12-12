@@ -104,22 +104,20 @@ html.uc.dark, html.uc.dark body {
    Этап 2: главная (#view-home) перенесена. Этап 3: глава и параграф —
    плашка, параграфы, режимы, доски; в мосте остаются тренажёр главы (он
    общий по виду с /trainer — этап 7) и карточка контрольной. Этап 4:
-   страница задачи; «Задача на весах» под доской пока в мосте. */
+   страница задачи; «Задача на весах» под доской пока в мосте. Этап 6.1:
+   клавиатура формул, шпаргалка и её кнопка, уведомление, просмотр чертежа
+   и ссылка «к содержанию» — в масштабе 1 (раздел 14). */
 html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page]),
 html.uc #view-list[data-uc-page] > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),
 html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,
 html.uc #view-list[data-uc-page] #list-tasks > :is(.nb-scale-offer, .nb-scale),
-html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript) {
+html.uc body > :not(main, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog) {
   zoom: .8;
   --nb-zoom: .8;
   --nb-page: calc(var(--uc-page) / .8);
   --nb-pad: calc(var(--uc-pad) / .8);
 }
 
-/* Клавиатура формул — в мосте: math-keyboard.js берёт её offsetHeight
-   (241 px), а на экране она 0,8 от этого (193 px). Отступ под ней — в
-   видимую величину; уйдёт вместе с мостом (этап 7). */
-html.uc body.math-kb-open { padding-bottom: calc(var(--math-kb-h, 260px) * .8); }
 
 /* ── 03 Основа ────────────────────────────────────────────────────────── */
 html.uc, html.uc body { background: var(--uc-desk); }
@@ -1011,4 +1009,105 @@ html.uc .uc-ex-head > #list-actions:not([hidden]) { flex: 0 1 auto; width: auto;
   /* Карточки под оглавлением — строкой: значок и название рядом, ссылка ниже. */
   html.uc .home-insight { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; }
   html.uc .home-insight > * { grid-column: 2; }
+}
+
+/* ── 14 Клавиатура, шпаргалка, уведомление, чертёж (этап 6.1) ─────────── */
+/* Вышли из моста: размеры — в натуральную величину. Отступ под клавиатурой
+   теперь совпадает с её offsetHeight, который ставит math-keyboard.js. */
+
+/* Клавиатура формул — стол со строчками-клавишами-листками. */
+html.uc .math-kb {
+  background: var(--uc-desk); border-top: 1px solid var(--uc-rule-2);
+  box-shadow: 0 -12px 32px -12px rgba(23, 26, 33, .28);
+}
+html.uc .math-kb-key {
+  height: 48px; border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: inset 0 0 0 1px var(--uc-rule-2), 0 1px 0 var(--uc-rule-3);
+}
+html.uc .math-kb-key:active { background: var(--uc-rule); box-shadow: inset 0 0 0 1px var(--uc-rule-3); }
+html.uc .math-kb-key.is-num { font-family: var(--f-ui); font-size: 20px; font-weight: 700; }
+html.uc .math-kb-key.is-fn { font-family: var(--f-ui); font-size: 15px; font-weight: 600; }
+html.uc .math-kb-key.is-act { background: var(--uc-rule); color: var(--uc-ink); font-family: var(--f-ui); font-size: 15px; font-weight: 700; }
+html.uc .math-kb-key.is-enter { background: var(--uc-ink); color: var(--uc-sheet); box-shadow: none; }
+html.uc .math-kb-key.is-enter:active { background: var(--uc-ink-2); }
+@media (hover: hover) and (pointer: fine) {
+  html.uc .math-kb { border: 1px solid var(--uc-rule-2); border-bottom: 0; border-radius: 12px 12px 0 0; }
+  html.uc .math-kb-key { height: 42px; }
+  html.uc .math-kb-key:hover { background: var(--uc-rule); }
+  html.uc .math-kb-key.is-act:hover { background: var(--uc-rule-2); }
+  html.uc .math-kb-key.is-enter:hover { background: var(--uc-ink-2); }
+}
+
+/* Кнопка «Формулы» — плавает в углу, как кнопка «Учебника». */
+html.uc .formulas-drawer-tab {
+  right: 20px; bottom: 20px; height: 46px; padding: 0 18px; gap: 8px;
+  border: 1.5px solid var(--uc-ink); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
+  font-family: var(--f-ui); font-size: 15px; font-weight: 700;
+  box-shadow: 0 10px 24px -12px rgba(23, 26, 33, .5);
+}
+html.uc .formulas-drawer-tab:hover { background: var(--uc-ink); color: var(--uc-sheet); }
+
+/* Шпаргалка — лист, выезжающий справа. */
+html.uc .formulas-drawer {
+  width: min(440px, 100%); gap: 14px; padding: 20px 22px;
+  border-left: 1px solid var(--uc-rule-2); background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: -16px 0 40px -20px rgba(23, 26, 33, .4);
+}
+html.uc .formulas-drawer-head h2 { font-family: var(--f-ui); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--uc-ink); }
+html.uc .formulas-drawer-head .dialog-close {
+  width: 40px; height: 40px; border: 1.5px solid var(--uc-ink); border-radius: 8px; font-size: 22px;
+}
+html.uc .formulas-drawer-search {
+  height: 44px; padding: 0 14px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-family: var(--f-ui); font-size: 16px;
+}
+html.uc .formulas-drawer-search:focus { border-color: var(--uc-ink); box-shadow: none; outline: 3px solid var(--uc-focus); outline-offset: 1px; }
+html.uc .formulas-drawer-cats { gap: 6px; }
+html.uc .formulas-drawer-cat {
+  height: 34px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: transparent; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 14px; font-weight: 600;
+}
+html.uc .formulas-drawer-cat:hover { border-color: var(--uc-ink); color: var(--uc-ink); }
+html.uc .formulas-drawer-cat.active { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc .formulas-drawer-list { gap: 0; }
+html.uc .formulas-drawer-list .formula-card { padding: 12px 0; border: 0; border-bottom: 1px solid var(--uc-rule); border-radius: 0; background: transparent; }
+html.uc .formulas-drawer-list .formula-card-title { margin-bottom: 6px; font-family: var(--f-ui); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--uc-ink-2); }
+html.uc .formulas-drawer-list .formula-card-math { font-size: 16px; color: var(--uc-ink); }
+html.uc .formulas-drawer-foot { padding-top: 12px; border-top: 1px solid var(--uc-rule-2); }
+html.uc .formulas-drawer-foot .text-button { font-family: var(--f-ui); font-size: 15px; font-weight: 700; color: var(--uc-ink); text-underline-offset: 3px; }
+
+/* Уведомление — тёмная плашка внизу справа (в тёмной теме — светлая). */
+html.uc .toast-notice {
+  right: 24px; bottom: 24px; gap: 10px; padding: 12px 18px;
+  border: 0; border-radius: 10px; background: var(--uc-ink); color: var(--uc-sheet);
+  box-shadow: 0 14px 30px -14px rgba(23, 26, 33, .6); backdrop-filter: none;
+  font-family: var(--f-ui); font-size: 15px; font-weight: 600;
+}
+/* Значок — кружок со знаком-SVG по data-icon (ставит showToast); символ в нём скрыт. */
+html.uc .toast-icon { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--uc-ok); color: transparent; font-size: 0; }
+html.uc .toast-icon[data-icon="warn"] { background: #D6342B; }
+html.uc .toast-icon[data-icon="award"] { background: #FFC233; }
+html.uc .toast-icon::before { content: ""; position: absolute; inset: 0; border-radius: 0; background: #FFFFFF; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+html.uc .toast-icon[data-icon="warn"]::before { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6v8M12 18.5v.5'/%3E%3C/svg%3E") center / 14px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6v8M12 18.5v.5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+html.uc .toast-icon[data-icon="award"]::before { background: #171A21; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z'/%3E%3C/svg%3E") center / 14px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z'/%3E%3C/svg%3E") center / 14px no-repeat; }
+
+/* Просмотр чертежа — белый лист на затемнённом столе. */
+html.uc .lightbox-dialog {
+  width: min(92vw, 960px); padding: 20px 20px 16px; border: 0; border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55);
+}
+html.uc .lightbox-dialog::backdrop { background: rgba(23, 26, 33, .72); backdrop-filter: none; }
+html.uc .lightbox-img { max-height: 78vh; border-radius: 4px; }
+html.uc .lightbox-caption { font-family: var(--f-ui); font-size: 15px; font-weight: 600; color: var(--uc-ink-2); }
+html.uc .lightbox-close {
+  top: 12px; right: 12px; width: 40px; height: 40px;
+  border: 1.5px solid var(--uc-ink); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink);
+}
+html.uc .lightbox-close:hover { background: var(--uc-ink); color: var(--uc-sheet); border-color: var(--uc-ink); }
+
+@media (max-width: 640px) {
+  html.uc .formulas-drawer { padding: 16px; }
+  html.uc .formulas-drawer-tab { right: 12px; bottom: 12px; width: 48px; height: 48px; padding: 0; }
+  html.uc .toast-notice { right: 12px; bottom: 12px; left: 12px; }
+  html.uc body.math-kb-open .toast-notice { bottom: calc(var(--math-kb-h, 260px) + 12px); }
 }

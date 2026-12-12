@@ -1440,7 +1440,9 @@ function showToast(msg, icon = '✓') {
     document.body.appendChild(toast);
   }
   toast.removeAttribute('hidden');
-  toast.innerHTML = `<span class="toast-icon">${icon}</span><span class="toast-msg">${escapeHtml(msg)}</span>`;
+  // data-icon — для значка-SVG в «Учебнике»: сам символ там скрыт (смайлики вырезает nachala-clean.js).
+  const kind = icon === '✓' ? 'ok' : icon === '🏅' ? 'award' : 'warn';
+  toast.innerHTML = `<span class="toast-icon" data-icon="${kind}" aria-hidden="true">${icon}</span><span class="toast-msg">${escapeHtml(msg)}</span>`;
   toast.classList.add('show');
   clearTimeout(toast._timer);
   toast._timer = setTimeout(() => {
