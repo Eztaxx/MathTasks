@@ -2078,7 +2078,18 @@ function singleTaskView(tasks, index, cardOptions) {
       <button type="button" class="sv-nav-btn" data-pager-dir="prev" ${index === 0 ? 'disabled' : ''}>← ${escapeHtml(tr('single_prev'))}</button>
       <button type="button" class="sv-nav-btn is-next" data-pager-dir="next" ${index === total - 1 ? 'disabled' : ''}>${escapeHtml(tr('single_next'))} →</button>
     </div>`;
+  /* Задачи всей главы (сотни) идут из нескольких параграфов: карта из
+     сотен клеток владельцу не нужна — показываем только параграф текущей
+     задачи. «Дальше» по-прежнему ведёт по всей главе, карта сменяется. */
+  const mixed = tasks.some(item => (item.subtopic_id || null) !== (task.subtopic_id || null));
+  const inMap = mixed ? (item => (item.subtopic_id || null) === (task.subtopic_id || null)) : () => true;
+  const mapCount = mixed ? tasks.filter(inMap).length : total;
+  const mapCode = mixed && sub && topic ? subtopicCode(sub, topic) : '';
+  const mapLabel = mixed
+    ? `${tr('single_map_par')}${mapCode ? ` § ${mapCode}` : ''} · ${countLabel('topic_tasks', mapCount)}`
+    : `${tr('single_map_title')} · ${countLabel('topic_tasks', total)}`;
   const cells = tasks.map((item, i) => {
+    if (!inMap(item)) return '';
     const state = i === index ? ' is-current' : isTaskSolved(item.id) ? ' is-solved' : getTaskWrongAttempts(item.id) > 0 ? ' is-wrong' : '';
     const num = taskNumber(item, i);
     return `<button type="button" class="sv-cell${state}" data-pager-idx="${i}" aria-label="${escapeHtml(tr('single_goto', { n: num }))}"${i === index ? ' aria-current="step"' : ''}>${num}</button>`;
@@ -2091,7 +2102,7 @@ function singleTaskView(tasks, index, cardOptions) {
     </div>
     <div class="sv-card">${taskCard(task, cardOptions)}${nav}</div>
     <div class="sv-map">
-      <span class="sv-map-label">${escapeHtml(tr('single_map_title'))} · ${escapeHtml(countLabel('topic_tasks', total))}</span>
+      <span class="sv-map-label">${escapeHtml(mapLabel)}</span>
       <div class="sv-map-grid">${cells}</div>
       <div class="sv-legend"><span class="is-solved">${escapeHtml(tr('single_legend_solved'))}</span><span class="is-wrong">${escapeHtml(tr('single_legend_wrong'))}</span><span>${escapeHtml(tr('single_legend_new'))}</span></div>
     </div>

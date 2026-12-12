@@ -1115,6 +1115,81 @@ html.uc .lightbox-close:hover { background: var(--uc-ink); color: var(--uc-sheet
   html.uc body.math-kb-open .toast-notice { bottom: calc(var(--math-kb-h, 260px) + 12px); }
 }
 
+/* ── 15 Глава: плотнее список и тренажёр (12.12.2026) ─────────────────── */
+/* Владелец: в «Списком» и «Тренажёре» задачи слишком крупные — на экран
+   влезало две доски. Доски списка ужаты: тоньше рамка, меньше ярлык,
+   шрифт условия и поля ответа. Карточка «По одной» и страница задачи —
+   прежнего размера (там задача одна). */
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task { margin: 24px 0 0 8px; padding: 14px 20px 12px 32px; border-width: 5px 5px 11px; border-radius: 10px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-number { left: -13px; top: -18px; width: 34px; height: 34px; border-radius: 8px; font-size: 16px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task:has(.task-solved-badge) .task-number::after { inset: 9px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-meta { margin-bottom: 4px; font-size: 12px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-meta .task-icon-btn { width: 34px; height: 34px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-meta .task-icon-btn svg { width: 16px; height: 16px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-condition { font-size: 18px; line-height: 1.5; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-condition .katex { font-size: 1.08em; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-tags-row { margin-top: 8px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-tag-chip { min-height: 0; height: auto; padding: 2px 7px; font-size: 11px; line-height: 1.4; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task > .task-figure { width: min(100%, 300px); }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-self-check { flex-flow: row wrap; column-gap: 14px; margin-top: 10px; }
+/* Подсказки к полю и строка с замком — одной строкой под полем. */
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-self-check > * { flex: 1 0 100%; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-self-check > :is(.self-check-tips, .self-check-lock) { flex: 0 1 auto; }
+/* Поля по величинам не растягиваются: «Проверить» — сразу за ними. */
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .self-check-form .answer-field { flex: 0 1 auto; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .self-check-form { gap: 8px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .answer-label { font-size: 18px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .answer-unit { font-size: 17px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task input.self-check-input { flex-basis: 180px; height: 38px; font-size: 17px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .math-kb-toggle { width: 38px; height: 38px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .self-check-btn { height: 38px; padding: 0 16px; font-size: 14px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-self-check > .self-check-tips { margin-top: 6px; font-size: 12px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .self-check-lock { margin-top: 6px; font-size: 12px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .self-check-result:not([hidden]) { margin-top: 8px; font-size: 15px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-actions-bar { margin-top: 10px; gap: 6px; }
+html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .solution-toggle { height: 32px; min-height: 32px; padding: 0 12px; font-size: 13px; }
+@media (min-width: 1100px) {
+  html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task:has(> .task-figure) { grid-template-columns: minmax(0, 1fr) minmax(180px, 260px); column-gap: 20px; }
+}
+@media (max-width: 720px) {
+  html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task { margin: 20px 0 0 6px; padding: 14px 12px 12px 16px; border-width: 4px 4px 10px; }
+  html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-number { left: -11px; top: -16px; width: 32px; height: 32px; font-size: 15px; }
+  html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task .task-condition { font-size: 17px; }
+  html.uc #view-list[data-uc-page="topic"] #list-tasks.nb-boards > article.task input.self-check-input { flex: 1 1 120px; }
+}
+
+/* Тренажёр главы (он ещё в мосте масштаба 0,8 — размеры здесь до 0,8).
+   Строка: номер, условие во всю ширину, под ним слева поля ответа, сразу за
+   ними подсказка и «открыть». Раньше поля прижимались вправо, кнопки стояли
+   отдельно справа, а у условия с дробью выскакивала полоса прокрутки (потолок
+   высоты --drill-expr-max нужен сетке карточек, а здесь строки). Страницу
+   /trainer (trainer-sheet-grid) не трогаем. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item {
+  display: grid; grid-template-columns: 34px auto minmax(0, 1fr); align-items: center; gap: 8px 12px; padding: 12px 20px;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-body { display: contents; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num { grid-column: 1; grid-row: 1; align-self: start; width: auto; font-size: 16px; line-height: 29px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-expr {
+  grid-column: 2 / -1; grid-row: 1; max-height: none; overflow: visible; padding-right: 0; scrollbar-gutter: auto;
+  font-size: 20px; line-height: 1.45;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; grid-row: 2; justify-content: flex-start; align-self: center; margin: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 3; grid-row: 2; justify-self: start; align-self: center; gap: 6px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-column: 2 / -1; grid-row: 3; margin: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note[hidden] { display: none; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .answer-label { font-size: 19px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .answer-unit { font-size: 19px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 0 0 120px; width: 120px; height: 42px; font-size: 18px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn) { width: 40px; height: 40px; }
+/* Телефон: в столбик — условие, поля, кнопки. */
+@media (max-width: 720px) {
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item { grid-template-columns: 28px minmax(0, 1fr); padding: 12px 14px; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 2; grid-row: 3; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-row: 4; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 1 1 100px; width: auto; min-width: 0; }
+}
+
 /* ── 16 Окна и первый заход (этап 6.2) ───────────────────────────────── */
 /* Окна вышли из моста: лист со скруглением на затемнённом столе, заголовок
    крупно, переключатели и кнопки — как на главной. Содержимое окон (формулы,
