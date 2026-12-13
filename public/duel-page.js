@@ -251,8 +251,9 @@
   // ── Выбор категории и сложности ─────────────────────────────────────
   const renderChoice = () => {
     const cats = $('#duel-cats');
+    // Подпись без смайлика сразу (catName): его всё равно вырезает nachala-clean.js, но кадром позже — и ряд прыгал.
     if (cats) {
-      cats.innerHTML = D.CATEGORIES.map(cat => `<button type="button" class="trainer-cat-chip${cat === state.cat ? ' active' : ''}" data-duel-cat="${cat}" aria-pressed="${cat === state.cat}">${escapeHtml(tr(`cat_${cat}`))}</button>`).join('');
+      cats.innerHTML = D.CATEGORIES.map(cat => `<button type="button" class="trainer-cat-chip${cat === state.cat ? ' active' : ''}" data-duel-cat="${cat}" aria-pressed="${cat === state.cat}">${escapeHtml(catName(cat))}</button>`).join('');
     }
     renderBest();
     renderDailyStatus();
@@ -1536,13 +1537,17 @@
 
   const renderBoardFilters = () => {
     const cats = $('#duel-board-cat');
-    if (cats) cats.innerHTML = D.CATEGORIES.map(cat => `<option value="${cat}"${cat === board.cat ? ' selected' : ''}>${escapeHtml(tr(`cat_${cat}`))}</option>`).join('');
+    if (cats) cats.innerHTML = D.CATEGORIES.map(cat => `<option value="${cat}"${cat === board.cat ? ' selected' : ''}>${escapeHtml(catName(cat))}</option>`).join('');
   };
 
   async function renderBoard() {
     const box = $('#duel-board');
     const config = await serverConfig;
-    if (!box || !config?.ranked) return;
+    if (!box || !config?.ranked) {
+      // Только вид: «Учебник» держит колонку под таблицу заранее (uchebnik.css, раздел 23) — таблицы нет, колонка не нужна.
+      box?.closest('.duel-aside')?.classList.add('is-off');
+      return;
+    }
     box.hidden = false;
     renderBoardFilters();
     const note = $('#duel-board-note');

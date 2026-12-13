@@ -117,13 +117,15 @@ html.uc.dark, html.uc.dark body {
    экзамен — каталог, прохождение, итог и карточка в главе (раздел 19).
    Этап 6.5: «Мой прогресс» (#view-progress) с карточкой профиля — раздел 21.
    Этап 7.2: тренажёр главы и страница /trainer — раздел 20; дуэль (у неё
-   тот же main.trainer-container) возвращена в мост отдельной строкой до
-   этапа 7.4. */
-html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress),
+   тот же main.trainer-container) возвращалась в мост отдельной строкой до
+   этапа 7.4. Этап 6.6: «О сайте» (#view-about), конфиденциальность
+   (#view-privacy) и «Задача на весах» под доской — раздел 24.
+   Этап 7.3: /exams и /mock-exams — их main.exams-main и подвал
+   .admin-footer (он есть только у этих двух страниц) — раздел 22.
+   Этап 7.4: дуэль /duel — раздел 23. */
+html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress, #view-about, #view-privacy),
 html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#list-anchors, #list-groups, #list-topics),
-html.uc #view-list[data-uc-page] #list-tasks > :is(.nb-scale-offer, .nb-scale),
-html.uc body > main.trainer-container.duel,
-html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog, main.trainer-container) {
+html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog, main.exams-main, .admin-footer, main.trainer-container) {
   zoom: .8;
   --nb-zoom: .8;
   --nb-page: calc(var(--uc-page) / .8);
@@ -1584,8 +1586,7 @@ html.uc .admin-topbar .timer-topbar-btn {
   background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px;
 }
 html.uc .admin-topbar .timer-topbar-btn:hover { border-color: var(--uc-ink); }
-/* Панель таймера остаётся тёмной, как была: жёлтая кнопка «Старт» — от «Начал». */
-html.uc .admin-topbar .timer-dropdown { --nb-blue: var(--yellow); --on-blue: var(--on-yellow); }
+/* Панель таймера — лист под кнопкой (раздел 22, этап 7.3). */
 
 /* Меню — лист под кнопкой: все разделы сайта, текущий отмечен чертой. */
 html.uc .admin-topbar .topbar-menu-panel {
@@ -2756,4 +2757,1119 @@ html.uc #profile-card .duel-avatar-grid button[aria-pressed="true"] { border-col
   html.uc #view-progress .progress-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   html.uc #view-progress .progress-badge { padding: 12px; }
   html.uc #view-progress .progress-badge-count { top: 12px; right: 12px; }
+}
+
+/* ── 22 Экзамены и пробные экзамены (этап 7.3) ────────────────────────── */
+/* /exams и /mock-exams — справочные страницы: уровни экзаменов, стратегия,
+   формульные листы VISC, структура вариантов, шкала оценки. Само прохождение
+   пробного экзамена — /exam/… на главной странице (раздел 19). Здесь main
+   вышел из моста 0,8 и стал листом на столе, как /trainer (раздел 20) и
+   списки (раздел 17): заголовок на листе, ниже разделы с подчёркнутым
+   заголовком и спокойные карточки (рамка, скругление 12, без тени). Жёлтые
+   метки «Начал» (номера шагов, «баллов суммарно», черта у списков) и тёмные
+   полосы формульных листов — на цветах «Учебника». Подвал этих страниц
+   (.admin-footer, есть только у них) — продолжение стола, как .nb-footer.
+   Экзаменационный таймер в шапке /mock-exams — лист под кнопкой, отрезки
+   времени — переключателем, как режимы главы; логика таймера (lib.js) не
+   тронута. Ссылки на якоря (#levels, #mock-variants) не уходят под липкую
+   шапку. */
+html.uc main.exams-main {
+  --ex-red: #B42318;
+  --ex-ok: #1C6A2C;
+  --ex-doc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E");
+  box-sizing: border-box; width: auto; max-width: none;
+  margin: 24px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) 0;
+  padding: 0 36px 40px;
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-radius: 6px; box-shadow: var(--uc-shadow);
+  /* Высота строк — числом, а не normal: при смене запасного шрифта на Golos строки не прыгают. */
+  line-height: 1.5;
+}
+html.uc.dark main.exams-main { --ex-red: #FF8A7A; --ex-ok: var(--uc-ok); }
+
+/* Заголовок листа. */
+html.uc main.exams-main > .exams-hero {
+  margin: 0 -36px; padding: 30px 36px 26px; border: 0; border-bottom: 1px solid var(--uc-rule); border-radius: 6px 6px 0 0;
+  background: none; box-shadow: none; color: var(--uc-ink);
+}
+html.uc main.exams-main .exams-tag { display: block; margin: 0 0 10px; color: var(--uc-ink-2); font-size: 14px; font-weight: 700; line-height: 1.4; letter-spacing: 0; text-transform: none; }
+html.uc main.exams-main .exams-hero h1 {
+  max-width: none; color: var(--uc-ink); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance;
+}
+html.uc main.exams-main .exams-hero-content > p {
+  margin: 10px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 17px; line-height: 1.45;
+}
+html.uc main.exams-main .exams-hero-actions { gap: 10px; margin-top: 22px; }
+
+/* Кнопки: основная — тёмная, остальные — контуром, скругление 8. */
+html.uc main.exams-main :is(.primary-button, .secondary-button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+  min-height: 42px; height: auto; padding: 8px 18px; border-radius: 8px; box-shadow: none; transform: none;
+  font-size: 15px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; white-space: normal;
+}
+html.uc main.exams-main .primary-button { border: 1px solid var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc main.exams-main .primary-button:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+html.uc main.exams-main .secondary-button { border: 1px solid var(--uc-rule-3); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.exams-main .secondary-button:hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.exams-main :is(.primary-button, .secondary-button).small { min-height: 40px; padding: 7px 16px; font-size: 14px; }
+
+/* Разделы: заголовок с чертой, как ступени в каталоге контрольных. */
+html.uc main.exams-main > section:not(.exams-hero) { margin: 40px 0 0; padding: 0; scroll-margin-top: 80px; }
+html.uc main.exams-main .section-title-wrap { margin: 0 0 18px; text-align: left; }
+html.uc main.exams-main .section-title-wrap h2 {
+  margin: 0; padding: 0 0 8px; border-bottom: 2px solid var(--uc-ink);
+  color: var(--uc-ink); font-size: 24px; font-weight: 800; line-height: 1.25; letter-spacing: 0;
+}
+html.uc main.exams-main .section-title-wrap p { margin: 10px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-size: 16px; line-height: 1.45; }
+
+/* Карточки: уровни экзамена, шаги, варианты, листы формул. */
+html.uc main.exams-main :is(.exam-level-card, .plan-step-card, .mock-exam-card, .formula-column) {
+  box-sizing: border-box; min-width: 0; margin: 0; padding: 20px 22px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: none; transform: none;
+}
+html.uc main.exams-main :is(.exam-level-card, .plan-step-card, .mock-exam-card):hover { border-color: var(--uc-rule-3); box-shadow: none; transform: none; }
+/* Название уровня — тёмным ярлыком, тип, время и баллы — серыми метками. */
+html.uc main.exams-main .exam-badge {
+  display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border: 0; border-radius: 6px;
+  background: var(--uc-ink); color: var(--uc-sheet); font-size: 13px; font-weight: 800; letter-spacing: .02em;
+}
+html.uc main.exams-main :is(.mock-time, .mock-points) {
+  height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: var(--uc-desk); color: var(--uc-ink-2); font-size: 13px; font-weight: 700;
+}
+html.uc main.exams-main .exam-level-type { color: var(--uc-ink-3); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+html.uc main.exams-main :is(.exam-level-card, .mock-exam-card) h3 { margin: 4px 0 0; color: var(--uc-ink); font-size: 21px; font-weight: 800; line-height: 1.25; }
+html.uc main.exams-main :is(.exam-desc, .mock-summary) { margin: 0; max-width: 80ch; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+/* Списки — точками, как правила экзамена (раздел 19), без жёлтой черты. */
+html.uc main.exams-main :is(.exam-features-list, .formula-check-list, .formula-cross-list, .part-points) {
+  display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none;
+  color: var(--uc-ink); font-size: 15px; line-height: 1.5;
+}
+html.uc main.exams-main :is(.exam-features-list, .formula-check-list, .formula-cross-list, .part-points) li {
+  position: relative; margin: 0; padding: 0 0 0 18px; border: 0; background: none; color: inherit;
+}
+html.uc main.exams-main :is(.exam-features-list, .formula-check-list, .formula-cross-list, .part-points) li::before {
+  content: ""; display: block; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--uc-ink-3);
+}
+html.uc main.exams-main :is(.exam-features-list, .formula-check-list, .formula-cross-list, .part-points) strong { color: var(--uc-ink); font-weight: 700; }
+
+/* /exams: четыре уровня и четыре шага — по два или четыре в ряд, без одинокой карточки. */
+html.uc main.exams-main .exams-levels-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; }
+html.uc main.exams-main .exam-level-card { gap: 10px; }
+html.uc main.exams-main .exam-level-header { justify-content: space-between; gap: 8px 12px; }
+html.uc main.exams-main .exam-features-list { margin-bottom: 6px; }
+html.uc main.exams-main .exam-card-footer {
+  flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px; margin-top: auto; padding: 14px 0 0; border: 0; border-top: 1px solid var(--uc-rule);
+}
+/* Лист формул — ссылкой со значком документа, своей строкой под кнопками. */
+html.uc main.exams-main .exam-doc-link {
+  order: 3; flex: 1 0 100%; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0;
+  color: var(--uc-ink); font-size: 14px; font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px;
+}
+html.uc main.exams-main :is(.exam-doc-link, .callout-links a, .download-pill)::before {
+  content: ""; flex: none; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: var(--ex-doc) center / contain no-repeat; mask: var(--ex-doc) center / contain no-repeat;
+}
+
+/* Шаги подготовки: номер ярлыком в рамке, как номер темы в оглавлении. */
+html.uc main.exams-main .plan-steps-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; }
+html.uc main.exams-main .plan-step-card { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 14px; padding: 18px 20px; }
+html.uc main.exams-main .plan-step-num {
+  grid-row: span 2; align-self: start; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 44px; height: 40px; border: 2px solid var(--uc-ink); border-radius: 8px; background: none; color: var(--uc-ink);
+  font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+html.uc main.exams-main .plan-step-card h4 { margin: 0; color: var(--uc-ink); font-size: 17px; font-weight: 800; line-height: 1.3; }
+html.uc main.exams-main .plan-step-card p { margin: 0; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc main.exams-main .plan-step-card :is(p strong, a) { color: var(--uc-ink); }
+html.uc main.exams-main .plan-step-card a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Формульные листы VISC — серая плашка вместо тёмной полосы. */
+html.uc main.exams-main > .exams-formulas-callout { margin-top: 40px; }
+html.uc main.exams-main :is(.exams-formulas-callout .callout-card, .formula-sheet-downloads-bar) {
+  --ink-1: var(--uc-ink); --ink-2: var(--uc-ink-2); --paper: var(--uc-desk); --sheet: var(--uc-sheet);
+  --bar-ink: var(--uc-ink); --bar-ink-2: var(--uc-ink-2);
+  gap: 14px 28px; border: 0; border-radius: 12px; background: var(--uc-desk); color: var(--uc-ink); box-shadow: none;
+}
+html.uc main.exams-main .exams-formulas-callout .callout-card { padding: 22px 24px; }
+html.uc main.exams-main .callout-body h3 { margin: 0; color: var(--uc-ink); font-size: 21px; font-weight: 800; line-height: 1.25; }
+html.uc main.exams-main .callout-body p { margin: 8px 0 0; max-width: 80ch; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc main.exams-main .callout-links { gap: 8px; margin-top: 16px; }
+html.uc main.exams-main :is(.downloads-buttons a, .download-pill) {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink);
+  font-size: 14px; font-weight: 700; text-decoration: none;
+}
+html.uc main.exams-main :is(.downloads-buttons a, .download-pill):hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+
+/* /mock-exams: как пользоваться листом формул — без лишней рамки вокруг. */
+html.uc main.exams-main .formula-guide-card { gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.uc main.exams-main .formula-guide-banner { margin: 0; padding: 12px 16px; border: 0; border-radius: 10px; background: var(--uc-desk); }
+html.uc main.exams-main .formula-guide-banner p { margin: 0; max-width: none; color: var(--uc-ink); font-size: 15px; line-height: 1.5; }
+html.uc main.exams-main .formula-comparison-grid { gap: 16px; margin: 0; }
+html.uc main.exams-main .column-header { gap: 10px; margin: 0; padding: 8px 12px; border: 0; border-radius: 8px; }
+html.uc main.exams-main .column-header h4 { margin: 0; color: inherit; font-size: 16px; font-weight: 800; line-height: 1.3; }
+html.uc main.exams-main .formula-column.has-formulas .column-header { background: color-mix(in srgb, var(--uc-ok) 13%, var(--uc-sheet)); color: var(--ex-ok); }
+html.uc main.exams-main .formula-column.missing-formulas .column-header { background: color-mix(in srgb, #B42318 11%, var(--uc-sheet)); color: var(--ex-red); }
+html.uc main.exams-main .formula-column.has-formulas li::before { background: var(--uc-ok); }
+html.uc main.exams-main .formula-column.missing-formulas li::before { background: var(--ex-red); }
+html.uc main.exams-main .col-desc { margin: 12px 0 0; max-width: 60ch; color: var(--uc-ink-2); font-size: 14px; line-height: 1.5; }
+html.uc main.exams-main :is(.formula-check-list, .formula-cross-list) { margin-top: 12px; }
+html.uc main.exams-main .formula-sheet-downloads-bar { margin: 0; padding: 16px 20px; }
+html.uc main.exams-main .downloads-label { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
+/* Структура вариантов: части — серыми плашками внутри карточки. */
+html.uc main.exams-main .mock-cards-stack { gap: 16px; margin: 0; }
+html.uc main.exams-main .mock-exam-card { gap: 10px; }
+html.uc main.exams-main .mock-meta { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+html.uc main.exams-main .mock-parts-grid { gap: 12px; margin: 4px 0 0; }
+html.uc main.exams-main .mock-part { padding: 14px 16px; border: 0; border-radius: 10px; background: var(--uc-desk); color: var(--uc-ink); }
+html.uc main.exams-main .mock-part-head { justify-content: space-between; gap: 6px 12px; margin: 0 0 10px; }
+html.uc main.exams-main .part-tag { padding: 0; background: none; color: var(--uc-ink); font-size: 14px; font-weight: 800; }
+html.uc main.exams-main .part-calc-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; font-size: 13px; font-weight: 700; }
+html.uc main.exams-main .part-calc-badge.has-calc { background: var(--uc-sheet); color: var(--uc-ink-2); }
+html.uc main.exams-main .part-calc-badge.no-calc { background: color-mix(in srgb, #B42318 12%, var(--uc-sheet)); color: var(--ex-red); }
+html.uc main.exams-main .part-points { margin: 0; gap: 6px; color: var(--uc-ink-2); font-size: 14px; }
+
+/* Шкала оценки: таблица в рамке, без второй рамки вокруг. */
+html.uc main.exams-main .grading-card { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html.uc main.exams-main .grading-table-wrap { margin: 0; border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); }
+html.uc main.exams-main .grading-table { font-size: 15px; }
+html.uc main.exams-main .grading-table th {
+  padding: 12px 18px; border: 0; background: var(--uc-desk); color: var(--uc-ink-2);
+  font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: none;
+}
+html.uc main.exams-main .grading-table td { padding: 12px 18px; border: 0; border-top: 1px solid var(--uc-rule); background: none; color: var(--uc-ink); font-weight: 400; }
+html.uc main.exams-main .grading-table tr:first-child td { border-top: 0; }
+html.uc main.exams-main .grading-table tr.fail-row td:first-child { color: var(--ex-red); font-weight: 800; }
+html.uc main.exams-main .grading-table tr.success-row td:first-child { color: var(--ex-ok); font-weight: 800; }
+html.uc main.exams-main .grading-table td:first-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.uc main.exams-main .mock-scale-note { line-height: 1.5; }
+
+/* Подвал — продолжение стола, как на главной. Цвета и черту «Начала»
+   задают с !important (раздел 05 nachala.css) — меняем их через токены. */
+html.uc body.exams-page > .admin-footer {
+  --bar: var(--uc-desk); --bar-ink: var(--uc-ink-2); --bar-ink-2: var(--uc-ink-3); --bar-rule: var(--uc-rule-2);
+  --yellow: transparent;
+  background: linear-gradient(var(--uc-rule-2), var(--uc-rule-2)) top / 100% 1px no-repeat border-box, var(--uc-desk);
+}
+html.uc body.exams-page > .admin-footer p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Таймер в шапке /mock-exams: идёт — зелёным, последняя минута — красным. */
+html.uc .admin-topbar .timer-topbar-btn { font-variant-numeric: tabular-nums; }
+html.uc .admin-topbar .timer-topbar-btn.running { border-color: var(--uc-ok); background: color-mix(in srgb, var(--uc-ok) 9%, var(--uc-sheet)); color: var(--uc-ok); box-shadow: none; }
+html.uc .admin-topbar .timer-topbar-btn.warning { border-color: #B42318; background: color-mix(in srgb, #B42318 9%, var(--uc-sheet)); color: #B42318; }
+html.uc.dark .admin-topbar .timer-topbar-btn.warning { border-color: #FF8A7A; color: #FF8A7A; }
+/* Панель — лист под кнопкой, как меню; отрезки времени — переключателем. */
+html.uc .admin-topbar .timer-dropdown:not([hidden]) {
+  --ink-1: var(--uc-ink); --ink-2: var(--uc-ink-2); --paper: var(--uc-sheet); --sheet: var(--uc-sheet);
+  --nb-blue: var(--uc-ink); --on-blue: var(--uc-sheet);
+  gap: 12px; width: min(340px, calc(100vw - 2 * var(--uc-pad))); min-width: 0; box-sizing: border-box; padding: 14px 14px 16px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: var(--uc-shadow);
+}
+html.uc .admin-topbar .timer-dropdown-title { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html.uc .admin-topbar .timer-close-btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 8px; background: none; color: var(--uc-ink-2); font-size: 22px; line-height: 1;
+}
+html.uc .admin-topbar .timer-close-btn:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .admin-topbar .timer-big-display {
+  margin: 0; color: var(--uc-ink); font-family: var(--f-ui); font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+html.uc .admin-topbar .timer-presets { display: flex; flex-direction: column; gap: 2px; padding: 3px; border-radius: 10px; background: var(--uc-desk); }
+html.uc .admin-topbar .timer-preset-btn {
+  min-height: 36px; margin: 0; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 600; line-height: 1.3; text-align: left;
+}
+html.uc .admin-topbar .timer-preset-btn:hover { background: transparent; color: var(--uc-ink); }
+html.uc .admin-topbar .timer-preset-btn.active { background: var(--uc-sheet); color: var(--uc-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(23, 26, 33, .15); }
+html.uc .admin-topbar .timer-controls { gap: 8px; margin: 0; }
+html.uc .admin-topbar .timer-action-btn { flex: 1; min-height: 42px; height: auto; padding: 0 14px; border-radius: 8px; font-size: 15px; font-weight: 700; }
+html.uc .admin-topbar .timer-action-btn.primary-button { border: 1px solid var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+/* Наведение — только мышью: на телефоне после нажатия кнопка оставалась серой. */
+@media (hover: hover) {
+  html.uc .admin-topbar .timer-action-btn.primary-button:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); }
+}
+html.uc .admin-topbar .timer-action-btn.ghost-button { border: 1px solid var(--uc-rule-3); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc .admin-topbar .timer-action-btn.ghost-button:hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+
+@media (max-width: 1240px) {
+  html.uc main.exams-main .plan-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  html.uc main.exams-main .exams-levels-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  html.uc main.exams-main .plan-steps-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  /* Как /trainer на телефоне: лист во всю ширину, шапка не липнет. */
+  html.uc main.exams-main { margin: 0; padding: 0 16px 32px; border-radius: 0; box-shadow: none; }
+  html.uc main.exams-main > .exams-hero { margin: 0 -16px; padding: 20px 16px 20px; border-radius: 0; }
+  html.uc main.exams-main .exams-hero h1 { font-size: 28px; overflow-wrap: anywhere; hyphens: auto; }
+  html.uc main.exams-main .exams-hero-content > p { font-size: 15px; }
+  html.uc main.exams-main > section:not(.exams-hero) { margin-top: 32px; scroll-margin-top: 16px; }
+  html.uc main.exams-main .section-title-wrap h2 { font-size: 20px; }
+  html.uc main.exams-main .section-title-wrap p { font-size: 15px; }
+  html.uc main.exams-main :is(.exam-level-card, .plan-step-card, .mock-exam-card, .formula-column) { padding: 16px; }
+  html.uc main.exams-main :is(.exam-level-card, .mock-exam-card) h3 { font-size: 19px; }
+  /* Кнопки карточки уровня — во всю ширину, лист формул — строкой под ними. */
+  html.uc main.exams-main .exam-card-footer > :is(.primary-button, .secondary-button) { flex: 1 1 100%; }
+  html.uc main.exams-main .exams-formulas-callout .callout-card { padding: 18px 16px; }
+  html.uc main.exams-main .formula-sheet-downloads-bar { padding: 14px 16px; }
+  html.uc main.exams-main .mock-part { padding: 12px 14px; }
+  html.uc main.exams-main .grading-table :is(th, td) { padding: 10px 12px; }
+  html.uc .admin-topbar .timer-big-display { font-size: 44px; }
+}
+
+/* ── 23 Дуэль (этап 7.4) ──────────────────────────────────────────────── */
+/* Страница /duel вышла из моста 0,8 и нарисована в масштабе 1, как /trainer
+   (раздел 20): лист на столе, заголовок с линией, ниже экраны дуэли. У дуэли
+   тот же main.trainer-container и те же классы панели, поэтому все правила
+   здесь — main.trainer-container.duel, а у тренажёра — :not(.duel): одно
+   другого не задевает. Общее с тренажёром: переключатели как режимы главы
+   (серая подложка, выбранный — белый с тенью), кнопки со скруглением 8 px,
+   пример — на доске главы (рамка, мел). Жёлтые акценты «Начал» заменены:
+   «Дуэль дня» — оттенком доски, как задача дня на главной; рекорд, «ты» в
+   таблице и полоса счёта — синим (алгебра), как счёт тренажёра; первое
+   место на пьедестале — цветом выделения. Значки режимов и кнопки «другой
+   ник» — SVG (смайлики вырезает nachala-clean.js или они не к месту).
+   Сдвиг вёрстки (CLS ≈ 0,2–0,55 на 1440, замер 13.12.2026): таблица лидеров
+   приходит по сети, и сетка из одной колонки становилась двумя — всё слева
+   сужалось и переносилось заново. Теперь колонка под таблицу стоит сразу,
+   пустая — тихой заглушкой; если таблица на сервере выключена,
+   duel-page.js ставит .is-off и колонка уходит. Строка «сегодня сыграли»
+   в карточке «Дуэль дня» тоже приходит по сети — место под неё держим.
+   Подписи категорий duel-page.js пишет сразу без смайлика (раньше его
+   вырезал nachala-clean.js кадром позже, и ряд «Что считаем» прыгал).
+   Итог: CLS на стенде 0,001–0,002 (1440), до 0,07 (768 — перенос при
+   загрузке шрифта, общий для сайта). */
+html.uc main.trainer-container.duel {
+  --du-acc: var(--uc-alg);
+  --du-acc-ink: var(--uc-alg-ink);
+  --du-tint: color-mix(in srgb, var(--du-acc) 7%, var(--uc-sheet));
+  --du-edge: color-mix(in srgb, var(--du-acc) 28%, var(--uc-sheet));
+  --du-field: color-mix(in srgb, var(--uc-ink) 30%, var(--uc-sheet));
+  --du-day: var(--uc-board);
+  --du-day-ink: var(--uc-board);
+  --du-day-tint: color-mix(in srgb, var(--uc-board) 8%, var(--uc-sheet));
+  --du-day-edge: color-mix(in srgb, var(--uc-board) 32%, var(--uc-sheet));
+  --du-swords: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2'/%3E%3C/svg%3E");
+  --du-dice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Cpath d='M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01' stroke-width='3'/%3E%3C/svg%3E");
+  box-sizing: border-box; width: auto; max-width: none;
+  margin: 24px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) 48px;
+  padding: 0 36px 40px;
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-radius: 6px; box-shadow: var(--uc-shadow);
+}
+html.uc.dark main.trainer-container.duel { --du-day-ink: #A9E5B6; --du-day-tint: color-mix(in srgb, var(--uc-board) 45%, var(--uc-sheet)); --du-day-edge: color-mix(in srgb, #A9E5B6 30%, var(--uc-sheet)); }
+html.uc main.trainer-container.duel .trainer-header { margin: 0 -36px; padding: 30px 36px 24px; border-bottom: 1px solid var(--uc-rule); }
+html.uc main.trainer-container.duel .trainer-header h1 {
+  max-width: none; color: var(--uc-ink); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em;
+}
+html.uc main.trainer-container.duel .trainer-header p {
+  margin: 10px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 17px; line-height: 1.45;
+}
+html.uc main.trainer-container.duel .duel-notice:not([hidden]) {
+  max-width: none; margin: 20px 0 0; padding: 12px 16px; border: 0; border-radius: 8px;
+  background: var(--uc-desk); color: var(--uc-ink); font: 600 15px/1.45 var(--f-ui); text-align: left;
+}
+
+/* Кнопки: главная — тёмная, остальные — рамкой, как в контрольных и тренажёре. */
+html.uc main.trainer-container.duel :is(.primary-button, .secondary-button):not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: auto; min-height: 44px; padding: 0 18px;
+  border-radius: 8px; box-shadow: none; transform: none;
+  font-family: var(--f-ui); font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration: none;
+}
+html.uc main.trainer-container.duel .primary-button { border: 1px solid var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc main.trainer-container.duel .primary-button:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+html.uc main.trainer-container.duel .primary-button.is-copied { border-color: var(--uc-ok); background: var(--uc-ok); color: var(--uc-sheet); }
+html.uc main.trainer-container.duel .secondary-button { border: 1px solid var(--uc-rule-3); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.trainer-container.duel .secondary-button:hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.trainer-container.duel .text-button:not([hidden]) {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none;
+  color: var(--uc-ink); font: 700 15px/1.2 var(--f-ui); text-decoration: underline; text-underline-offset: 4px;
+}
+html.uc main.trainer-container.duel .text-button:hover { color: var(--uc-ink-2); }
+html.uc main.trainer-container.duel .duel-big-btn:not([hidden]) { min-height: 52px; padding: 0 26px; font-size: 16px; }
+html.uc main.trainer-container.duel input[type="text"] { border-radius: 8px; }
+
+/* Аватар: зверь — на сером, буква — на оттенке из ника. */
+html.uc main.trainer-container.duel .duel-avatar {
+  display: inline-grid; place-items: center; box-sizing: border-box; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--uc-rule-2); border-radius: 10px; box-shadow: none;
+  background: hsl(var(--h, 250) 60% 93%); color: hsl(var(--h, 250) 50% 30%);
+  font: 800 16px/1 var(--f-ui);
+}
+html.uc main.trainer-container.duel .duel-avatar.is-emoji { background: var(--uc-desk); color: inherit; font-size: 22px; }
+html.uc.dark main.trainer-container.duel .duel-avatar:not(.is-emoji) { background: hsl(var(--h, 250) 30% 24%); color: hsl(var(--h, 250) 70% 84%); }
+html.uc main.trainer-container.duel .duel-avatar-lg { width: 64px; height: 64px; border-radius: 12px; font-size: 24px; }
+html.uc main.trainer-container.duel .duel-avatar-lg.is-emoji { font-size: 34px; }
+html.uc main.trainer-container.duel .duel-avatar-sm { width: 28px; height: 28px; border-radius: 8px; font-size: 12px; }
+html.uc main.trainer-container.duel .duel-avatar-sm.is-emoji { font-size: 16px; }
+html.uc main.trainer-container.duel .duel-avatar.is-button { border-color: var(--uc-rule-3); cursor: pointer; transition: border-color .15s, background-color .15s; }
+html.uc main.trainer-container.duel .duel-avatar.is-button:hover:not(:disabled) { border-color: var(--uc-ink); background-color: var(--uc-sheet); box-shadow: none; }
+html.uc main.trainer-container.duel .duel-avatar.is-button[aria-expanded="true"] { border-color: var(--uc-ink); box-shadow: inset 0 0 0 1px var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-avatar.is-button:disabled { cursor: default; }
+
+/* Настройка: слева игрок, режимы, «Что считаем», история; справа таблица лидеров.
+   Колонка справа есть сразу — см. пояснение в начале раздела. */
+html.uc main.trainer-container.duel .duel-setup:not([hidden]) {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 360px); column-gap: clamp(28px, 3vw, 40px); align-items: start; margin-top: 28px;
+}
+/* Шапка .admin-topbar липкая (64 px) шире 720 px — колонка прилипает под ней. */
+html.uc main.trainer-container.duel .duel-aside { position: sticky; top: 88px; display: block; min-width: 0; }
+html.uc main.trainer-container.duel .duel-board { scroll-margin-top: 88px; }
+html.uc main.trainer-container.duel .duel-aside:has(> .duel-board[hidden]) {
+  min-height: 600px; border-radius: 12px; background: color-mix(in srgb, var(--uc-desk) 55%, var(--uc-sheet));
+}
+html.uc main.trainer-container.duel .duel-setup:has(> .duel-aside.is-off) { grid-template-columns: minmax(0, 1fr); }
+html.uc main.trainer-container.duel .duel-aside.is-off { display: none; }
+html.uc main.trainer-container.duel .duel-main {
+  display: flex; flex-direction: column; gap: 24px; min-width: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+
+/* Игрок: аватар, ник, рекорд. */
+html.uc main.trainer-container.duel .duel-player {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 18px;
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+html.uc main.trainer-container.duel .duel-player-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+html.uc main.trainer-container.duel .duel-player-body .trainer-label {
+  width: auto; margin: 0; padding: 0; color: var(--uc-ink); font-size: 16px; font-weight: 800; letter-spacing: 0; text-transform: none;
+}
+html.uc main.trainer-container.duel .duel-nick-field { display: flex; gap: 8px; max-width: 440px; margin: 0; }
+html.uc main.trainer-container.duel .duel-nick-field input {
+  flex: 1; min-width: 0; height: 44px; padding: 0 14px; box-sizing: border-box;
+  border: 1.5px solid var(--du-field); background: var(--uc-sheet); color: var(--uc-ink);
+  font: 600 17px var(--f-ui); transition: border-color .15s ease, box-shadow .15s ease;
+}
+html.uc main.trainer-container.duel .duel-nick-field input:focus { outline: none; border-color: var(--du-acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--du-acc) 22%, transparent); }
+html.uc.dark main.trainer-container.duel .duel-nick-field input:focus { border-color: var(--du-acc-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--du-acc-ink) 30%, transparent); }
+html.uc main.trainer-container.duel .duel-nick-field input:disabled { background: var(--uc-desk); color: var(--uc-ink-2); }
+/* «Другой ник»: смайлик 🎲 в разметке скрыт, вместо него — кубик SVG. */
+html.uc main.trainer-container.duel .duel-nick-new {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink-2);
+  font-size: 0; cursor: pointer;
+}
+html.uc main.trainer-container.duel .duel-nick-new::before {
+  content: ""; width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: var(--du-dice) center / contain no-repeat; mask: var(--du-dice) center / contain no-repeat;
+}
+html.uc main.trainer-container.duel .duel-nick-new:hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-nick-note { margin: 2px 0 0; color: var(--uc-ink-3); font-size: 14px; line-height: 1.45; }
+html.uc main.trainer-container.duel .duel-nick-note a { color: var(--uc-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+html.uc main.trainer-container.duel .duel-best {
+  align-self: start; display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border: 0; border-radius: 15px;
+  background: var(--du-tint); color: var(--du-acc-ink); font: 700 14px var(--f-ui); white-space: nowrap;
+}
+/* Во вызове друга рекорд не считается — пустую метку не показываем. */
+html.uc main.trainer-container.duel .duel-best:empty { display: none; }
+html.uc main.trainer-container.duel .duel-best.is-empty { background: var(--uc-desk); color: var(--uc-ink-2); font-weight: 600; }
+
+/* Выбор зверя — сетка кнопок, как в профиле на «Моём прогрессе». */
+html.uc main.trainer-container.duel .duel-avatar-picker:not([hidden]) {
+  display: block; margin: -8px 0 0; padding: 14px 16px 12px; border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet);
+}
+html.uc main.trainer-container.duel .duel-avatar-picker-title { margin: 0 0 10px; color: var(--uc-ink); font: 800 15px var(--f-ui); }
+html.uc main.trainer-container.duel .duel-avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+html.uc main.trainer-container.duel .duel-avatar-grid button {
+  display: grid; place-items: center; height: 46px; padding: 0; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); font-size: 24px; line-height: 1; cursor: pointer;
+}
+html.uc main.trainer-container.duel .duel-avatar-grid button:hover { border-color: var(--uc-ink); background: var(--uc-desk); }
+html.uc main.trainer-container.duel .duel-avatar-grid button[aria-pressed="true"] { border-color: var(--uc-ink); background: var(--uc-desk); box-shadow: inset 0 0 0 1px var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-avatar-auto { margin-top: 6px; }
+
+/* Чужой вызов — карточка синим оттенком. */
+html.uc main.trainer-container.duel .duel-invite:not([hidden]) {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px 18px; margin: 0; padding: 20px 22px;
+  border: 1px solid var(--du-edge); border-radius: 12px; background: var(--du-tint); color: var(--uc-ink); box-shadow: none;
+}
+html.uc main.trainer-container.duel .duel-invite-title { margin: 0 0 4px; color: var(--uc-ink); font: 800 20px/1.25 var(--f-ui); text-wrap: balance; }
+html.uc main.trainer-container.duel .duel-invite-text { margin: 0; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc main.trainer-container.duel .duel-invite-meta { margin: 6px 0 0; color: var(--du-acc-ink); font: 700 14px var(--f-ui); }
+html.uc main.trainer-container.duel .duel-invite-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+
+/* Режимы — четыре карточки: «Случайный соперник» — тёмная, «Дуэль дня» — оттенком доски. */
+html.uc main.trainer-container.duel .duel-modes:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+html.uc main.trainer-container.duel .duel-mode {
+  position: relative; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 6px;
+  min-height: 0; margin: 0; padding: 18px 20px; box-sizing: border-box;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: none; transform: none; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease;
+}
+@media (hover: hover) {
+  html.uc main.trainer-container.duel .duel-mode:hover { border-color: var(--uc-ink); background: var(--uc-sheet); box-shadow: none; transform: none; }
+  html.uc main.trainer-container.duel .duel-mode.is-primary:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+  html.uc main.trainer-container.duel .duel-mode.is-daily:hover { border-color: var(--du-day-ink); background: var(--du-day-tint); }
+}
+/* В две колонки карточка держит место под три строки описания: пока грузится шрифт,
+   описание переносится по-другому, и без запаса карточки росли, сдвигая всё ниже. */
+@media (min-width: 720.02px) {
+  html.uc main.trainer-container.duel .duel-mode { min-height: 128px; }
+}
+html.uc main.trainer-container.duel .duel-mode-icon { display: none; }
+html.uc main.trainer-container.duel .duel-mode-title { display: flex; align-items: center; gap: 10px; flex: none; color: inherit; font: 800 18px/1.25 var(--f-ui); }
+html.uc main.trainer-container.duel .duel-mode-title::before {
+  content: ""; flex: none; width: 22px; height: 22px; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+}
+html.uc main.trainer-container.duel .duel-mode-desc { flex-basis: auto; color: var(--uc-ink-2); font-size: 14px; line-height: 1.45; opacity: 1; }
+html.uc main.trainer-container.duel .duel-mode.is-primary { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc main.trainer-container.duel .duel-mode.is-primary .duel-mode-desc { color: color-mix(in srgb, var(--uc-sheet) 80%, var(--uc-ink)); }
+html.uc main.trainer-container.duel .duel-mode.is-daily { padding-bottom: 50px; border-color: var(--du-day-edge); background: var(--du-day-tint); color: var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-mode.is-daily .duel-mode-title { color: var(--du-day-ink); }
+/* «Сегодня сыграли: N» приходит по сети — внизу карточки, на заранее оставленном месте. */
+html.uc main.trainer-container.duel .duel-daily-status:not([hidden]) {
+  position: absolute; left: 20px; bottom: 16px; box-sizing: border-box; max-width: calc(100% - 40px); height: 24px; margin: 0; padding: 0 10px;
+  overflow: hidden; border-radius: 6px; background: var(--du-day); color: var(--uc-chalk);
+  font: 700 13px/24px var(--f-ui); text-overflow: ellipsis; white-space: nowrap;
+}
+html.uc main.trainer-container.duel #duel-random {
+  --m: var(--du-dice);
+}
+html.uc main.trainer-container.duel #duel-friend {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E");
+}
+html.uc main.trainer-container.duel #duel-daily-start {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 2.5v4M16 2.5v4'/%3E%3Cpath d='M12.6 11.5l-2.6 4h4l-2.6 4' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+html.uc main.trainer-container.duel #duel-solo-start {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 4h12.5l-2.5 4.5 2.5 4.5H5'/%3E%3C/svg%3E");
+}
+
+/* «Что считаем» — переключатель, как «Что тренируем» на /trainer. */
+html.uc main.trainer-container.duel .duel-choice.trainer-panel:not([hidden]) {
+  display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 20px 0 0;
+  border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none; box-shadow: none;
+}
+html.uc main.trainer-container.duel .trainer-categories-row {
+  display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 10px;
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+}
+html.uc main.trainer-container.duel .trainer-categories-row > .trainer-label {
+  flex: none; width: auto; margin: 0; padding: 0; color: var(--uc-ink); font-size: 16px; font-weight: 800; line-height: 1.35; letter-spacing: 0; text-transform: none;
+}
+html.uc main.trainer-container.duel .trainer-chip-group {
+  display: inline-flex; flex: none; flex-wrap: wrap; align-items: center; gap: 2px; box-sizing: border-box; max-width: 100%;
+  margin: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--uc-desk);
+}
+html.uc main.trainer-container.duel .trainer-cat-chip {
+  display: inline-flex; align-items: center; justify-content: center; height: 38px; min-height: 0; margin: 0; padding: 0 14px;
+  border: 0; border-radius: 8px; background: transparent; box-shadow: none; transform: none;
+  color: var(--uc-ink-2); font-size: 15px; font-weight: 600; white-space: nowrap;
+}
+html.uc main.trainer-container.duel .trainer-cat-chip:hover { background: transparent; color: var(--uc-ink); }
+html.uc main.trainer-container.duel .trainer-cat-chip.active { background: var(--uc-sheet); color: var(--uc-ink); box-shadow: 0 1px 3px rgba(23, 26, 33, .15); }
+html.uc.dark main.trainer-container.duel .trainer-cat-chip.active { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+html.uc main.trainer-container.duel .duel-choice .duel-ladder-note { margin: 0; padding: 0; color: var(--uc-ink-3); font-size: 14px; line-height: 1.45; }
+
+/* Мои дуэли — строками на листе. Значок исхода (смайлик) не показываем. */
+html.uc main.trainer-container.duel .duel-history:not([hidden]) { margin: 0; padding: 20px 0 0; border-top: 1px solid var(--uc-rule); }
+html.uc main.trainer-container.duel .duel-history h2 { margin: 0 0 6px; color: var(--uc-ink); font-size: 18px; font-weight: 800; letter-spacing: 0; }
+html.uc main.trainer-container.duel .duel-history-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
+html.uc main.trainer-container.duel .duel-history-list li {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 10px 0; border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none;
+  color: var(--uc-ink); font-size: 15px;
+}
+html.uc main.trainer-container.duel .duel-history-list li:first-child { border-top: 0; }
+html.uc main.trainer-container.duel .duel-history-outcome { display: none; }
+html.uc main.trainer-container.duel .duel-history-score { font: 800 16px var(--f-ui); font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel :is(.duel-history-who, .duel-history-date) { color: var(--uc-ink-3); font-size: 14px; }
+
+/* Таблица лидеров — карточка в колонке справа. */
+html.uc main.trainer-container.duel .duel-board:not([hidden]) {
+  margin: 0; padding: 20px 20px 18px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc main.trainer-container.duel .duel-board-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 0 0 12px; }
+html.uc main.trainer-container.duel .duel-board-head h2 { margin: 0; color: var(--uc-ink); font-size: 20px; font-weight: 800; letter-spacing: 0; }
+html.uc main.trainer-container.duel .duel-board-period {
+  display: inline-flex; flex-wrap: wrap; gap: 2px; min-height: 0; max-width: 100%; box-sizing: border-box; margin: 0; padding: 3px;
+  border: 0; border-radius: 10px; background: var(--uc-desk);
+}
+html.uc main.trainer-container.duel .duel-board-period button {
+  height: 32px; min-height: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+  color: var(--uc-ink-2); font: 600 14px var(--f-ui); white-space: nowrap; cursor: pointer;
+}
+html.uc main.trainer-container.duel .duel-board-period button:hover { color: var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-board-period button:is(.active, [aria-pressed="true"]) {
+  background: var(--uc-sheet); color: var(--uc-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(23, 26, 33, .15);
+}
+html.uc.dark main.trainer-container.duel .duel-board-period button:is(.active, [aria-pressed="true"]) { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+html.uc main.trainer-container.duel .duel-board-filters { display: block; margin: 0 0 14px; }
+html.uc main.trainer-container.duel .duel-board-filters select {
+  width: 100%; height: 40px; box-sizing: border-box; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background-color: var(--uc-sheet); color: var(--uc-ink); font: 600 15px var(--f-ui);
+}
+html.uc main.trainer-container.duel .duel-podium:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 8px; margin: 0 0 10px; }
+/* Пока таблица грузится, пьедестал пуст (duel-page.js очищает его), — держим место
+   под пьедестал и пять строк, чтобы подпись под таблицей не прыгала. */
+html.uc main.trainer-container.duel .duel-podium:empty:not([hidden]) { min-height: 138px; margin: 0 0 10px; }
+html.uc main.trainer-container.duel .duel-podium:empty:not([hidden]) + .duel-board-list:not(:has(> .duel-board-empty)) { min-height: 225px; }
+/* Таблица не загрузилась или пуста — место под пьедестал не держим. */
+html.uc main.trainer-container.duel .duel-podium:empty:has(+ .duel-board-list > .duel-board-empty) { display: none; }
+html.uc main.trainer-container.duel .duel-podium-step {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 12px 6px 10px;
+  border: 0; border-radius: 10px; background: var(--uc-desk); text-align: center;
+}
+html.uc main.trainer-container.duel .duel-podium-step.is-1 { padding-top: 22px; background: color-mix(in srgb, var(--uc-select) 55%, var(--uc-sheet)); }
+html.uc.dark main.trainer-container.duel .duel-podium-step.is-1 { background: color-mix(in srgb, var(--uc-select) 16%, var(--uc-sheet)); }
+html.uc main.trainer-container.duel .duel-podium-step.is-3 { background: color-mix(in srgb, var(--uc-geo) 9%, var(--uc-sheet)); }
+html.uc main.trainer-container.duel .duel-podium-step.is-empty { min-height: 74px; justify-content: flex-end; opacity: .5; }
+html.uc main.trainer-container.duel .duel-podium-step.is-mine { outline: 2px solid var(--du-acc-ink); outline-offset: -2px; }
+html.uc main.trainer-container.duel .duel-podium-nick { max-width: 100%; overflow: hidden; color: var(--uc-ink); font: 700 13px var(--f-ui); text-overflow: ellipsis; white-space: nowrap; }
+html.uc main.trainer-container.duel .duel-podium-score { color: var(--uc-ink); font: 800 22px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel .duel-podium-place { font-size: 16px; line-height: 1; }
+html.uc main.trainer-container.duel .duel-board-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
+html.uc main.trainer-container.duel .duel-board-list li {
+  display: grid; grid-template-columns: 24px 28px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 8px 4px; border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none; box-shadow: none;
+  color: var(--uc-ink); font-size: 15px;
+}
+html.uc main.trainer-container.duel .duel-board-list li.is-mine { background: var(--du-tint); box-shadow: inset 3px 0 0 var(--du-acc); }
+html.uc main.trainer-container.duel .duel-board-list li.duel-board-empty { display: block; padding: 14px 4px; color: var(--uc-ink-3); font-size: 15px; text-align: center; }
+html.uc main.trainer-container.duel .duel-board-place { color: var(--uc-ink-3); font: 800 14px var(--f-ui); font-variant-numeric: tabular-nums; text-align: center; }
+html.uc main.trainer-container.duel .duel-board-nick { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+html.uc main.trainer-container.duel .duel-board-nick em { color: var(--du-acc-ink); font-size: 13px; font-style: normal; font-weight: 700; }
+html.uc main.trainer-container.duel .duel-board-score { text-align: right; white-space: nowrap; }
+html.uc main.trainer-container.duel .duel-board-score strong { color: var(--uc-ink); font: 800 16px var(--f-ui); font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel .duel-board-score small { color: var(--uc-ink-3); font-size: 13px; }
+html.uc main.trainer-container.duel .duel-board-note { margin: 12px 0 0; color: var(--uc-ink-3); font-size: 13px; line-height: 1.45; }
+
+/* Ссылка для друга. */
+html.uc main.trainer-container.duel .duel-link:not([hidden]) { display: flex; justify-content: center; padding-top: 32px; }
+html.uc main.trainer-container.duel .duel-link-card {
+  box-sizing: border-box; width: 100%; max-width: 680px; padding: 28px 30px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none; text-align: left;
+}
+html.uc main.trainer-container.duel .duel-link-card h2 { margin: 0 0 10px; color: var(--uc-ink); font: 800 26px/1.2 var(--f-ui); letter-spacing: -0.01em; text-wrap: balance; }
+html.uc main.trainer-container.duel .duel-link-summary {
+  display: inline-flex; margin: 0 0 12px; padding: 4px 12px; border-radius: 6px; background: var(--uc-desk); color: var(--uc-ink-2); font: 700 14px var(--f-ui);
+}
+html.uc main.trainer-container.duel .duel-link-text { margin: 0 0 18px; color: var(--uc-ink-2); font-size: 16px; line-height: 1.5; }
+html.uc main.trainer-container.duel .duel-share-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+html.uc main.trainer-container.duel .duel-share-row input {
+  flex: 1 1 240px; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--uc-rule-3);
+  background: var(--uc-desk); color: var(--uc-ink-2); font: 500 14px ui-monospace, Menlo, Consolas, monospace;
+}
+html.uc main.trainer-container.duel .duel-link-actions {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 22px 0 0; padding: 20px 0 0; border-top: 1px solid var(--uc-rule);
+}
+/* «Скопировать ссылку» — рамкой: тёмная кнопка на экране одна («Сыграть свою минуту»). */
+html.uc main.trainer-container.duel .duel-share-row .primary-button:not(.is-copied) { border: 1.5px solid var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-share-row .primary-button:not(.is-copied):hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc main.trainer-container.duel .duel-copied:not([hidden]) { margin: 10px 0 0; color: var(--uc-ok); font: 600 14px var(--f-ui); }
+
+/* Поиск соперника и отсчёт. */
+html.uc main.trainer-container.duel .duel-search:not([hidden]) { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 0 16px; text-align: center; }
+html.uc main.trainer-container.duel .duel-search h2 { margin: 8px 0 0; color: var(--uc-ink); font: 800 26px/1.2 var(--f-ui); }
+html.uc main.trainer-container.duel .duel-search p { max-width: 460px; margin: 0; color: var(--uc-ink-2); font-size: 16px; line-height: 1.5; }
+html.uc main.trainer-container.duel .duel-radar { width: 120px; height: 120px; filter: none; }
+html.uc main.trainer-container.duel .duel-radar span { border: 2px solid var(--du-acc-ink); border-radius: 50%; }
+html.uc main.trainer-container.duel .duel-radar em { width: 64px; height: 64px; border-radius: 50%; background: var(--uc-ink); box-shadow: none; color: transparent; font-size: 0; }
+html.uc main.trainer-container.duel .duel-radar em::before {
+  content: ""; width: 30px; height: 30px; background: var(--uc-sheet);
+  -webkit-mask: var(--du-swords) center / contain no-repeat; mask: var(--du-swords) center / contain no-repeat;
+}
+html.uc main.trainer-container.duel .duel-search-time { color: var(--uc-ink); font: 800 44px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel .duel-search-actions:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+html.uc main.trainer-container.duel .duel-countdown:not([hidden]) { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 72px 0 56px; }
+html.uc main.trainer-container.duel .duel-countdown-label { color: var(--uc-ink-2); font: 700 16px var(--f-ui); }
+html.uc main.trainer-container.duel .duel-countdown-num { color: var(--uc-ink); font: 800 120px/1 var(--f-ui); font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel .duel-countdown-vs { color: var(--uc-ink); font: 700 16px var(--f-ui); }
+
+/* Игра: время и счёт сверху, пример — на доске главы, поле и «OK» — на доске. */
+html.uc main.trainer-container.duel .duel-play:not([hidden]) { max-width: 720px; margin: 0 auto; padding-top: 28px; }
+html.uc main.trainer-container.duel .duel-hud { display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; margin: 0 0 18px; padding: 0; border: 0; background: none; }
+html.uc main.trainer-container.duel .duel-hud-main {
+  display: flex; flex: 1; flex-direction: column; gap: 8px; min-width: 0;
+  color: var(--uc-ink); font-size: 16px; font-weight: 400; line-height: 1.3;
+}
+html.uc main.trainer-container.duel .duel-ring-track { stroke: var(--uc-rule); }
+html.uc main.trainer-container.duel .duel-ring-fill { stroke: var(--du-acc-ink); }
+html.uc main.trainer-container.duel .duel-ring.is-low .duel-ring-fill { stroke: var(--red); }
+html.uc main.trainer-container.duel .duel-ring strong { color: var(--uc-ink); font: 800 20px var(--f-ui); font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel .duel-ring.is-low strong { color: var(--red-ink); }
+html.uc main.trainer-container.duel .duel-strip { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 0; border: 0; background: none; }
+html.uc main.trainer-container.duel .duel-strip.is-solo { grid-template-columns: auto auto minmax(0, 1fr); }
+/* Игра в одиночку: места соперника нет (аватару выше задан display — повторяем скрытие «Начал»). */
+html.uc main.trainer-container.duel :is(.duel-strip.is-solo .duel-strip-opp, .duel-strip.is-solo ~ .duel-hud-sub .duel-strip-opp) { display: none; }
+html.uc main.trainer-container.duel .duel-strip-score { min-width: 30px; color: var(--uc-ink); font: 800 26px/1 var(--f-ui); font-variant-numeric: tabular-nums; text-align: center; }
+html.uc main.trainer-container.duel .duel-strip-bars { display: flex; height: 10px; overflow: hidden; border: 0; border-radius: 99px; background: var(--uc-desk); }
+html.uc main.trainer-container.duel #duel-bar-me { background: var(--du-acc); }
+html.uc main.trainer-container.duel #duel-bar-opp { background: var(--uc-geo); }
+html.uc main.trainer-container.duel .duel-hud-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; color: var(--uc-ink-2); font-size: 14px; }
+html.uc main.trainer-container.duel :is(.duel-tier, .duel-streak) {
+  padding: 3px 10px; border: 0; border-radius: 6px; font: 700 13px var(--f-ui); white-space: nowrap;
+}
+html.uc main.trainer-container.duel .duel-tier { background: color-mix(in srgb, var(--uc-ok) 12%, var(--uc-sheet)); color: var(--uc-ok); }
+html.uc main.trainer-container.duel .duel-tier[data-step="2"] { background: color-mix(in srgb, #D9A21B 16%, var(--uc-sheet)); color: #855700; }
+html.uc main.trainer-container.duel .duel-tier[data-step="3"] { background: color-mix(in srgb, var(--red) 12%, var(--uc-sheet)); color: var(--red-ink); }
+html.uc.dark main.trainer-container.duel .duel-tier[data-step="2"] { color: #F2C45A; }
+html.uc main.trainer-container.duel .duel-streak { background: color-mix(in srgb, var(--uc-geo) 12%, var(--uc-sheet)); color: var(--uc-geo-ink); }
+html.uc main.trainer-container.duel .duel-strip-name { color: var(--uc-ink-2); font: 600 13px var(--f-ui); }
+html.uc main.trainer-container.duel .duel-card {
+  margin: 0; padding: 26px 28px 28px;
+  border: 7px solid var(--uc-board-frame); border-bottom-width: 16px; border-radius: 12px;
+  background: var(--uc-board) radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 6px 6px;
+  box-shadow: 0 22px 36px -24px rgba(23, 26, 33, .6); color: var(--uc-chalk); text-align: center;
+}
+html.uc main.trainer-container.duel .duel-card :focus-visible { outline-color: #FFD43B; }
+html.uc main.trainer-container.duel .duel-question {
+  display: grid; place-items: center; min-height: 120px; margin: 0; padding: 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--uc-chalk); font-family: var(--uc-f-math); font-size: clamp(48px, 7vw, 84px); line-height: 1.15;
+}
+html.uc main.trainer-container.duel .duel-question .katex { color: var(--uc-chalk); }
+html.uc main.trainer-container.duel .duel-form { display: flex; flex-wrap: nowrap; justify-content: center; gap: 10px; max-width: 420px; margin: 22px auto 0; }
+html.uc main.trainer-container.duel .duel-form input {
+  flex: 1; width: auto; min-width: 0; height: 56px; box-sizing: border-box; padding: 0 14px;
+  border: 1px solid rgba(242, 244, 238, .55); background: rgba(0, 0, 0, .18); color: var(--uc-chalk); box-shadow: none;
+  font: 400 28px var(--uc-f-math); text-align: center;
+}
+html.uc main.trainer-container.duel .duel-form input::placeholder { color: rgba(242, 244, 238, .65); font-family: var(--f-ui); font-size: 18px; }
+html.uc main.trainer-container.duel .duel-form input:focus { border-color: var(--uc-chalk); outline: 3px solid #FFD43B; outline-offset: 2px; box-shadow: none; }
+html.uc main.trainer-container.duel .duel-form .primary-button {
+  height: 56px; min-height: 0; padding: 0 24px; border: 0; background: var(--uc-chalk); color: var(--uc-board); font-size: 16px; font-weight: 800;
+}
+html.uc main.trainer-container.duel .duel-form .primary-button:hover { background: #FFFFFF; color: var(--uc-board); }
+/* Цифры на экране — только на сенсорных экранах (style.css: pointer: coarse). */
+html.uc main.trainer-container.duel .duel-keypad { gap: 8px; margin-top: 14px; }
+html.uc main.trainer-container.duel .duel-keypad button {
+  height: 54px; padding: 0; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); box-shadow: none;
+  color: var(--uc-ink); font: 700 22px var(--f-ui); cursor: pointer; touch-action: manipulation;
+}
+html.uc main.trainer-container.duel .duel-keypad button:active { background: var(--uc-desk); }
+html.uc main.trainer-container.duel .duel-keypad .duel-key-ok { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); font-size: 18px; }
+
+/* Итог: исход плашкой своего цвета, счёт карточками, ниже картинка, ссылка и кнопки. */
+html.uc main.trainer-container.duel .duel-result:not([hidden]) { max-width: 760px; margin: 0 auto; padding-top: 28px; }
+html.uc main.trainer-container.duel .duel-outcome {
+  margin: 0 0 16px; padding: 22px 24px; border: 0; border-radius: 12px; background: var(--uc-desk); color: var(--uc-ink);
+  font-size: 16px; line-height: 1.3; letter-spacing: 0; text-align: center;
+}
+html.uc main.trainer-container.duel .duel-result-title { margin: 0 0 6px; color: inherit; font: 800 32px/1.15 var(--f-ui); letter-spacing: -0.015em; text-wrap: balance; }
+html.uc main.trainer-container.duel .duel-result-sub { margin: 0; color: var(--uc-ink-2); font: 600 15px/1.4 var(--f-ui); letter-spacing: 0; opacity: 1; }
+html.uc main.trainer-container.duel .duel-outcome.is-win { background: color-mix(in srgb, var(--uc-ok) 12%, var(--uc-sheet)); color: var(--uc-ok); }
+html.uc main.trainer-container.duel .duel-outcome.is-lose { background: color-mix(in srgb, var(--red) 10%, var(--uc-sheet)); color: var(--red-ink); }
+html.uc main.trainer-container.duel .duel-outcome.is-solo { background: var(--du-tint); color: var(--du-acc-ink); }
+html.uc main.trainer-container.duel .duel-outcome.is-daily { background: var(--du-day-tint); color: var(--du-day-ink); }
+html.uc main.trainer-container.duel .duel-outcome.is-wait { color: var(--uc-ink-2); }
+html.uc main.trainer-container.duel .duel-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 14px; }
+html.uc main.trainer-container.duel .duel-versus-solo { grid-template-columns: minmax(0, 1fr); max-width: 380px; margin: 0 auto; }
+/* Значок между карточками — скрещённые мечи SVG (смайлик ⚔️ вырезает nachala-clean.js). */
+html.uc main.trainer-container.duel .duel-versus-mark {
+  align-self: center; width: 28px; height: 28px; background: var(--uc-ink-3); font-size: 0;
+  -webkit-mask: var(--du-swords) center / contain no-repeat; mask: var(--du-swords) center / contain no-repeat;
+}
+html.uc main.trainer-container.duel .duel-side {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none; text-align: center;
+}
+html.uc main.trainer-container.duel .duel-side.is-me { border-color: var(--du-edge); background: var(--du-tint); }
+html.uc main.trainer-container.duel .duel-side-name { color: var(--uc-ink); font: 700 15px var(--f-ui); overflow-wrap: anywhere; }
+html.uc main.trainer-container.duel .duel-side-score { color: var(--uc-ink); font: 800 52px/1 var(--f-ui); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+html.uc main.trainer-container.duel .duel-side-meta { color: var(--uc-ink-3); font-size: 14px; }
+html.uc main.trainer-container.duel .duel-both-wrong { margin-top: 16px; padding: 14px 18px; border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); }
+html.uc main.trainer-container.duel .duel-both-wrong p { margin: 0 0 8px; color: var(--uc-ink); font: 700 15px var(--f-ui); }
+html.uc main.trainer-container.duel .duel-both-wrong ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-left: 20px; color: var(--uc-ink); font-size: 18px; }
+html.uc main.trainer-container.duel .duel-ghost-note { margin: 12px 0 0; color: var(--uc-ink-3); font-size: 14px; text-align: center; }
+html.uc main.trainer-container.duel .duel-rank:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 12px 16px;
+  border: 0; border-radius: 10px; background: var(--uc-desk); color: var(--uc-ink); font: 600 15px/1.4 var(--f-ui);
+}
+html.uc main.trainer-container.duel .duel-rank.is-ranked { background: color-mix(in srgb, var(--uc-select) 45%, var(--uc-sheet)); }
+html.uc.dark main.trainer-container.duel .duel-rank.is-ranked { background: color-mix(in srgb, var(--uc-select) 14%, var(--uc-sheet)); }
+html.uc main.trainer-container.duel .duel-share-card:not([hidden]) {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 20px 0 0; padding: 20px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); box-shadow: none;
+}
+html.uc main.trainer-container.duel .duel-share-preview { width: min(100%, 300px); height: auto; border-radius: 12px; box-shadow: var(--uc-shadow); }
+html.uc main.trainer-container.duel .duel-share:not([hidden]) { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); }
+html.uc main.trainer-container.duel .duel-share h2 { margin: 0 0 4px; color: var(--uc-ink); font-size: 18px; font-weight: 800; }
+html.uc main.trainer-container.duel .duel-share p { margin: 0 0 12px; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc main.trainer-container.duel .duel-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+
+/* Уже 960 px — одна колонка: таблица лидеров под настройкой. */
+@media (max-width: 960px) {
+  html.uc main.trainer-container.duel .duel-setup:not([hidden]) { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
+  html.uc main.trainer-container.duel .duel-aside { position: static; }
+}
+/* Телефон: лист во всю ширину, как /trainer. */
+@media (max-width: 720px) {
+  html.uc main.trainer-container.duel { margin: 0; padding: 0 16px 32px; border-radius: 0; box-shadow: none; }
+  html.uc main.trainer-container.duel .trainer-header { margin: 0 -16px; padding: 20px 16px 18px; }
+  html.uc main.trainer-container.duel .trainer-header h1 { font-size: 28px; }
+  html.uc main.trainer-container.duel .trainer-header p { font-size: 15px; }
+  html.uc main.trainer-container.duel .duel-setup:not([hidden]) { margin-top: 20px; }
+  html.uc main.trainer-container.duel .duel-main { gap: 20px; }
+  html.uc main.trainer-container.duel .duel-player { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; }
+  html.uc main.trainer-container.duel .duel-best { grid-column: 2; justify-self: start; }
+  html.uc main.trainer-container.duel .duel-avatar-lg { width: 56px; height: 56px; }
+  html.uc main.trainer-container.duel .duel-avatar-lg.is-emoji { font-size: 30px; }
+  html.uc main.trainer-container.duel .duel-modes:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  html.uc main.trainer-container.duel .duel-mode { padding: 14px 16px; }
+  html.uc main.trainer-container.duel .duel-mode.is-daily { padding-bottom: 46px; }
+  html.uc main.trainer-container.duel .duel-daily-status:not([hidden]) { left: 16px; bottom: 14px; max-width: calc(100% - 32px); }
+  html.uc main.trainer-container.duel .duel-mode-title { font-size: 17px; }
+  html.uc main.trainer-container.duel .trainer-cat-chip { height: 36px; padding: 0 12px; font-size: 14px; }
+  html.uc main.trainer-container.duel .duel-history-list li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
+  html.uc main.trainer-container.duel .duel-history-who { display: none; }
+  html.uc main.trainer-container.duel .duel-board:not([hidden]) { padding: 16px 14px 14px; }
+  html.uc main.trainer-container.duel .duel-aside:has(> .duel-board[hidden]) { min-height: 480px; }
+  html.uc main.trainer-container.duel .duel-invite:not([hidden]) { padding: 16px; }
+  html.uc main.trainer-container.duel .duel-link:not([hidden]) { padding-top: 20px; }
+  html.uc main.trainer-container.duel .duel-link-card { padding: 20px 16px; }
+  html.uc main.trainer-container.duel .duel-link-card h2 { font-size: 22px; }
+  html.uc main.trainer-container.duel .duel-share-row > :is(.primary-button, .secondary-button):not([hidden]) { flex: 1 1 auto; }
+  html.uc main.trainer-container.duel .duel-search:not([hidden]) { padding-top: 32px; }
+  html.uc main.trainer-container.duel .duel-search h2 { font-size: 22px; }
+  html.uc main.trainer-container.duel .duel-countdown:not([hidden]) { padding: 56px 0 40px; }
+  html.uc main.trainer-container.duel .duel-countdown-num { font-size: 96px; }
+  html.uc main.trainer-container.duel :is(.duel-play, .duel-result):not([hidden]) { padding-top: 16px; }
+  html.uc main.trainer-container.duel .duel-hud { gap: 12px; margin-bottom: 14px; }
+  html.uc main.trainer-container.duel .duel-strip-score { font-size: 22px; }
+  html.uc main.trainer-container.duel .duel-card { padding: 16px 14px 18px; border-width: 5px 5px 12px; }
+  html.uc main.trainer-container.duel .duel-question { min-height: 88px; font-size: clamp(40px, 12vw, 56px); }
+  html.uc main.trainer-container.duel .duel-form { margin-top: 16px; }
+  html.uc main.trainer-container.duel .duel-form input { height: 52px; font-size: 26px; }
+  html.uc main.trainer-container.duel .duel-form .primary-button { height: 52px; padding: 0 18px; }
+  html.uc main.trainer-container.duel .duel-outcome { padding: 18px 16px; }
+  html.uc main.trainer-container.duel .duel-result-title { font-size: 26px; }
+  html.uc main.trainer-container.duel .duel-versus { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  html.uc main.trainer-container.duel .duel-versus-mark { justify-self: center; }
+  html.uc main.trainer-container.duel .duel-side { padding: 16px; }
+  html.uc main.trainer-container.duel .duel-side-score { font-size: 44px; }
+  html.uc main.trainer-container.duel .duel-result-actions > :not([hidden]) { flex: 1 1 auto; }
+}
+
+/* ── 24 О сайте, подвал, печать (этап 6.6) ────────────────────────────── */
+/* «О сайте» (#view-about) и конфиденциальность (#view-privacy) — лист, как
+   «Мой прогресс» (раздел 21): путь над листом, заголовок и вводный текст
+   на листе, ниже текст колонкой читаемой ширины (70ch). Форму «Написать
+   нам» ведёт privacy-contact.js (не трогаем) — здесь только вид: карточка,
+   поля со скруглением 8 px, тёмная кнопка. */
+html.uc main#home > :is(#view-about, #view-privacy):not([hidden]) {
+  position: relative; box-sizing: border-box; display: block; width: auto; max-width: none;
+  margin: 52px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) 0;
+  padding: 0 36px 44px; border-radius: 6px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: var(--uc-shadow);
+}
+html.uc :is(#view-about, #view-privacy) > .breadcrumb {
+  position: absolute; bottom: 100%; left: 0; right: 0; display: flex; flex-wrap: nowrap; gap: 8px;
+  margin: 0; padding: 0 0 12px; overflow: hidden; border: 0; background: none;
+  font-size: 14px; color: var(--uc-ink-2); white-space: nowrap;
+}
+html.uc :is(#view-about, #view-privacy) > .breadcrumb > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--uc-ink); font-weight: 600; }
+html.uc :is(#view-about, #view-privacy) > .breadcrumb a { color: var(--uc-ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Заголовок листа: h1, вводная строка, линейка во всю ширину листа. */
+html.uc #view-about > .hero {
+  display: block; min-height: 0; margin: 0 -36px; padding: 30px 36px 24px; overflow: visible;
+  border: 0; border-bottom: 1px solid var(--uc-rule); border-radius: 6px 6px 0 0;
+  background: none; box-shadow: none; text-align: left;
+}
+html.uc #view-about > .hero::after { content: none; }
+html.uc #view-about .hero-copy { padding: 0; }
+html.uc :is(#view-about .hero h1, #view-privacy .privacy-page > h1) {
+  margin: 0; max-width: none; color: var(--uc-ink);
+  font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance;
+}
+html.uc #view-about .hero p { margin: 8px 0 0; padding: 0; max-width: 70ch; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 17px; line-height: 1.45; }
+/* Четыре плашки «чем полезен сайт» — спокойные, без значков (у четвёртой значок — смайлик). */
+html.uc #view-about .hero-badges { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; margin: 20px 0 0; }
+html.uc #view-about .hero-badge {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 8px 16px;
+  border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
+  box-shadow: none; transform: none; text-align: left;
+}
+html.uc #view-about a.hero-badge:hover { border-color: var(--uc-ink); box-shadow: none; transform: none; }
+html.uc #view-about .hero-badge-icon { display: none; }
+html.uc #view-about .hero-badge-info { display: flex; flex-direction: column; gap: 2px; }
+html.uc #view-about .hero-badge-info strong { color: var(--uc-ink); font-size: 15px; font-weight: 700; line-height: 1.3; }
+html.uc #view-about .hero-badge-info span { color: var(--uc-ink-3); font-size: 13px; line-height: 1.3; }
+
+/* Текст — колонкой 70ch, подзаголовки, списки. */
+html.uc #view-about > .about-page {
+  box-sizing: content-box; max-width: 70ch; margin: 28px 0 0; padding: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--uc-ink-2);
+  font-size: 17px; line-height: 1.6;
+}
+html.uc :is(#view-about .about-page, #view-privacy .privacy-body) p { margin: 0 0 14px; color: var(--uc-ink-2); font-size: 17px; line-height: 1.6; }
+html.uc :is(#view-about .about-page, #view-privacy .privacy-body) strong { color: var(--uc-ink); font-weight: 700; }
+html.uc :is(#view-about .about-page, #view-privacy .privacy-body) h2 {
+  margin: 32px 0 10px; color: var(--uc-ink); font-size: 22px; font-weight: 800; line-height: 1.25; letter-spacing: 0;
+}
+html.uc #view-about .about-page > :last-child { margin-bottom: 0; }
+
+html.uc #view-privacy > .privacy-page {
+  max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--uc-ink);
+}
+html.uc #view-privacy .privacy-page > h1 { padding-top: 30px; }
+/* Дата обновления — под заголовком, линейка листа под ней. */
+html.uc #view-privacy .privacy-body > .privacy-updated {
+  margin: 8px -36px 28px; padding: 0 36px 24px; border-bottom: 1px solid var(--uc-rule);
+  color: var(--uc-ink-3); font-size: 15px; line-height: 1.45;
+}
+html.uc #view-privacy .privacy-body > :not(.privacy-updated) { max-width: 70ch; }
+html.uc #view-privacy .privacy-body > h2:first-of-type { margin-top: 28px; }
+html.uc #view-privacy .privacy-body ul { margin: 0 0 14px; padding-left: 22px; }
+html.uc #view-privacy .privacy-body li { margin: 6px 0; padding-left: 4px; color: var(--uc-ink-2); font-size: 17px; line-height: 1.6; }
+html.uc #view-privacy .privacy-body li::marker { color: var(--uc-ink-3); }
+html.uc #view-privacy .privacy-body a { color: var(--uc-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* «Написать нам» — карточка на листе. */
+html.uc #view-privacy .privacy-contact {
+  box-sizing: border-box; max-width: 720px; margin: 40px 0 0; padding: 24px 26px 26px; scroll-margin-top: 88px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink);
+}
+html.uc #view-privacy .privacy-contact h2 { margin: 0 0 8px; color: var(--uc-ink); font-size: 22px; font-weight: 800; line-height: 1.25; }
+html.uc #view-privacy .privacy-contact > p { margin: 0 0 20px; color: var(--uc-ink-2); font-size: 16px; line-height: 1.55; }
+html.uc #view-privacy .contact-form { gap: 16px; }
+html.uc #view-privacy .contact-form label { gap: 6px; color: var(--uc-ink); font-size: 15px; font-weight: 600; line-height: 1.35; }
+html.uc #view-privacy .contact-form :is(input[type="text"], select, textarea) {
+  box-sizing: border-box; width: 100%; border: 1px solid var(--uc-ink-3); border-radius: 8px;
+  background-color: var(--uc-sheet); color: var(--uc-ink); font-family: var(--f-ui); font-size: 16px; font-weight: 500;
+}
+html.uc #view-privacy .contact-form :is(input[type="text"], select) { height: 46px; padding: 0 12px; }
+html.uc #view-privacy .contact-form select { padding-right: 36px; }
+html.uc #view-privacy .contact-form textarea { min-height: 132px; padding: 10px 12px; line-height: 1.5; }
+html.uc #view-privacy .contact-form :is(input[type="text"], select, textarea):hover { border-color: var(--uc-ink-2); }
+html.uc #view-privacy .contact-form :is(input[type="text"], select, textarea):focus-visible { border-color: var(--uc-ink); outline: 3px solid var(--uc-focus); outline-offset: 1px; }
+html.uc #view-privacy .contact-actions { gap: 10px 16px; margin-top: 4px; }
+html.uc #view-privacy .contact-actions .primary-button {
+  min-height: 46px; padding: 0 22px; border: 1px solid var(--uc-ink); border-radius: 8px;
+  background: var(--uc-ink); color: var(--uc-sheet); box-shadow: none; transform: none;
+  font-family: var(--f-ui); font-size: 15px; font-weight: 700;
+}
+html.uc #view-privacy .contact-actions .primary-button:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+/* Пока сообщение отправляется, кнопка неактивна: серая, без пунктира «Начал». */
+html.uc #view-privacy .contact-actions .primary-button:disabled {
+  border: 1px solid var(--uc-rule-3); background: var(--uc-desk); color: var(--uc-ink-3); cursor: not-allowed;
+}
+html.uc #view-privacy .contact-status { color: var(--uc-ink-2); font-size: 15px; }
+html.uc #view-privacy .contact-status.is-ok { color: var(--uc-ok); }
+html.uc #view-privacy .contact-status.is-error { color: #B42318; }
+html.uc.dark #view-privacy .contact-status.is-error { color: #FF8A7A; }
+
+@media (max-width: 720px) {
+  /* Как глава на телефоне: лист во всю ширину, путь — его первой строкой. */
+  html.uc main#home > :is(#view-about, #view-privacy):not([hidden]) { margin: 0; padding: 0 16px 32px; border-radius: 0; box-shadow: none; }
+  html.uc :is(#view-about, #view-privacy) > .breadcrumb { position: static; box-sizing: border-box; min-height: calc(1.5em + 20px); padding: 10px 0; font-size: 13px; line-height: 1.5; }
+  html.uc #view-about > .hero { margin: 0 -16px; padding: 4px 16px 18px; border-radius: 0; }
+  html.uc :is(#view-about .hero h1, #view-privacy .privacy-page > h1) { font-size: 28px; }
+  html.uc #view-privacy .privacy-page > h1 { padding-top: 4px; }
+  html.uc #view-about .hero p { font-size: 15px; }
+  html.uc #view-about .hero-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html.uc #view-about .hero-badge { padding: 8px 12px; }
+  html.uc #view-about > .about-page { margin-top: 22px; }
+  html.uc #view-privacy .privacy-body > .privacy-updated { margin: 6px -16px 22px; padding: 0 16px 18px; font-size: 14px; }
+  html.uc :is(#view-about .about-page, #view-privacy .privacy-body) :is(p, li) { font-size: 16px; }
+  html.uc :is(#view-about .about-page, #view-privacy .privacy-body) h2 { margin-top: 26px; font-size: 20px; }
+  html.uc #view-privacy .privacy-contact { margin-top: 32px; padding: 18px 16px 20px; }
+  html.uc #view-privacy .contact-actions .primary-button { width: 100%; }
+}
+
+/* «Задача на весах» (nb-scale.js) — под доской на странице задачи: строка-
+   предложение спокойной карточкой со значком весов, раскрытые весы — карточка
+   листа: чаши на цвете стола, ходы — кнопки со скруглением 8 px, «Запись в
+   тетради» — рядом. Круг — неизвестное (синий алгебры), квадрат — единица. */
+/* Строка — обычным абзацем (у «Начал» flex: точка после кнопки отрывалась). */
+html.uc #view-list[data-uc-page] #list-tasks > .nb-scale-offer {
+  position: relative; display: block; box-sizing: border-box; width: fit-content; max-width: 100%;
+  min-height: 0; margin: 32px 0 0 10px; padding: 13px 18px 13px 50px;
+  border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet);
+  color: var(--uc-ink-2); font-size: 16px; line-height: 1.5;
+}
+html.uc #view-list[data-uc-page] #list-tasks > .nb-scale-offer::before {
+  content: ""; position: absolute; left: 16px; top: 50%; width: 22px; height: 22px; margin-top: -11px; background: var(--uc-alg-ink);
+  -webkit-mask: var(--uc-scale-ico) center / contain no-repeat; mask: var(--uc-scale-ico) center / contain no-repeat;
+  --uc-scale-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M7 21h10M4 7h16'/%3E%3Cpath d='m4 7-3 7a3 3 0 0 0 6 0L4 7zM20 7l-3 7a3 3 0 0 0 6 0l-3-7z'/%3E%3C/svg%3E");
+}
+html.uc #view-list[data-uc-page] #list-tasks .nb-scale-open {
+  padding: 0; border: 0; border-radius: 4px; background: none; color: var(--uc-ink);
+  font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+html.uc #view-list[data-uc-page] #list-tasks .nb-scale-open:hover { text-decoration-thickness: 2px; }
+
+html.uc #view-list[data-uc-page] #list-tasks > .nb-scale:not([hidden]) {
+  box-sizing: border-box; margin: 16px 0 0 10px; padding: 26px 28px 28px; scroll-margin-top: 80px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink);
+}
+html.uc #list-tasks .nb-scale-head { gap: 16px; }
+html.uc #list-tasks .nb-scale-head h2 { margin: 0; color: var(--uc-ink); font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+html.uc #list-tasks .nb-scale-head p { margin: 6px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-size: 16px; line-height: 1.5; }
+/* «Закрыть» — крестик значком SVG, а не символом «×». */
+html.uc #list-tasks .nb-scale-head .nb-icon-btn {
+  position: relative; width: 40px; height: 40px; padding: 0; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: transparent; font-size: 0;
+}
+html.uc #list-tasks .nb-scale-head .nb-icon-btn::before {
+  content: ""; position: absolute; inset: 11px; background: var(--uc-ink-2);
+  -webkit-mask: var(--uc-x-ico) center / contain no-repeat; mask: var(--uc-x-ico) center / contain no-repeat;
+  --uc-x-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+}
+html.uc #list-tasks .nb-scale-head .nb-icon-btn:hover { border-color: var(--uc-ink); background: var(--uc-desk); }
+html.uc #list-tasks .nb-scale-head .nb-icon-btn:hover::before { background: var(--uc-ink); }
+html.uc #list-tasks .nb-scale-legend { gap: 8px 24px; margin: 18px 0 0; color: var(--uc-ink-2); font-size: 15px; }
+html.uc #list-tasks .nb-scale .nb-serif { font-family: var(--uc-f-math); }
+/* Фигуры: синий круг алгебры, жёлтый квадрат «Начал»; пустая — только контур. */
+html.uc #list-tasks .nb-scale .nb-fg.c { background: var(--uc-alg); border-color: var(--uc-alg); }
+html.uc.dark #list-tasks .nb-scale .nb-fg.c { background: var(--uc-alg-ink); border-color: var(--uc-alg-ink); }
+html.uc #list-tasks .nb-scale .nb-fg.s { border-radius: 2px; }
+html.uc #list-tasks .nb-scale .nb-fg.neg,
+html.uc.dark #list-tasks .nb-scale .nb-fg.neg { background: transparent; }
+html.uc #list-tasks .nb-scale-grp { border-color: var(--uc-rule-3); border-radius: 6px; }
+
+/* Весы — на цвете стола: выражения над чашами, чаши, коромысло, подставка. */
+html.uc #list-tasks .nb-scale-beam { gap: 12px 16px; margin: 22px 0 0; padding: 22px 24px 18px; border-radius: 10px; background: var(--uc-desk); }
+html.uc #list-tasks .nb-scale-ex,
+html.uc #list-tasks .nb-scale-eq { color: var(--uc-ink); font-size: 28px; }
+html.uc #list-tasks .nb-scale-pan { min-height: 92px; border: 2px solid var(--uc-ink); border-top: 0; border-radius: 0 0 10px 10px; background: var(--uc-sheet); }
+html.uc #list-tasks :is(.nb-scale-mid, .nb-scale-bar) { background: var(--uc-ink); }
+html.uc #list-tasks .nb-scale-bar { height: 5px; border-radius: 3px; }
+html.uc #list-tasks .nb-scale-stand { border-bottom-color: var(--uc-ink); }
+
+/* Ход и «Запись в тетради». */
+html.uc #list-tasks .nb-scale-cols { gap: 24px 32px; margin-top: 26px; }
+html.uc #list-tasks .nb-scale :is(.nb-scale-move-head .nb-eyebrow, .nb-scale-notes h3.nb-eyebrow) {
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+html.uc #list-tasks .nb-scale-move-head h3 { margin: 2px 0 0; color: var(--uc-ink); font-size: 22px; font-weight: 800; line-height: 1.25; }
+html.uc #list-tasks .nb-scale-move-head .nb-btn {
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px; font-weight: 700;
+}
+html.uc #list-tasks .nb-scale-move-head .nb-btn:hover { border-color: var(--uc-ink); background: var(--uc-desk); color: var(--uc-ink); }
+html.uc #list-tasks .nb-scale-fb { margin: 14px 0 0; padding: 12px 16px; border-radius: 8px; font-size: 16px; line-height: 1.45; }
+html.uc #list-tasks .nb-scale-fb.is-ok { background: color-mix(in srgb, var(--uc-ok) 12%, var(--uc-sheet)); color: var(--uc-ok); }
+html.uc #list-tasks .nb-scale-fb.is-bad { background: color-mix(in srgb, #B42318 10%, var(--uc-sheet)); color: #B42318; }
+html.uc.dark #list-tasks .nb-scale-fb.is-bad { background: color-mix(in srgb, #FF8A7A 14%, var(--uc-sheet)); color: #FF8A7A; }
+html.uc #list-tasks .nb-scale-mvs { gap: 8px; margin-top: 14px; }
+html.uc #list-tasks .nb-scale-mv {
+  min-height: 48px; padding: 10px 16px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 16px; font-weight: 600; line-height: 1.35; text-align: left;
+}
+html.uc #list-tasks .nb-scale-mv:hover { border-color: var(--uc-ink); background: var(--uc-desk); }
+html.uc #list-tasks .nb-scale-root { color: var(--uc-ink); font-size: 36px; }
+html.uc #list-tasks .nb-scale-check { color: var(--uc-ink-2); font-family: var(--uc-f-math); font-size: 18px; }
+html.uc #list-tasks .nb-scale-notes { padding: 16px 18px; border: 1px solid var(--uc-rule); border-radius: 10px; background: var(--uc-desk); }
+html.uc #list-tasks .nb-scale-notes h3 { margin: 0 0 10px; }
+html.uc #list-tasks .nb-scale-line { gap: 12px; padding: 10px 0; border-top: 1px solid var(--uc-rule-2); }
+html.uc #list-tasks .nb-scale-line .nb-cell {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
+  width: 32px; height: 32px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 15px; font-weight: 800;
+}
+html.uc #list-tasks .nb-scale-line .nb-cell.is-current { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc #list-tasks .nb-scale-lb { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; }
+html.uc #list-tasks .nb-scale-line p { margin: 2px 0 0; color: var(--uc-ink); font-size: 20px; }
+html.uc #list-tasks .nb-scale-wait { margin: 10px 0 0; color: var(--uc-ink-3); font-size: 14px; line-height: 1.45; }
+@media (max-width: 720px) {
+  html.uc #view-list[data-uc-page] #list-tasks > .nb-scale-offer { width: auto; margin: 24px 0 0; }
+  html.uc #view-list[data-uc-page] #list-tasks > .nb-scale:not([hidden]) { margin: 14px 0 0; padding: 18px 16px 20px; }
+  html.uc #list-tasks .nb-scale-head h2 { font-size: 22px; }
+  html.uc #list-tasks .nb-scale-beam { padding: 14px 12px 12px; gap: 8px; }
+  html.uc #list-tasks .nb-scale-ex,
+  html.uc #list-tasks .nb-scale-eq { font-size: 20px; }
+  html.uc #list-tasks .nb-scale-pan { min-height: 72px; padding: 8px; }
+}
+
+/* Подвал — ровный: колонки по сетке листа. Слева знак и строка о сайте,
+   справа ссылки сеткой в три колонки (кнопки и ссылки — одной высоты и
+   на одной линии); поля — те же, что у листа (--uc-pad), ширина — --uc-page. */
+html.uc .nb-footer-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 24px 48px;
+}
+html.uc .nb-footer-brand { max-width: none; }
+html.uc .nb-footer .nb-logo { min-height: 32px; }
+html.uc .nb-footer-nav {
+  display: grid; grid-template-columns: repeat(3, max-content); align-content: start; gap: 4px 40px; max-width: none; margin: 0;
+}
+html.uc .nb-footer-nav :is(a, button) {
+  display: inline-flex; align-items: center; justify-self: start; min-height: 32px; margin: 0; padding: 0;
+  font-family: var(--f-ui); font-size: 14px; font-weight: 600; line-height: 1.3; text-align: left;
+}
+html.uc .nb-footer-nav :is(a, button):hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 960px) {
+  html.uc .nb-footer-main { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 560px) {
+  html.uc .nb-footer-main { padding-top: 24px; padding-bottom: 24px; }
+  html.uc .nb-footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+  html.uc .nb-footer-nav :is(a, button) { min-height: 40px; }
+}
+
+/* ── Печать (Ctrl+P) ──
+   На бумаге — только содержимое листа: без стола, теней, шапки, подвала,
+   пути, закладок глав и колонки параграфов. Доски — без рамки и заливки,
+   меловой текст — тёмный (без «фона» в настройках печати он был бы белым
+   на белом). Тёмная тема печатается светлой. Лист печати #print-sheet
+   («Печать» в главе) не затронут: он печатается сам по себе, в 0,8. */
+@media print {
+  html.uc, html.uc.dark {
+    --uc-desk: #FFFFFF; --uc-sheet: #FFFFFF; --uc-ink: #000000; --uc-ink-2: #222222; --uc-ink-3: #444444;
+    --uc-rule: #CCCCCC; --uc-rule-2: #CCCCCC; --uc-rule-3: #999999;
+    --uc-alg-ink: var(--uc-alg); --uc-geo-ink: var(--uc-geo); --uc-stat-ink: var(--uc-stat); --uc-ok: #237A35;
+    --uc-board: #FFFFFF; --uc-chalk: #000000; --uc-shadow: none;
+    color-scheme: light;
+  }
+  html.uc, html.uc body, html.uc main#home { background: #FFFFFF; color: #000000; }
+  html.uc main#home { min-height: 0; }
+  html.uc main#home :is(h1, h2, h3) { break-after: avoid; }
+  html.uc :is(.nb-header, .nb-footer, .uc-skip, .uc-chapter-tabs, .uc-home-tabs, #formulas-drawer-tab, #toast-notice, .math-kb,
+    #view-list[data-uc-page] > :is(#list-breadcrumb, #list-subtopics), #view-list[data-uc-page] :is(#list-meta, #list-actions), .nb-scale-offer, .nb-scale, #view-list[data-uc-page="task"] :is(.nb-help, #task-nav, #similar-tasks),
+    #view-control-work :is(.cw-header-timer, .cw-sticky-bar, .cw-nick, .cw-guard-note, .cw-actions-bar, .quick-math-bar, .cw-tips, .math-kb-toggle),
+    :is(#view-about, #view-privacy, #view-progress, #view-control-works) > .breadcrumb, #view-privacy .privacy-contact) { display: none !important; }
+
+  /* Листы — без поля стола, тени и скругления, во всю ширину бумаги. */
+  html.uc main#home > :is(#view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress, #view-about, #view-privacy):not([hidden]) {
+    display: block; min-height: 0; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #000000;
+  }
+  html.uc #view-privacy .privacy-body > .privacy-updated,
+  html.uc :is(#view-control-works, #view-progress) > .list-header { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  html.uc #view-privacy .privacy-page > h1 { padding-top: 0; }
+
+  /* Плашка главы и задачи — строкой текста, без заливки цветом раздела. */
+  html.uc #view-list[data-uc-page] > .list-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin: 0 0 6px; padding: 0 0 6px;
+    border-bottom: 1.5pt solid #000000; border-radius: 0; background: none; color: #000000;
+  }
+  html.uc #view-list[data-uc-page] .uc-ch-num { font-size: 22pt; line-height: 1; letter-spacing: 0; }
+  html.uc #view-list[data-uc-page] #list-title { font-size: 20pt; line-height: 1.15; }
+  html.uc #view-list[data-uc-page] #list-description { flex-basis: 100%; max-width: none; font-size: 11pt; color: #222222; opacity: 1; }
+  html.uc #view-list[data-uc-page] > :is(#list-tasks, #list-topics, #list-groups) { margin: 0; padding: 0; }
+  html.uc #view-list[data-uc-page] > .uc-ex-head { margin: 12px 0 0; padding: 0; }
+  html.uc .uc-ex-title { font-size: 14pt; }
+
+  /* Доски — текстом на белом, номер — в строке, а не ярлыком на углу. */
+  html.uc :is(#list-tasks, #cw-task-list) :is(article.task, .nb-board, .cw-task-card) {
+    margin: 0 !important; padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid #CCCCCC !important;
+    border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #000000;
+  }
+  html.uc #list-tasks article.task > .nb-board { border-bottom: 0 !important; padding: 0 !important; }
+  html.uc :is(#list-tasks, #cw-task-list) :is(article.task, .cw-task-card) :is(*, .katex) { color: #000000 !important; }
+  /* Ярлык номера у досок задан длинными селекторами раздела 11 — здесь перебиваем !important. */
+  html.uc :is(#list-tasks, #cw-task-list) :is(.task-number, .cw-task-num) {
+    position: static !important; display: inline-block !important; width: auto !important; min-width: 0 !important; height: auto !important;
+    margin: 0 4px 0 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important; font-size: 11pt !important; font-weight: 800 !important;
+  }
+  html.uc :is(#list-tasks, #cw-task-list) .task-number::after { content: none !important; }
+  html.uc :is(#list-tasks, #cw-task-list) :is(.task-condition, .cw-task-condition) { font-size: 12.5pt !important; line-height: 1.45 !important; }
+  /* !important: у доски и карточки контрольной свои длинные селекторы ширины и рамки чертежа. */
+  html.uc :is(#list-tasks, #cw-task-list) .task-figure { max-width: 70mm !important; border: 0 !important; }
+  html.uc #cw-task-list :is(input.cw-answer-input) { border: 0 !important; border-bottom: 1px solid #000000 !important; border-radius: 0; background: none !important; }
+  html.uc #view-control-work > #cw-task-list,
+  html.uc #view-control-work > #cw-task-list:has(> .cw-task-card) { display: block; margin: 12px 0 0; padding: 0; }
+  html.uc #view-control-work .cw-header-card { margin: 0; padding: 0 0 8px; border: 0; border-bottom: 1.5pt solid #000000; border-radius: 0; background: none; box-shadow: none; }
+
+  /* «Мой прогресс»: карточка профиля (ник, кнопки) на бумаге не нужна; плитки не рвутся между страницами. */
+  html.uc #view-progress > #profile-card { display: none !important; }
+  html.uc #view-progress :is(.progress-stat, .progress-badge) { break-inside: avoid; }
 }

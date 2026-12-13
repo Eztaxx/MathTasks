@@ -67,6 +67,26 @@ function runFlag({ search = '', stored = null, dark = false } = {}) {
 }
 
 describe('«Учебник»: без класса uc сайт прежний (выход ?design=nachala)', () => {
+  it('скобки uchebnik.css закрыты, каждый раздел начинается вне блока', () => {
+    // Иначе сборка CSS падает («Unclosed block»), а проверки по тексту проходят.
+    let depth = 0;
+    const open = [];
+    for (let i = 0; i < css.length; i++) {
+      if (css.startsWith('/*', i)) {
+        if (css.startsWith('/* ── ', i) && depth !== 0) open.push(css.slice(i, i + 40));
+        const end = css.indexOf('*/', i + 2);
+        expect(end, `незакрытый комментарий у символа ${i}`).toBeGreaterThan(i);
+        if (end < 0) break;
+        i = end + 1;
+        continue;
+      }
+      if (css[i] === '{') depth++;
+      if (css[i] === '}') { depth--; expect(depth, `лишняя } у символа ${i}`).toBeGreaterThanOrEqual(0); }
+    }
+    expect(open).toEqual([]);
+    expect(depth).toBe(0);
+  });
+
   it('каждое правило uchebnik.css начинается с html.uc', () => {
     const list = selectors(css);
     expect(list.length).toBeGreaterThan(20);
@@ -392,7 +412,7 @@ describe('«Учебник», этап 6.4: контрольные и экзам
   const app = read('../public/app.js');
 
   it('каталог, прохождение и карточка в главе — не в мосте 0,8', () => {
-    expect(css).toContain('html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress),');
+    expect(css).toMatch(/html\.uc main#home > :not\(\.nb-header, \.nb-footer, #view-home, #view-list\[data-uc-page\], #view-control-work, #view-control-works, #view-progress[,)]/);
     expect(css).not.toMatch(/:is\(#topic-control-work-slot, #list-anchors/);
     expect(css).toMatch(/html\.uc main#home > :is\(#view-control-work, #view-control-works\):not\(\[hidden\]\) \{/);
     expect(css).toContain('html.uc #view-list[data-uc-page] > #topic-control-work-slot:not([hidden]) { margin: 34px 0 0; }');
@@ -455,24 +475,23 @@ describe('«Учебник», этап 6.5: «Мой прогресс» на л�
 describe('«Учебник», этап 7.2: тренажёр главы и страница /trainer', () => {
   const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
 
-  it('оба места вышли из моста 0,8, дуэль осталась в нём', () => {
+  it('оба места вышли из моста 0,8', () => {
     expect(bridgeBlock).not.toContain('.task-compact-container');
     expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.trainer-container\) \{/);
-    // У дуэли тот же main.trainer-container — её возвращает отдельная строка моста (этап 7.4).
-    expect(bridgeBlock).toContain('html.uc body > main.trainer-container.duel,');
+    // Дуэль (тот же main.trainer-container) была в мосте отдельной строкой до этапа 7.4.
     expect(read('../duel.html')).toContain('<main class="trainer-container duel">');
     expect(read('../trainer.html')).toContain('<main class="trainer-container">');
   });
 
-  it('правила страницы /trainer не задевают дуэль', () => {
-    const own = selectors(css.slice(css.indexOf('/* ── 20 Тренажёр')));
-    const trainer = own.filter(s => s.includes('trainer-container'));
-    expect(trainer.length).toBeGreaterThan(40);
-    for (const s of trainer) expect(s, s).toMatch(/main\.trainer-container:not\(\.duel\)/);
+  it('правила страницы /trainer не задевают дуэль, правила дуэли — /trainer (во всём файле)', () => {
+    // Кроме моста: там main.trainer-container — в списке исключений body > :not(…).
+    const all = selectors(css).filter(s => /main\.trainer-container/.test(s) && !s.startsWith('html.uc body > :not('));
+    expect(all.filter(s => s.includes(':not(.duel)')).length).toBeGreaterThan(40);
+    for (const s of all) expect(s, s).toMatch(/main\.trainer-container(:not\(\.duel\)|\.duel\b)/);
   });
 
   it('правила сетки главы не задевают сетку /trainer', () => {
-    const own = selectors(css.slice(css.indexOf('/* ── 20 Тренажёр')));
+    const own = selectors(css.slice(css.indexOf('/* ── 20 Тренажёр'), css.indexOf('/* ── 21 ')));
     for (const s of own.filter(x => x.includes('.task-compact-grid') && !x.includes('trainer-container'))) {
       expect(s, s).toMatch(/\.task-compact-grid:not\(\.trainer-sheet-grid\)/);
     }
@@ -510,5 +529,132 @@ describe('«Учебник», этап 7.2: панель тренажёра по
     }
     expect(read('../trainer.html')).toContain('/trainer-page.js?v=20261213-1');
     for (const p of ['index', 'trainer', 'exams', 'mock-exams', 'duel', 'plotter']) expect(read(`../${p}.html`), p).toContain('/i18n.js?v=20261213-1');
+  });
+});
+
+describe('«Учебник», этап 7.3: /exams и /mock-exams на листе', () => {
+  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
+  const from22 = css.slice(css.indexOf('/* ── 22 Экзамены и пробные экзамены'));
+  const next22 = from22.slice(1).search(/\n\/\* ── \d/) + 1;
+  const own = next22 < 1 ? from22 : from22.slice(0, next22);
+
+  it('main страниц экзаменов и их подвал вышли из моста 0,8', () => {
+    expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.exams-main, \.admin-footer, main\.trainer-container\) \{/);
+    for (const page of ['exams', 'mock-exams']) {
+      const src = read(`../${page}.html`);
+      expect(src, page).toContain('<main class="exams-main">');
+      expect(src, page).toContain('<footer class="admin-footer"');
+    }
+    // Подвал .admin-footer есть только у этих двух страниц — правило моста не задевает другие.
+    for (const page of ['index', 'trainer', 'duel', 'plotter']) expect(read(`../${page}.html`), page).not.toContain('admin-footer');
+  });
+
+  it('правила раздела — только под html.uc и только для страниц экзаменов', () => {
+    const sels = selectors(own);
+    expect(sels.length).toBeGreaterThan(60);
+    for (const s of sels) {
+      expect(s, s).toMatch(/^html\.uc[ .:]/);
+      expect(s, s).toMatch(/main\.exams-main|body\.exams-page > \.admin-footer|\.admin-topbar \.timer-/);
+    }
+  });
+
+  it('лист как у /trainer, жёлтых акцентов «Начал» нет', () => {
+    expect(own).toMatch(/html\.uc main\.exams-main \{[^}]*background: var\(--uc-sheet\);[^}]*box-shadow: var\(--uc-shadow\);/);
+    expect(own).not.toMatch(/var\(--yellow\)|var\(--on-yellow\)|var\(--bar\)/);
+    expect(css).not.toContain('html.uc .admin-topbar .timer-dropdown { --nb-blue: var(--yellow)');
+    // Якоря (#levels, #mock-variants) не уходят под липкую шапку 64 px.
+    expect(own).toContain('html.uc main.exams-main > section:not(.exams-hero) { margin: 40px 0 0; padding: 0; scroll-margin-top: 80px; }');
+  });
+
+  it('таймер — переключатель отрезков, панель не шире экрана', () => {
+    expect(own).toMatch(/html\.uc \.admin-topbar \.timer-presets \{[^}]*background: var\(--uc-desk\);/);
+    expect(own).toMatch(/html\.uc \.admin-topbar \.timer-preset-btn\.active \{[^}]*background: var\(--uc-sheet\);/);
+    expect(own).toContain('width: min(340px, calc(100vw - 2 * var(--uc-pad)));');
+    // Логика таймера — в lib.js, страница только подключает её.
+    expect(read('../public/mock-exams-page.js')).toContain('window.MathTasksLib?.initExamTimerUi();');
+  });
+});
+
+describe('«Учебник», этап 6.6: «О сайте», конфиденциальность, весы, подвал, печать', () => {
+  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
+  const from24 = css.slice(css.indexOf('/* ── 24 О сайте, подвал, печать'));
+  const next24 = from24.slice(1).search(/\n\/\* ── \d/) + 1;
+  const own = next24 < 1 ? from24 : from24.slice(0, next24);
+  const print = own.slice(own.indexOf('@media print {'));
+
+  it('«О сайте», конфиденциальность и весы вышли из моста 0,8; лист печати остался в нём', () => {
+    expect(bridgeBlock).toContain('html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress, #view-about, #view-privacy),');
+    expect(bridgeBlock).not.toContain('nb-scale');
+    const body = bridgeBlock.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/)[1];
+    expect(body.split(',').map(x => x.trim())).not.toContain('#print-sheet');
+  });
+
+  it('оба вида — листом, а форма обращения — только вид (скрипт и разметка прежние)', () => {
+    expect(own).toMatch(/html\.uc main#home > :is\(#view-about, #view-privacy\):not\(\[hidden\]\) \{/);
+    expect(html).toContain('<form class="contact-form" data-contact-form method="post" action="/api/contact" novalidate>');
+    expect(html).toContain('<script src="/privacy-contact.js?v=20261121-21"></script>');
+    // Кнопка неактивна, пока сообщение отправляется: у неё свой вид, а не скрытие.
+    expect(own).toMatch(/\.contact-actions \.primary-button:disabled \{[^}]*cursor: not-allowed;/);
+    expect(own).not.toMatch(/\.primary-button:disabled \{[^}]*display: none/);
+  });
+
+  it('весы: крестик «Закрыть» — значком SVG, точка после «разобрать на весах» не отрывается', () => {
+    expect(read('../public/nb-scale.js')).toContain('data-scale-close');
+    expect(own).toMatch(/\.nb-scale-head \.nb-icon-btn::before \{[^}]*mask:/);
+    expect(own).toMatch(/#list-tasks > \.nb-scale-offer \{\s*position: relative; display: block;/);
+  });
+
+  it('подвал — сеткой: ссылки и кнопки одной высоты', () => {
+    expect(own).toMatch(/html\.uc \.nb-footer-nav \{\s*display: grid; grid-template-columns: repeat\(3, max-content\);/);
+    expect(own).toMatch(/html\.uc \.nb-footer-nav :is\(a, button\) \{[^}]*min-height: 32px;/);
+  });
+
+  it('печать: без шапки, подвала и стола; мел — тёмным; лист печати не тронут', () => {
+    expect(print).toMatch(/html\.uc :is\(\.nb-header, \.nb-footer, \.uc-skip, \.uc-chapter-tabs,/);
+    expect(print).toContain('--uc-board: #FFFFFF; --uc-chalk: #000000;');
+    expect(print).toMatch(/:is\(article\.task, \.cw-task-card\) :is\(\*, \.katex\) \{ color: #000000 !important; \}/);
+    // Виды на бумаге — без min-height 100vh «Начал», иначе лишние пустые страницы.
+    expect(print).toMatch(/display: block; min-height: 0; margin: 0;/);
+    expect(print).not.toContain('print-sheet');
+  });
+});
+
+describe('«Учебник», этап 7.4: дуэль', () => {
+  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
+  const start = css.indexOf('/* ── 23 Дуэль');
+  const next = css.indexOf('\n/* ── ', start + 1);
+  const own = css.slice(start, next < 0 ? undefined : next);
+  const page = read('../public/duel-page.js');
+
+  it('дуэль вышла из моста 0,8: строки моста для неё нет, main.trainer-container исключён целиком', () => {
+    expect(css).toContain('/* ── 23 Дуэль (этап 7.4)');
+    expect(bridgeBlock).not.toContain('.duel');
+    expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.trainer-container\) \{/);
+  });
+
+  it('правила раздела — только для дуэли и только под html.uc: /trainer они не задевают', () => {
+    const sels = selectors(own);
+    expect(sels.length).toBeGreaterThan(100);
+    for (const s of sels) expect(s, s).toMatch(/^html\.uc(\.dark)? main\.trainer-container\.duel\b/);
+  });
+
+  it('место под таблицу лидеров держится сразу; без таблицы колонка уходит (.is-off из duel-page.js)', () => {
+    expect(own).toMatch(/\.duel-setup:not\(\[hidden\]\) \{\s*display: grid; grid-template-columns: minmax\(0, 1fr\) clamp\(/);
+    expect(own).toContain('.duel-aside:has(> .duel-board[hidden]) {');
+    expect(own).toContain('.duel-aside.is-off { display: none; }');
+    expect(page).toMatch(/if \(!box \|\| !config\?\.ranked\) \{\s*\/\/[^\n]*\n\s*box\?\.closest\('\.duel-aside'\)\?\.classList\.add\('is-off'\);\s*return;/);
+    // Строка «сегодня сыграли» приходит по сети — внизу карточки на заранее оставленном месте.
+    expect(own).toMatch(/\.duel-daily-status:not\(\[hidden\]\) \{\s*position: absolute;/);
+  });
+
+  it('категории без смайлика сразу, скрипт с новой версией', () => {
+    expect(page).toContain('aria-pressed="${cat === state.cat}">${escapeHtml(catName(cat))}</button>');
+    expect(read('../duel.html')).toContain('/duel-page.js?v=20261213-1');
+  });
+
+  it('значки — SVG: смайлики кнопки «другой ник» и режимов скрыты', () => {
+    expect(own).toMatch(/\.duel-nick-new \{[^}]*font-size: 0;/);
+    expect(own).toContain('.duel-mode-icon { display: none; }');
+    for (const id of ['duel-random', 'duel-friend', 'duel-daily-start', 'duel-solo-start']) expect(own, id).toMatch(new RegExp(`#${id} \\{\\s*--m: `));
   });
 });
