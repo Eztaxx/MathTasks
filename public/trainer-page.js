@@ -984,6 +984,87 @@
         state.section = linkedChip.closest('[data-section-group]')?.dataset.sectionGroup || state.section;
       }
       syncPanel();
+      setupUcPanel();
+
+      /* «Учебник»: в панели на виду только «Что тренируем» и формат; школа,
+         сложность и число примеров — под кнопкой «Настройки», на ней сводка
+         выбранного. Элементы переносятся вместе с обработчиками — логика та же.
+         Без флага (?design=nachala) панель прежняя. */
+      function setupUcPanel() {
+        if (!document.documentElement.classList.contains('uc')) return;
+        const panel = document.querySelector('.trainer-panel');
+        const cats = panel?.querySelector('.trainer-categories-row');
+        const format = panel?.querySelector('#trainer-format-row');
+        if (!panel || !cats || !format) return;
+        panel.classList.add('is-uc-simple');
+        panel.prepend(cats);
+        const catLabel = cats.querySelector(':scope > .trainer-label');
+        if (catLabel) { catLabel.dataset.i18n = 'trainer_what_label'; catLabel.textContent = t('trainer_what_label'); }
+        const shortKeys = { sheet: 'trainer_view_sheet_short', card: 'trainer_view_card_short' };
+        format.querySelectorAll('.trainer-format-chip').forEach(chip => {
+          const key = shortKeys[chip.dataset.view];
+          if (key) { chip.dataset.i18n = key; chip.textContent = t(key); }
+        });
+
+        const more = document.createElement('div');
+        more.className = 'trainer-more';
+        more.id = 'trainer-more';
+        more.hidden = true;
+        const addRow = (cls, label, control) => {
+          if (!control) return;
+          const row = document.createElement('div');
+          row.className = `${cls} trainer-more-row`;
+          if (label) row.append(label);
+          row.append(control);
+          more.append(row);
+        };
+        const schoolLabel = document.createElement('span');
+        schoolLabel.className = 'trainer-label';
+        schoolLabel.dataset.i18n = 'school_label';
+        schoolLabel.textContent = t('school_label');
+        const school = document.querySelector('#trainer-school-group');
+        addRow('trainer-more-school', schoolLabel, school);
+        const diff = document.querySelector('#trainer-diff-row');
+        if (diff) more.append(diff);
+        const count = document.querySelector('.sheet-count-group');
+        addRow('trainer-more-count', count?.querySelector('.trainer-label'), count);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'trainer-more-btn';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', 'trainer-more');
+        const title = document.createElement('span');
+        title.className = 'trainer-more-title';
+        title.dataset.i18n = 'trainer_more';
+        title.textContent = t('trainer_more');
+        const sum = document.createElement('span');
+        sum.className = 'trainer-more-sum';
+        btn.append(title, sum);
+        const bar = document.createElement('div');
+        bar.className = 'trainer-more-bar';
+        bar.append(btn);
+        panel.append(bar, more);
+        btn.addEventListener('click', () => {
+          more.hidden = !more.hidden;
+          btn.setAttribute('aria-expanded', String(!more.hidden));
+        });
+
+        // Сводка: выбранная школа, сложность и (для листа) число примеров.
+        const label = el => (el?.textContent || '').trim();
+        const updateSum = () => {
+          const parts = [];
+          if (school && !school.hidden) parts.push(label(school.querySelector('[aria-selected="true"], .active')));
+          if (diff && !diff.hidden) parts.push(label(diff.querySelector('.trainer-diff-chip.active')));
+          if (count && !trainerSheetContainer?.hidden) parts.push(label(count.querySelector('.sheet-count-chip.active')));
+          const text = parts.filter(Boolean).join(' · ');
+          if (sum.textContent !== text) sum.textContent = text;
+        };
+        const watch = new MutationObserver(updateSum);
+        watch.observe(more, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'aria-selected'] });
+        if (trainerSheetContainer) watch.observe(trainerSheetContainer, { attributes: true, attributeFilter: ['hidden'] });
+        updateSum();
+      }
 
       // Запуск по умолчанию: открываем лист примеров (режим «Тренажёр»)
       updateReviewButtons();

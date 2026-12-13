@@ -4685,7 +4685,8 @@ function progressBar(percent) {
 
 function progressTopicRow(row, { withGrade = true } = {}) {
   const gradeNote = withGrade && row.topic.grade ? ` <small>${escapeHtml(gradeLabel(row.topic.grade))}</small>` : '';
-  return `<a class="progress-topic" href="/topic/${encodeURIComponent(row.topic.slug)}">
+  // sec-* — цвет раздела в «Учебнике» (uchebnik.css, раздел 21); без флага правил для него нет.
+  return `<a class="progress-topic sec-${ucSection(row.topic)}" href="/topic/${encodeURIComponent(row.topic.slug)}">
     <span class="progress-topic-title">${escapeHtml(topicTitleOf(row.topic))}${gradeNote}</span>
     ${progressBar(row.percent)}
     <span class="progress-topic-count">${row.solved}/${row.total}</span>
@@ -4830,7 +4831,8 @@ function renderProgressSubjects(summary) {
 
   const bars = rows.map(row => {
     const title = row.subject ? loc(row.subject, 'title') : tr('progress_no_subject');
-    return `<div class="progress-subject">
+    const sec = row.subject ? ` sec-${UC_SECTIONS[row.subject.slug] || 'alg'}` : '';
+    return `<div class="progress-subject${sec}">
       <div class="progress-subject-head">
         <span class="progress-subject-name">${escapeHtml(title)}</span>
         <span class="progress-subject-count">${escapeHtml(tr('topic_progress_short', { solved: row.solved, total: row.total }))}</span>
@@ -4853,7 +4855,7 @@ function renderProgressSubjects(summary) {
 function renderProgressWeakSpots(summary) {
   const tr = window.MathTasks.t || (k => k);
   const rows = summary.weakSpots.map(row => `
-    <div class="progress-weak">
+    <div class="progress-weak sec-${ucSection(row.topic)}">
       <div class="progress-weak-body">
         <strong>${escapeHtml(topicTitleOf(row.topic))}</strong>
         <small>${escapeHtml(tr('progress_weak_score', { correct: row.correct, attempted: row.attempted }))}${row.hinted ? ` · ${escapeHtml(tr('progress_weak_hint', { hinted: row.hinted, attempted: row.attempted }))}` : ''}</small>
@@ -5113,7 +5115,7 @@ function showProgress() {
     const slug = encodeURIComponent(topic.slug);
     const percent = result.percent ?? (result.total ? Math.round((result.score / result.total) * 100) : 0);
     const date = result.date ? new Date(result.date).toLocaleDateString(progressLocale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    return `<div class="progress-cw">
+    return `<div class="progress-cw sec-${ucSection(topic)}">
       <a class="progress-cw-topic" href="/topic/${slug}">${escapeHtml(topicTitleOf(topic))}</a>
       ${date ? `<time datetime="${escapeHtml(result.date)}">${escapeHtml(date)}</time>` : '<span></span>'}
       <span class="progress-cw-grade${Number(result.grade) < 4 ? ' is-low' : ''}" title="${percent}%">${escapeHtml(tr('progress_cw_grade', { grade: result.grade }))}</span>
@@ -5224,7 +5226,27 @@ function paperStageBucket(paper) {
 // Составленные контрольные в начале раздела «Контрольные работы».
 async function renderCatalogPapers() {
   const block = document.querySelector('#cw-papers-block');
-  if (!block) return;
+  try {
+    if (block) await fillCatalogPapers(block);
+  } finally {
+    delete document.querySelector('#cw-catalog-list')?.dataset.papersPending;
+  }
+}
+
+/* Пока составленные работы не пришли, «Учебник» держит карточки тем
+   невидимыми (uchebnik.css, раздел 19): работы встают над ними, и без этого
+   вся сетка прыгала вниз — сдвиг вёрстки ~0,5. Запрос медленный — через
+   1,5 с карточки показываются в любом случае. */
+let cwPapersPendingTimer = 0;
+function holdCatalogForPapers() {
+  const list = document.querySelector('#cw-catalog-list');
+  if (!list) return;
+  list.dataset.papersPending = '1';
+  clearTimeout(cwPapersPendingTimer);
+  cwPapersPendingTimer = setTimeout(() => { delete list.dataset.papersPending; }, 1500);
+}
+
+async function fillCatalogPapers(block) {
   const papers = await listCwPapers();
   const tr = window.MathTasks.t || (k => k);
   const groups = window.MathTasksLib.groupPaperVariants(papers, paperTitle);
@@ -6722,6 +6744,7 @@ function renderCwOutcome(firstRun) {
 
 async function showControlWorksCatalog() {
   showView('control-works');
+  holdCatalogForPapers();
   const tr = window.MathTasks.t || (k => k);
   setMeta(tr('cw_catalog_title'), tr('cw_catalog_desc'));
   renderSidebar();

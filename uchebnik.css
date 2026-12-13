@@ -113,12 +113,17 @@ html.uc.dark, html.uc.dark body {
    теги, все задачи, раздел (data-uc-page="list") — раздел 17. Этап 7.1:
    отдельные страницы (тренажёр, экзамены, дуэль, график) получили флаг;
    их шапка .admin-topbar — в масштабе 1 (раздел 18), а содержимое (их
-   main — не main#home) пока в 0,8, как было. */
-html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page]),
-html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,
+   main — не main#home) пока в 0,8, как было. Этап 6.4: контрольные и
+   экзамен — каталог, прохождение, итог и карточка в главе (раздел 19).
+   Этап 6.5: «Мой прогресс» (#view-progress) с карточкой профиля — раздел 21.
+   Этап 7.2: тренажёр главы и страница /trainer — раздел 20; дуэль (у неё
+   тот же main.trainer-container) возвращена в мост отдельной строкой до
+   этапа 7.4. */
+html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress),
+html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#list-anchors, #list-groups, #list-topics),
 html.uc #view-list[data-uc-page] #list-tasks > :is(.nb-scale-offer, .nb-scale),
-html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog) {
+html.uc body > main.trainer-container.duel,
+html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog, main.trainer-container) {
   zoom: .8;
   --nb-zoom: .8;
   --nb-page: calc(var(--uc-page) / .8);
@@ -1172,111 +1177,7 @@ html.uc #view-list:is([data-uc-page="topic"], [data-uc-page="list"]) #list-tasks
   html.uc #view-list:is([data-uc-page="topic"], [data-uc-page="list"]) #list-tasks.nb-boards > article.task input.self-check-input { flex: 1 1 120px; }
 }
 
-/* Тренажёр главы (он ещё в мосте масштаба 0,8 — размеры здесь до 0,8).
-   Оформление — как лист «Учебника»: сверху карточка с подсказкой и счётом
-   цветом раздела (вместо жёлтой полосы), справа от неё «Клавиатура»; задачи —
-   строками на одном листе со скруглёнными углами. Строка: номер цветом
-   раздела, условие шрифтом формул во всю ширину, под ним слева поля ответа,
-   сразу за ними подсказка и «открыть»; на телефоне — в столбик. Строка с
-   фокусом подсвечена цветом раздела, решённая — зелёным.
-   Раньше поля прижимались вправо, кнопки стояли отдельно справа, а у условия
-   с дробью выскакивала полоса прокрутки (потолок --drill-expr-max нужен сетке
-   карточек, а здесь строки). Страницу /trainer (trainer-sheet-grid) не трогаем. */
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container {
-  --tr-tint: color-mix(in srgb, var(--uc-sec, var(--uc-alg)) 7%, var(--uc-sheet));
-  --tr-tint-2: color-mix(in srgb, var(--uc-sec, var(--uc-alg)) 13%, var(--uc-sheet));
-  --tr-edge: color-mix(in srgb, var(--uc-sec, var(--uc-alg)) 28%, var(--uc-sheet));
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 12px;
-}
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > * { grid-column: 1 / -1; }
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner {
-  grid-column: 1; grid-row: 1; margin: 0; padding: 14px 22px;
-  border: 1px solid var(--tr-edge); border-radius: 12px; background: var(--tr-tint);
-  color: var(--uc-ink-2); font-size: 15px; font-weight: 600;
-}
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container .compact-drill-stats {
-  color: var(--uc-sec-ink, var(--uc-ink)); font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em;
-}
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools { grid-column: 2; grid-row: 1; margin: 0; }
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn {
-  height: 100%; min-height: 48px; padding: 0 20px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
-  background: var(--uc-sheet); color: var(--uc-ink); font-size: 15px; font-weight: 700;
-}
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn:is(:hover, [aria-pressed="true"]) { border-color: var(--uc-ink); }
-html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-order { margin: 0; color: var(--uc-ink-2); font-size: 15px; }
-
-/* Лист со строками. */
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) {
-  overflow: hidden; border: 1px solid var(--uc-rule-2); border-radius: 12px; background: var(--uc-sheet); box-shadow: var(--uc-shadow);
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item {
-  display: grid; grid-template-columns: 44px auto minmax(0, 1fr); align-items: center; gap: 10px 14px;
-  min-height: 0; padding: 16px 24px 16px 18px; border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0;
-  background: transparent; box-shadow: inset 4px 0 0 transparent; transition: background-color .15s ease, box-shadow .15s ease;
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:first-child { border-top: 0; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:hover { background: var(--tr-tint); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:focus-within { background: var(--tr-tint-2); box-shadow: inset 4px 0 0 var(--uc-sec, var(--uc-ink)); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item.is-solved { background: color-mix(in srgb, var(--uc-ok) 7%, var(--uc-sheet)); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-body { display: contents; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num {
-  grid-column: 1; grid-row: 1; align-self: start; width: auto; min-width: 0;
-  color: var(--uc-sec-ink, var(--uc-ink-3)); font-size: 19px; font-weight: 800; line-height: 37px; font-variant-numeric: tabular-nums; text-align: right;
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item.is-solved .compact-drill-num { color: var(--uc-ok); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-expr {
-  grid-column: 2 / -1; grid-row: 1; max-height: none; overflow: visible; padding-right: 0; scrollbar-gutter: auto;
-  font-family: var(--uc-f-math); font-size: 25px; line-height: 1.5; color: var(--uc-ink); margin-bottom: 8px;
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; grid-row: 2; justify-content: flex-start; align-self: center; gap: 8px 10px; margin: 0; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 3; grid-row: 2; justify-self: start; align-self: center; gap: 6px; margin-left: 6px; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-column: 2 / -1; grid-row: 3; margin: 0; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note[hidden] { display: none; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.answer-label, .answer-unit) { font-family: var(--uc-f-math); font-size: 22px; color: var(--uc-ink); }
-/* Поле ответа: скруглённое, рамка тоньше; фокус — цветом раздела. Решённое
-   и неверное красит старый style.css (зелёное — с !important). */
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input {
-  flex: 0 0 128px; width: 128px; height: 44px; padding: 0 10px;
-  border: 1.5px solid color-mix(in srgb, var(--uc-ink) 30%, var(--uc-sheet)); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
-  font-family: var(--uc-f-math); font-size: 20px; font-weight: 400; text-align: center;
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input::placeholder { color: var(--uc-ink-3); opacity: .8; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input:focus {
-  outline: none; border-color: var(--uc-sec, var(--uc-focus));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--uc-sec, var(--uc-focus)) 22%, transparent);
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input.error { border-color: var(--red); background: var(--red-tint); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-status.success { color: var(--uc-ok); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-status.error { color: var(--red); }
-/* Неверно: пояснение с верным ответом — плашкой под полями, кнопка «засчитать» — как остальные. */
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note:not([hidden]) { justify-self: start; padding: 8px 12px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--red) 9%, var(--uc-sheet)); color: var(--red-ink); font-size: 15px; line-height: 1.5; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note.warn:not([hidden]) { background: color-mix(in srgb, #D9A21B 14%, var(--uc-sheet)); color: var(--uc-ink); }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note .self-check-accept { margin-left: 10px; padding: 4px 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px; font-weight: 700; }
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note .self-check-accept:hover { border-color: var(--uc-ink); }
-/* Подсказка, чертёж, «открыть» — тихие кнопки-значки. */
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn) {
-  display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0;
-  border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink-2); opacity: 1;
-}
-html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn):hover {
-  border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink);
-}
-/* Телефон: в столбик — условие, поля, кнопки. */
-@media (max-width: 720px) {
-  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner { padding: 12px 16px; font-size: 14px; }
-  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container .compact-drill-stats { font-size: 26px; }
-  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner { grid-column: 1 / -1; }
-  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
-  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn { height: auto; min-height: 42px; padding: 0 14px; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 14px 16px 14px 12px; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-expr { font-size: 22px; margin-bottom: 6px; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num { font-size: 17px; line-height: 33px; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 2; grid-row: 3; margin-left: 0; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-row: 4; }
-  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 1 1 100px; width: auto; min-width: 0; }
-}
+/* Тренажёр главы — раздел 20 (этап 7.2): вышел из моста вместе с /trainer. */
 
 /* ── 16 Окна и первый заход (этап 6.2) ───────────────────────────────── */
 /* Окна вышли из моста: лист со скруглением на затемнённом столе, заголовок
@@ -1733,4 +1634,1102 @@ html.uc .admin-topbar .topbar-menu-panel a[aria-current="page"] { background: va
 }
 @media (max-width: 420px) {
   html.uc .admin-topbar .nb-logo span { display: none; }
+}
+
+/* ── 19 Контрольные и экзамен (этап 6.4) ──────────────────────────────── */
+/* Каталог контрольных (#view-control-works) и прохождение контрольной или
+   пробного экзамена (#view-control-work) — на листе, как списки этапа 6.3:
+   путь над листом, заголовок, ниже содержимое. Задания — на досках главы
+   (рамка, мел, номер ярлыком). Полоса с временем и «Сдать» липнет под
+   шапкой (раньше уходила под неё). Логика работ не тронута — только вид. */
+html.uc main#home > :is(#view-control-work, #view-control-works):not([hidden]) {
+  position: relative; box-sizing: border-box; width: auto; max-width: none;
+  margin: 52px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) 0;
+  padding: 0 0 40px; border-radius: 6px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: var(--uc-shadow);
+}
+html.uc :is(#view-control-work, #view-control-works) > .breadcrumb {
+  position: absolute; bottom: 100%; left: 0; right: 0; display: flex; flex-wrap: nowrap; gap: 8px;
+  margin: 0; padding: 0 0 12px; overflow: hidden; border: 0; background: none;
+  font-size: 14px; color: var(--uc-ink-2); white-space: nowrap;
+}
+html.uc :is(#view-control-work, #view-control-works) > .breadcrumb > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--uc-ink); font-weight: 600; }
+html.uc :is(#view-control-work, #view-control-works) > .breadcrumb a { color: var(--uc-ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Общие кнопки и метки этих видов. */
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .print-set-icon {
+  width: 40px; height: 40px; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink-2);
+}
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .print-set-icon:hover { border-color: var(--uc-ink); background: var(--uc-desk); color: var(--uc-ink); }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .print-set-icon::before { width: 20px; height: 20px; }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) :is(.primary-button, .secondary-button) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px; height: auto; padding: 0 18px;
+  border-radius: 8px; box-shadow: none; font-size: 15px; font-weight: 700; text-decoration: none; transform: none;
+}
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .primary-button { border: 1px solid var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .primary-button:hover { background: var(--uc-ink-2); border-color: var(--uc-ink-2); }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .secondary-button { border: 1px solid var(--uc-rule-3); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .secondary-button:hover { border-color: var(--uc-ink); background: var(--uc-sheet); }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .cw-badge {
+  height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--uc-desk); color: var(--uc-ink-2);
+  font-size: 13px; font-weight: 700; letter-spacing: 0;
+}
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .cw-variant-label { color: var(--uc-ink-3); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .cw-variant-btn {
+  min-width: 40px; min-height: 40px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 15px; font-weight: 700;
+}
+html.uc :is(#view-control-work, #view-control-works, #topic-control-work-slot) .cw-variant-btn:is(:hover, .is-current) { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+
+/* Каталог: заголовок листа, ступени, карточки работ. */
+html.uc #view-control-works > .list-header {
+  display: block; margin: 0; padding: 30px 36px 24px; border: 0; border-bottom: 1px solid var(--uc-rule); border-radius: 6px 6px 0 0; background: none;
+}
+html.uc #view-control-works > .list-header h1 { margin: 0; max-width: none; color: var(--uc-ink); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+html.uc #view-control-works > .list-header p { margin: 8px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 17px; line-height: 1.45; }
+html.uc #view-control-works > :is(#cw-papers-block, #cw-catalog-list) { box-sizing: border-box; margin: 0; padding: 0 36px; }
+html.uc #view-control-works > #cw-papers-block:not([hidden]) { margin-top: 30px; }
+html.uc #view-control-works > #cw-catalog-list { gap: 40px; margin-top: 30px; }
+/* Составленные работы приходят позже и встают над карточками тем: до их прихода
+   (но не дольше 1,5 с) карточки невидимы и держат место, иначе сетка прыгала
+   вниз (app.js, holdCatalogForPapers). */
+html.uc #view-control-works > #cw-catalog-list[data-papers-pending] .cw-catalog-grid { visibility: hidden; }
+html.uc #view-control-works :is(.cw-stage-heading, .cw-papers-title) {
+  margin: 0 0 14px; padding: 0 0 8px; border-bottom: 2px solid var(--uc-ink); color: var(--uc-ink); font-size: 24px; font-weight: 800; line-height: 1.25;
+}
+html.uc #view-control-works .cw-stage-mine { margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: var(--uc-select); color: #171A21; font-size: 13px; font-weight: 800; vertical-align: 3px; }
+html.uc #view-control-works .cw-stage-sub { margin: 20px 0 10px; color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html.uc #view-control-works .cw-stage-papers .cw-stage-sub:first-child { margin-top: 0; }
+html.uc #view-control-works .cw-catalog-grid { gap: 12px; }
+html.uc #view-control-works :is(.cw-work-card, .cw-catalog-card) {
+  gap: 8px; margin: 0; padding: 16px 18px; border: 1px solid var(--uc-rule-3); border-radius: 10px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none; transform: none;
+}
+html.uc #view-control-works :is(.cw-work-card, .cw-catalog-card):hover { border-color: var(--uc-ink); box-shadow: 0 6px 16px -10px rgba(23, 26, 33, .45); }
+html.uc #view-control-works .cw-cat-title { color: var(--uc-ink); font-size: 18px; font-weight: 700; line-height: 1.3; }
+html.uc #view-control-works .cw-cat-title a { color: inherit; text-decoration: none; }
+html.uc #view-control-works .cw-cat-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.uc #view-control-works :is(.cw-work-facts, .cw-cat-desc) { color: var(--uc-ink-2); font-size: 14px; line-height: 1.45; }
+html.uc #view-control-works .cw-cat-count { color: var(--uc-ink-3); font-size: 14px; }
+html.uc #view-control-works .cw-cat-top :is(.tag, .grade-badge) { color: var(--uc-ink-2); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+html.uc #view-control-works .cw-cat-pill { height: 26px; padding: 0 9px; border: 0; border-radius: 6px; background: var(--uc-desk); color: var(--uc-ink-2); font-size: 13px; font-weight: 700; }
+html.uc #view-control-works .cw-cat-pill.done { background: color-mix(in srgb, var(--uc-ok) 14%, var(--uc-sheet)); color: var(--uc-ok); }
+html.uc:not(.dark) :is(#view-control-works .cw-cat-pill.done, #topic-control-work-slot .cw-card-status.done) { color: #1C6A2C; }
+html.uc #view-control-works .cw-catalog-card.is-passed { border-color: color-mix(in srgb, var(--uc-ok) 45%, var(--uc-rule-3)); }
+html.uc #view-control-works .cw-cat-footer { padding-top: 6px; }
+html.uc #view-control-works .cw-cat-btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+
+/* Прохождение: шапка листа — название, правила, ник; справа время. */
+html.uc #view-control-work > .cw-header-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: start;
+  margin: 0; padding: 28px 36px 24px; border: 0; border-bottom: 1px solid var(--uc-rule); border-radius: 6px 6px 0 0;
+  background: none; box-shadow: none; color: var(--uc-ink);
+}
+html.uc #view-control-work .cw-header-info { min-width: 0; }
+html.uc #view-control-work #cw-title { margin: 10px 0 6px; color: var(--uc-ink); font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+html.uc #view-control-work #cw-desc { margin: 0; max-width: 80ch; color: var(--uc-ink-2); font-size: 16px; line-height: 1.45; }
+html.uc #view-control-work .cw-guard-note {
+  margin: 14px 0 0; max-width: 80ch; padding: 10px 14px; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--uc-geo) 12%, var(--uc-sheet)); color: var(--uc-ink); font-size: 14px; line-height: 1.45;
+}
+html.uc #view-control-work .cw-nick { gap: 6px; margin-top: 16px; max-width: 420px; }
+html.uc #view-control-work .cw-nick label { color: var(--uc-ink); font-size: 14px; font-weight: 700; }
+html.uc #view-control-work .cw-nick input {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink); font-size: 16px;
+}
+html.uc #view-control-work .cw-nick input:focus-visible { outline: 3px solid var(--uc-focus); outline-offset: 1px; }
+html.uc #view-control-work .cw-nick small { color: var(--uc-ink-3); font-size: 13px; line-height: 1.45; }
+html.uc #view-control-work .cw-header-timer {
+  min-width: 168px; margin: 0; padding: 14px 20px; border: 0; border-radius: 12px; background: var(--uc-ink); color: var(--uc-sheet); box-shadow: none;
+}
+html.uc #view-control-work .cw-timer-label { color: inherit; opacity: .78; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+html.uc #view-control-work .cw-timer-val { margin-top: 4px; color: inherit; font-size: 40px; font-weight: 800; line-height: 1; }
+html.uc #view-control-work .cw-timer-val.is-low { color: #FFD43B; }
+html.uc.dark #view-control-work .cw-timer-val.is-low { color: #B45309; }
+html.uc #view-control-work .cw-timer-val.warning { color: #FF8A7A; }
+html.uc.dark #view-control-work .cw-timer-val.warning { color: #B42318; }
+
+/* Полоса «время · отвечено · Сдать» — под липкой шапкой. */
+html.uc #view-control-work > .cw-sticky-bar:not([hidden]) {
+  position: sticky; top: 64px; z-index: 20;
+  display: flex; align-items: center; gap: 14px; min-height: 56px; margin: 20px 36px 0; padding: 8px 10px 8px 16px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: color-mix(in srgb, var(--uc-sheet) 94%, transparent); color: var(--uc-ink);
+  box-shadow: 0 10px 24px -18px rgba(23, 26, 33, .55); backdrop-filter: blur(6px);
+}
+html.uc #view-control-work .cw-sticky-time { display: inline-flex; align-items: center; gap: 6px; color: var(--uc-ink); font-family: var(--f-ui); font-size: 20px; font-weight: 800; }
+html.uc #view-control-work .cw-sticky-time::before {
+  content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: var(--uc-clock) center / contain no-repeat; mask: var(--uc-clock) center / contain no-repeat;
+  --uc-clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9 2h6'/%3E%3C/svg%3E");
+}
+html.uc #view-control-work .cw-sticky-time.is-low { color: #B45309; }
+html.uc.dark #view-control-work .cw-sticky-time.is-low { color: #FBBF24; }
+html.uc #view-control-work .cw-sticky-time.warning { color: #C2410C; }
+html.uc.dark #view-control-work .cw-sticky-time.warning { color: #FF9A5C; }
+html.uc #view-control-work .cw-sticky-progress { color: var(--uc-ink-2); font-size: 14px; font-weight: 600; }
+html.uc #view-control-work .cw-sticky-submit { min-height: 40px; margin-left: auto; padding: 0 18px; font-size: 14px; font-weight: 800; }
+
+/* Итог: карточка на листе — оценка ярлыком, строки результата, кнопки. */
+html.uc #view-control-work > .cw-result-card:not([hidden]) {
+  margin: 24px 36px 0; padding: 22px 24px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc #view-control-work .cw-result-inner { display: flex; align-items: flex-start; gap: 20px; }
+html.uc #view-control-work .cw-result-grade-badge {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none;
+  width: 88px; height: 88px; border: 0; border-radius: 12px; box-shadow: none; color: #FFFFFF;
+}
+html.uc #view-control-work .cw-result-grade-badge:is(.grade-8, .grade-9, .grade-10, .exam-points-badge.is-pass) { background: #237A35; color: #FFFFFF; }
+html.uc #view-control-work .cw-result-grade-badge:is(.grade-5, .grade-6, .grade-7) { background: #2155CD; color: #FFFFFF; }
+html.uc #view-control-work .cw-result-grade-badge.grade-4 { background: #9A5B00; color: #FFFFFF; }
+html.uc #view-control-work .cw-result-grade-badge:is(.grade-0, .grade-1, .grade-2, .grade-3, .exam-points-badge.is-fail) { background: #B42318; color: #FFFFFF; }
+html.uc #view-control-work .cw-grade-val { color: inherit; font-size: 40px; font-weight: 800; line-height: 1; }
+html.uc #view-control-work .cw-grade-scale { color: inherit; opacity: .85; font-size: 13px; font-weight: 700; }
+html.uc #view-control-work .cw-result-title { margin: 0 0 8px; color: var(--uc-ink); font-size: 22px; font-weight: 800; line-height: 1.25; }
+html.uc #view-control-work .cw-result-stats { gap: 4px; }
+html.uc #view-control-work :is(.cw-result-stat, .cw-result-stat strong, .cw-result-stat span) { color: var(--uc-ink); font-size: 16px; line-height: 1.45; }
+html.uc #view-control-work .cw-result-stat > span { color: var(--uc-ink-2); }
+html.uc #view-control-work .exam-pass.is-pass strong { color: var(--uc-ok); }
+html.uc #view-control-work :is(.exam-pass.is-fail strong, .cw-result-violations span) { color: #B42318; }
+html.uc.dark #view-control-work :is(.exam-pass.is-fail strong, .cw-result-violations span) { color: #FF8A7A; }
+html.uc #view-control-work .cw-result-notice { margin: 10px 0 0; color: var(--uc-ink-2); font-size: 14px; font-weight: 600; line-height: 1.45; }
+html.uc #view-control-work .cw-result-footer { gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--uc-rule); }
+
+/* Задания — доски главы. Номер «№ N» — ярлыком на углу доски. */
+html.uc #view-control-work > #cw-task-list {
+  --board: var(--uc-board); --board-deep: #163A2B; --board-edge: var(--uc-board-frame);
+  --board-frame: rgba(242, 244, 238, .55); --chalk: var(--uc-chalk); --chalk-2: #DCE3D3; --chalk-3: #B8C4B6;
+  box-sizing: border-box; gap: 30px; margin: 30px 0 0; padding: 0 36px;
+  /* .task-list «Начал» — рамка, фон и overflow: hidden (срезал ярлык номера первой доски). */
+  overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+html.uc #view-control-work > #cw-task-list:has(> .cw-task-card) { gap: 46px; margin-top: 50px; padding-left: 46px; }
+html.uc #view-control-work > #cw-task-list > .empty-state { margin: 0; padding: 0; border: 0; background: none; color: var(--uc-ink-2); font-size: 17px; }
+html.uc #view-control-work .cw-task-card {
+  --rule: rgba(242, 244, 238, .3); --rule-2: rgba(242, 244, 238, .55);
+  position: relative; margin: 0; padding: 24px 26px 20px 44px;
+  border: 7px solid var(--uc-board-frame); border-bottom-width: 16px; border-radius: 12px;
+  background: var(--uc-board) radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 6px 6px;
+  color: var(--uc-chalk); box-shadow: 0 22px 36px -24px rgba(23, 26, 33, .6);
+}
+html.uc #view-control-work .cw-task-header { gap: 10px; margin: 0 0 10px; color: #CDE6D6; font-size: 13px; }
+html.uc #view-control-work .cw-task-num {
+  position: absolute; left: -17px; top: -23px; z-index: 1;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px;
+  background: var(--uc-ink); color: var(--uc-sheet); font-size: 18px; font-weight: 800; white-space: nowrap;
+  box-shadow: 0 8px 14px -8px rgba(23, 26, 33, .6);
+}
+html.uc #view-control-work .cw-is-correct .cw-task-num { background: #237A35; color: #FFFFFF; }
+html.uc #view-control-work .cw-is-wrong .cw-task-num { background: #B42318; color: #FFFFFF; }
+html.uc #view-control-work .cw-task-header .task-diff { color: #CDE6D6; font-size: 13px; }
+html.uc #view-control-work .cw-task-points { padding: 1px 8px; border: 1px solid rgba(242, 244, 238, .55); border-radius: 6px; color: var(--uc-chalk); font-size: 13px; font-weight: 700; }
+html.uc #view-control-work .cw-task-condition { margin: 0; font-family: var(--uc-f-math); font-size: 21px; line-height: 1.55; color: var(--uc-chalk); }
+html.uc #view-control-work .cw-task-condition .katex { font-size: 1.12em; }
+html.uc #view-control-work .cw-task-card .task-figure {
+  display: block; box-sizing: border-box; width: auto; max-width: min(100%, 420px); height: auto; margin-top: 14px;
+  border: 6px solid #FFFFFF; border-radius: 6px; background: #FFFFFF;
+}
+html.uc #view-control-work .cw-task-answer-area { margin-top: 16px; }
+html.uc #view-control-work .cw-tips { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0 0 10px; padding: 0; list-style: none; color: #CDE6D6; font-size: 13px; line-height: 1.5; }
+html.uc #view-control-work .cw-tips[hidden] { display: none; }
+html.uc #view-control-work .cw-tips .self-check-tip { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
+html.uc #view-control-work .cw-task-card .quick-math-bar:not([hidden]) { gap: 6px; padding: 0 0 12px; border-bottom: 1px dashed rgba(242, 244, 238, .3); }
+html.uc #view-control-work .cw-task-card .quick-math-bar-label { color: #B8C4B6; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+html.uc #view-control-work .cw-task-card .quick-math-btn {
+  min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid rgba(242, 244, 238, .45); border-radius: 6px;
+  background: transparent; color: var(--uc-chalk); font-family: var(--uc-f-math); font-size: 15px;
+}
+html.uc #view-control-work .cw-task-card .quick-math-btn:hover { border-color: var(--uc-chalk); background: rgba(255, 255, 255, .08); }
+html.uc #view-control-work .cw-answer-input-wrap { gap: 10px; margin-top: 14px; }
+html.uc #view-control-work .cw-input-label { font-family: var(--uc-f-math); font-size: 21px; color: var(--uc-chalk); }
+html.uc #view-control-work input.cw-answer-input {
+  flex: 0 1 260px; min-width: 120px; height: 46px; padding: 0 12px;
+  border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: rgba(0, 0, 0, .18); color: var(--uc-chalk);
+  font-family: var(--uc-f-math); font-size: 19px;
+}
+html.uc #view-control-work input.cw-answer-input::placeholder { color: rgba(242, 244, 238, .72); }
+html.uc #view-control-work input.cw-answer-input:disabled { opacity: 1; }
+html.uc #view-control-work .cw-is-wrong input.cw-answer-input { border: 2px solid #FFB38A; }
+html.uc #view-control-work .cw-is-correct input.cw-answer-input { border: 2px solid #A9E5B6; }
+html.uc #view-control-work .cw-task-card .math-kb-toggle { width: 46px; height: 46px; border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: transparent; color: var(--uc-chalk); }
+html.uc #view-control-work .cw-task-card :focus-visible { outline-color: #FFD43B; }
+/* После сдачи: верно или нет, ответ, разбор — мелом на доске (разбор был
+   светлой плашкой с меловым текстом и почти не читался). */
+html.uc #view-control-work .cw-task-review:not([hidden]) { margin-top: 14px; color: #DCE3D3; }
+html.uc #view-control-work .cw-eval-row { gap: 10px 16px; margin: 0; }
+html.uc #view-control-work .cw-eval-badge { padding: 4px 10px; border: 0; border-radius: 6px; font-size: 14px; font-weight: 700; }
+html.uc #view-control-work .cw-eval-badge.success { background: rgba(169, 229, 182, .16); color: #A9E5B6; }
+html.uc #view-control-work .cw-eval-badge.wrong { background: rgba(255, 179, 138, .16); color: #FFB38A; }
+html.uc #view-control-work .cw-review-answers { gap: 8px 20px; color: #DCE3D3; font-size: 14px; }
+html.uc #view-control-work .cw-user-ans code { padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, .25); color: #FFB38A; font-size: 15px; }
+html.uc #view-control-work .cw-correct-ans { gap: 8px; font-weight: 600; }
+html.uc #view-control-work .cw-correct-math { color: var(--uc-chalk); font-family: var(--uc-f-math); font-size: 18px; }
+html.uc #view-control-work .cw-accept { min-height: 38px; padding: 0 14px; border: 1px solid rgba(242, 244, 238, .6); border-radius: 8px; background: transparent; color: var(--uc-chalk); font-size: 14px; font-weight: 700; }
+html.uc #view-control-work .cw-accept:hover { background: rgba(255, 255, 255, .08); }
+html.uc #view-control-work .cw-solution-dropdown {
+  margin-top: 14px; padding: 12px 16px; border: 1px solid rgba(242, 244, 238, .25); border-radius: 10px; background: rgba(0, 0, 0, .18); color: var(--uc-chalk);
+}
+html.uc #view-control-work .cw-solution-summary { color: var(--uc-chalk); font-size: 15px; font-weight: 800; }
+html.uc #view-control-work .cw-solution-content { margin-top: 10px; color: var(--uc-chalk); font-family: var(--uc-f-math); font-size: 18px; line-height: 1.55; }
+html.uc #view-control-work .cw-solution-content .task-figure { max-width: min(100%, 420px); }
+
+/* «Сдать работу» под заданиями. */
+html.uc #view-control-work > .cw-actions-bar { margin: 34px 36px 0; padding: 0; border: 0; background: none; }
+html.uc #view-control-work .cw-submit-btn { min-height: 48px; padding: 0 22px; border-radius: 10px; font-size: 16px; font-weight: 800; }
+
+/* Блокировка за уход со страницы. */
+html.uc #view-control-work .cw-lock { background: rgba(14, 17, 23, .72); }
+html.uc #view-control-work .cw-lock-card { gap: 8px; max-width: 440px; padding: 28px 26px; border: 1px solid var(--uc-rule-3); border-radius: 16px; background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc #view-control-work .cw-lock-card strong { color: var(--uc-ink); font-size: 20px; font-weight: 800; }
+html.uc #view-control-work .cw-lock-time { color: #B42318; font-family: var(--f-ui); font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }
+html.uc.dark #view-control-work .cw-lock-time { color: #FF8A7A; }
+html.uc #view-control-work .cw-lock-card p { color: var(--uc-ink-2); font-size: 14px; line-height: 1.5; }
+
+/* Пробный экзамен: правила перед началом, заголовок части, перерыв. */
+html.uc #view-control-work :is(.exam-intro, .exam-break) {
+  gap: 16px; margin: 0; padding: 22px 24px; border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc #view-control-work .exam-rules { gap: 10px; color: var(--uc-ink); font-size: 16px; line-height: 1.5; }
+html.uc #view-control-work .exam-rules li { position: relative; padding-left: 18px; }
+html.uc #view-control-work .exam-rules li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--uc-ink-3); }
+html.uc #view-control-work .exam-intro-actions { gap: 10px; }
+html.uc #view-control-work .print-set-note { margin: 0; color: var(--uc-ink-3); font-size: 13px; }
+html.uc #view-control-work .exam-papers { gap: 8px; margin-top: 18px; }
+html.uc #view-control-work .exam-papers-label { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html.uc #view-control-work .exam-paper-link { height: 38px; padding: 0 14px; border: 1px solid var(--uc-rule-3); border-radius: 8px; color: var(--uc-ink); font-size: 14px; font-weight: 600; }
+html.uc #view-control-work .exam-paper-link:hover { border-color: var(--uc-ink); }
+html.uc #view-control-work .exam-part-head {
+  gap: 8px 16px; padding: 14px 18px; border: 0; border-radius: 12px; background: var(--uc-desk); color: var(--uc-ink); font-size: 17px;
+}
+html.uc #view-control-work .exam-part-head strong { font-weight: 800; }
+html.uc #view-control-work .exam-part-calc { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; }
+html.uc #view-control-work .exam-part-calc.is-off { color: #B42318; }
+html.uc.dark #view-control-work .exam-part-calc.is-off { color: #FF8A7A; }
+html.uc #view-control-work .exam-break h2 { margin: 0; color: var(--uc-ink); font-size: 26px; font-weight: 800; }
+html.uc #view-control-work .exam-break p { margin: 0; color: var(--uc-ink-2); font-size: 16px; }
+
+/* Карточка контрольной в конце главы — на листе главы, в масштабе 1. */
+html.uc #view-list[data-uc-page] > #topic-control-work-slot:not([hidden]) { margin: 34px 0 0; }
+html.uc #topic-control-work-slot .topic-control-work-card {
+  overflow: visible; margin: 0; padding: 22px 24px; border: 1px solid var(--uc-rule-3); border-radius: 12px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc #topic-control-work-slot .topic-control-work-card::before { display: none; }
+html.uc #topic-control-work-slot .cw-card-top { gap: 10px; margin: 0 0 12px; }
+html.uc #topic-control-work-slot .cw-card-status.done { padding: 2px 10px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--uc-ok) 14%, var(--uc-sheet)); color: var(--uc-ok); font-size: 13px; font-weight: 700; }
+html.uc #topic-control-work-slot .cw-card-title { margin: 0 0 6px; color: var(--uc-ink); font-size: 22px; font-weight: 800; line-height: 1.25; }
+html.uc #topic-control-work-slot .cw-card-desc { margin: 0 0 12px; max-width: 80ch; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc #topic-control-work-slot .cw-card-features { gap: 6px 20px; margin: 0 0 18px; color: var(--uc-ink); font-size: 14px; font-weight: 600; }
+html.uc #topic-control-work-slot .cw-card-actions { gap: 10px; }
+html.uc #topic-control-work-slot .cw-start-btn { min-height: 44px; padding: 8px 20px; font-size: 15px; font-weight: 800; line-height: 1.3; text-align: center; white-space: normal; }
+html.uc #topic-control-work-slot .cw-paper-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--uc-rule); }
+html.uc #topic-control-work-slot .cw-paper-links-label { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html.uc #topic-control-work-slot .cw-work-inline-title { color: var(--uc-ink); font-size: 15px; font-weight: 600; }
+
+@media (max-width: 1099.98px) {
+  html.uc #view-control-work > .cw-header-card { grid-template-columns: minmax(0, 1fr); }
+  html.uc #view-control-work .cw-header-timer { justify-self: start; }
+}
+@media (max-width: 720px) {
+  /* Как глава на телефоне: лист во всю ширину, путь — его первой строкой. */
+  html.uc main#home > :is(#view-control-work, #view-control-works):not([hidden]) { margin: 0; padding-bottom: 32px; border-radius: 0; box-shadow: none; }
+  html.uc :is(#view-control-work, #view-control-works) > .breadcrumb { position: static; min-height: calc(1.5em + 20px); padding: 10px 16px; font-size: 13px; line-height: 1.5; }
+  /* Путь контрольной: «Главная / тема / Контрольные работы» — класс и раздел
+     на телефоне не помещаются; «Контрольные работы» видно всегда, сжимается тема. */
+  html.uc #view-control-work > .breadcrumb > :nth-child(n+3):nth-last-child(n+4) { display: none; }
+  html.uc #view-control-work > .breadcrumb > :not(:last-child) { flex: none; }
+  html.uc #view-control-work > .breadcrumb > span:last-child { flex: none; overflow: visible; }
+  html.uc #view-control-work > .breadcrumb > a:nth-last-child(3) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  html.uc #view-control-works > .list-header { padding: 4px 16px 18px; border-radius: 0; }
+  html.uc #view-control-works > .list-header h1 { font-size: 28px; }
+  html.uc #view-control-works > .list-header p { font-size: 15px; }
+  html.uc #view-control-works > :is(#cw-papers-block, #cw-catalog-list) { padding: 0 16px; }
+  html.uc #view-control-works > #cw-catalog-list { margin-top: 22px; }
+  html.uc #view-control-works :is(.cw-stage-heading, .cw-papers-title) { font-size: 20px; }
+  html.uc #view-control-work > .cw-header-card { gap: 14px; padding: 4px 16px 18px; border-radius: 0; }
+  html.uc #view-control-work #cw-title { font-size: 24px; }
+  html.uc #view-control-work #cw-desc { font-size: 15px; }
+  html.uc #view-control-work .cw-header-timer { display: flex; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; min-width: 0; padding: 10px 14px; }
+  html.uc #view-control-work .cw-timer-val { margin: 0; font-size: 28px; }
+  html.uc #view-control-work > .cw-sticky-bar:not([hidden]) { top: 56px; gap: 10px; min-height: 52px; margin: 14px 12px 0; padding: 6px 6px 6px 12px; }
+  html.uc #view-control-work .cw-sticky-time { font-size: 18px; }
+  html.uc #view-control-work .cw-sticky-progress { font-size: 13px; }
+  /* «Без ответа: N. Нажмите ещё раз…», «Завершить 1-ю часть» — в две строки, а не за край. */
+  html.uc #view-control-work .cw-sticky-submit { min-width: 0; max-width: 60%; padding: 4px 12px; line-height: 1.2; text-align: center; white-space: normal; }
+  html.uc #view-control-work > .cw-result-card:not([hidden]) { margin: 18px 16px 0; padding: 18px 16px; }
+  html.uc #view-control-work .cw-result-inner { gap: 14px; }
+  html.uc #view-control-work .cw-result-grade-badge { width: 64px; height: 64px; }
+  html.uc #view-control-work .cw-grade-val { font-size: 30px; }
+  html.uc #view-control-work .cw-result-title { font-size: 19px; }
+  html.uc #view-control-work > #cw-task-list { margin-top: 22px; padding: 0 16px; }
+  html.uc #view-control-work > #cw-task-list:has(> .cw-task-card) { gap: 38px; margin-top: 40px; padding-left: 22px; }
+  html.uc #view-control-work .cw-task-card { padding: 20px 16px 16px 20px; border-width: 5px 5px 12px; }
+  html.uc #view-control-work .cw-task-num { left: -13px; top: -19px; min-width: 38px; height: 38px; padding: 0 8px; font-size: 16px; }
+  html.uc #view-control-work .cw-task-condition { font-size: 19px; }
+  html.uc #view-control-work input.cw-answer-input { flex: 1 1 140px; }
+  html.uc #view-control-work > .cw-actions-bar { margin: 28px 16px 0; }
+  html.uc #view-control-work :is(.exam-intro, .exam-break) { padding: 18px 16px; }
+  html.uc #view-control-work .exam-rules { font-size: 15px; }
+  html.uc #topic-control-work-slot .topic-control-work-card { padding: 18px 16px; }
+  html.uc #topic-control-work-slot .cw-card-title { font-size: 19px; }
+}
+
+/* ── 20 Тренажёр (этап 7.2) ───────────────────────────────────────────── */
+/* Два места с общим видом: режим «Тренажёр» в главе (.task-compact-container,
+   сетка без .trainer-sheet-grid) и страница /trainer (main.trainer-container
+   без .duel: у дуэли тот же main и те же классы, она в мосте до этапа 7.4).
+   Оба вышли из моста 0,8 и нарисованы в масштабе 1. Общее: сверху карточка
+   с подсказкой и счётом цветом раздела (на /trainer — синим, как алгебра),
+   задачи — на скруглённом листе (в главе строками, на /trainer клетками),
+   номер цветом раздела, поле скруглённое, фокус и строка с фокусом — цветом
+   раздела. /trainer — лист на столе, как списки (раздел 17): заголовок,
+   ступень, формат, категории, сложность — переключателями, как режимы над
+   задачами главы; пример «по одной карточке» — на доске, как задачи главы.
+   Решения тренажёра главы от 12.12 (раздел 15, коммиты 3f1cfea, 67497ee,
+   863f900) сохранены: условие во всю ширину, под ним слева поля, сразу за
+   ними подсказка и «открыть», на телефоне в столбик; размеры пересчитаны
+   из 0,8 в 1 (мелкие подписи чуть крупнее прежнего). Цвет «верно/неверно»
+   у полей и клеток и шрифт примеров /trainer задаёт старый style.css с
+   !important — перекрыть можно только слоем nb-force (nachala.css), пока не
+   трогаем. */
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,
+html.uc main.trainer-container:not(.duel) {
+  --tr-acc: var(--uc-sec, var(--uc-alg));
+  --tr-acc-ink: var(--uc-sec-ink, var(--uc-alg-ink));
+  --tr-tint: color-mix(in srgb, var(--tr-acc) 7%, var(--uc-sheet));
+  --tr-tint-2: color-mix(in srgb, var(--tr-acc) 13%, var(--uc-sheet));
+  --tr-edge: color-mix(in srgb, var(--tr-acc) 28%, var(--uc-sheet));
+  --tr-field: color-mix(in srgb, var(--uc-ink) 30%, var(--uc-sheet));
+}
+
+/* Общее: карточка со счётом, лист, номер, поле. */
+html.uc :is(#view-list[data-uc-page] #list-tasks > .task-compact-container, main.trainer-container:not(.duel) .trainer-sheet-container) > .compact-drill-banner {
+  margin: 0; padding: 12px 18px; border: 1px solid var(--tr-edge); border-radius: 12px; background: var(--tr-tint);
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 600; line-height: 1.45;
+}
+html.uc :is(#view-list[data-uc-page] #list-tasks > .task-compact-container, main.trainer-container:not(.duel)) .compact-drill-stats {
+  padding: 0; border: 0; background: none;
+  color: var(--tr-acc-ink); font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+}
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .task-compact-grid.trainer-sheet-grid) {
+  overflow: hidden; border: 1px solid var(--uc-rule-2); border-radius: 12px; background: var(--uc-sheet); box-shadow: var(--uc-shadow);
+}
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-item {
+  min-height: 0; border-radius: 0; background: transparent; box-shadow: inset 4px 0 0 transparent; transform: none;
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-item:hover { background: var(--tr-tint); box-shadow: inset 4px 0 0 transparent; transform: none; }
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-item:focus-within { background: var(--tr-tint-2); box-shadow: inset 4px 0 0 var(--tr-acc); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item.is-solved { background: color-mix(in srgb, var(--uc-ok) 7%, var(--uc-sheet)); }
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-num {
+  width: auto; padding: 0; background: none;
+  color: var(--tr-acc-ink); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right;
+}
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-input {
+  box-sizing: border-box; border: 1.5px solid var(--tr-field); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
+  font-weight: 400; text-align: center; transition: border-color .15s ease, box-shadow .15s ease;
+}
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-input::placeholder { color: var(--uc-ink-3); opacity: .8; }
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-input:focus {
+  outline: none; border-color: var(--tr-acc); background: var(--uc-sheet);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tr-acc) 22%, transparent);
+}
+/* В тёмной теме заливка раздела на тёмном слишком тусклая (≈2,6:1) — рамка фокуса светлым оттенком. */
+html.uc.dark :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-input:focus { border-color: var(--tr-acc-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tr-acc-ink) 30%, transparent); }
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-status.success { color: var(--uc-ok); }
+html.uc :is(#view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid), main.trainer-container:not(.duel) .trainer-sheet-grid) .compact-drill-status.error { color: var(--red); }
+
+/* Глава: карточка со счётом, справа «Клавиатура»; ниже лист со строками. */
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 10px; }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > * { grid-column: 1 / -1; }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner { grid-column: 1; grid-row: 1; }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools { grid-column: 2; grid-row: 1; margin: 0; }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn {
+  height: 100%; min-height: 40px; padding: 0 16px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px; font-weight: 700;
+}
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn:is(:hover, [aria-pressed="true"]) { border-color: var(--uc-ink); }
+html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-order { margin: 0; color: var(--uc-ink-2); font-size: 14px; }
+/* Строка: номер, условие во всю ширину; под условием поля и сразу кнопки. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item {
+  display: grid; grid-template-columns: 36px auto minmax(0, 1fr); align-items: center; gap: 8px 12px;
+  padding: 13px 20px 13px 14px; border: 0; border-top: 1px solid var(--uc-rule);
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item:first-child { border-top: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-body { display: contents; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num { grid-column: 1; grid-row: 1; align-self: start; min-width: 0; font-size: 16px; line-height: 30px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item.is-solved .compact-drill-num { color: var(--uc-ok); }
+/* Без потолка высоты: у условия с дробью выскакивала полоса прокрутки (--drill-expr-max — для сетки карточек). */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-expr {
+  grid-column: 2 / -1; grid-row: 1; max-height: none; overflow: visible; padding-right: 0; scrollbar-gutter: auto; margin-bottom: 6px;
+  font-family: var(--uc-f-math); font-size: 20px; line-height: 1.5; color: var(--uc-ink);
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; grid-row: 2; justify-content: flex-start; align-self: center; gap: 6px 8px; margin: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 3; grid-row: 2; justify-self: start; align-self: center; gap: 6px; margin-left: 4px; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-column: 2 / -1; grid-row: 3; margin: 0; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note[hidden] { display: none; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.answer-label, .answer-unit) { font-family: var(--uc-f-math); font-size: 18px; color: var(--uc-ink); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 0 0 104px; width: 104px; height: 38px; padding: 0 8px; font-family: var(--uc-f-math); font-size: 17px; }
+/* Решённое и неверное красит старый style.css (с !important); это правило — на случай, если его снимут. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input.error { border-color: var(--red); background: var(--red-tint); }
+/* Поле-дробь (math-keyboard.js): клетки бланка — как поле. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .frac-field:not(.success, .error, .is-right, .is-wrong) .frac-part { border: 1.5px solid var(--tr-field); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .frac-part:focus { border-color: var(--tr-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tr-acc) 22%, transparent); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .frac-bar { background: var(--uc-ink); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .frac-part { font-family: var(--uc-f-math); font-size: 17px; font-weight: 400; }
+/* Неверно: пояснение с верным ответом — плашкой под полями, «засчитать» — как остальные кнопки. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note:not([hidden]) { justify-self: start; padding: 7px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--red) 9%, var(--uc-sheet)); color: var(--red-ink); font-size: 14px; line-height: 1.5; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note.warn:not([hidden]) { background: color-mix(in srgb, #D9A21B 14%, var(--uc-sheet)); color: var(--uc-ink); }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note .self-check-accept { margin-left: 10px; padding: 3px 10px; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink); font-size: 13px; font-weight: 700; }
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note .self-check-accept:hover { border-color: var(--uc-ink); }
+/* Чертёж, подсказка, «открыть» — тихие кнопки-значки. */
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn) {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink-2); opacity: 1;
+}
+html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) :is(.compact-drill-hint-btn, .compact-drill-link-btn, .compact-drill-figure-btn):hover {
+  border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink);
+}
+
+/* /trainer: лист на столе, как списки. */
+html.uc main.trainer-container:not(.duel) {
+  box-sizing: border-box; width: auto; max-width: none;
+  margin: 24px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) 48px;
+  padding: 0 36px 40px;
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-radius: 6px; box-shadow: var(--uc-shadow);
+}
+html.uc main.trainer-container:not(.duel) .trainer-header { margin: 0 -36px; padding: 30px 36px 24px; border-bottom: 1px solid var(--uc-rule); }
+html.uc main.trainer-container:not(.duel) .trainer-header h1 {
+  max-width: none; color: var(--uc-ink); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em;
+}
+html.uc main.trainer-container:not(.duel) .trainer-header p {
+  margin: 10px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 17px; line-height: 1.45;
+}
+
+/* Ступень, формат, категории, сложность, режим, число примеров — как режимы
+   над задачами главы: серая подложка, выбранный — белый с тенью. */
+html.uc main.trainer-container:not(.duel) :is(.trainer-view-tabs, .trainer-chip-group, .sheet-count-group):not([hidden]) {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; box-sizing: border-box; max-width: 100%;
+  margin: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--uc-desk);
+}
+html.uc main.trainer-container:not(.duel) .trainer-view-tabs:not([hidden]) { margin-top: 24px; }
+html.uc main.trainer-container:not(.duel) :is(.trainer-view-tab, .trainer-format-chip, .trainer-cat-chip, .trainer-diff-chip, .trainer-mode-chip, .sheet-count-chip):not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px; min-height: 0; margin: 0; padding: 0 12px;
+  border: 0; border-radius: 8px; background: transparent; box-shadow: none; transform: none;
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+html.uc main.trainer-container:not(.duel) :is(.trainer-view-tab, .trainer-format-chip, .trainer-cat-chip, .trainer-diff-chip, .trainer-mode-chip, .sheet-count-chip):hover { background: transparent; color: var(--uc-ink); }
+html.uc main.trainer-container:not(.duel) :is(.trainer-view-tab, .trainer-format-chip, .trainer-cat-chip, .trainer-diff-chip, .trainer-mode-chip, .sheet-count-chip):is(.active, [aria-selected="true"]) {
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: 0 1px 3px rgba(23, 26, 33, .15);
+}
+/* Жирным — только в группах в одну строку: в категориях выбранная клетка стала бы шире и ряд переносился бы по-другому. */
+html.uc main.trainer-container:not(.duel) :is(.trainer-view-tab, .trainer-format-chip, .sheet-count-chip):is(.active, [aria-selected="true"]) { font-weight: 700; }
+html.uc.dark main.trainer-container:not(.duel) :is(.trainer-view-tab, .trainer-format-chip, .trainer-cat-chip, .trainer-diff-chip, .trainer-mode-chip, .sheet-count-chip):is(.active, [aria-selected="true"]) { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+html.uc main.trainer-container:not(.duel) .trainer-view-tab + .trainer-view-tab,
+html.uc main.trainer-container:not(.duel) .trainer-format-chip + .trainer-format-chip { margin-left: 0; }
+/* Число примеров: подпись — внутри подложки, перед числами. */
+html.uc main.trainer-container:not(.duel) .sheet-count-group .trainer-label { width: auto; padding: 0 8px 0 9px; }
+
+/* Настройки — строками на листе: подпись слева, переключатели справа. */
+html.uc main.trainer-container:not(.duel) .trainer-panel { margin: 16px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"]:not([hidden]) {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr); justify-items: start; align-items: start; gap: 10px 20px;
+  margin: 0; padding: 14px 0; border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none;
+}
+html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"]:first-child { border-top: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"] > * { grid-column: 2; min-width: 0; margin-left: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"] > .trainer-label { grid-column: 1; }
+html.uc main.trainer-container:not(.duel) .trainer-label {
+  flex: none; width: auto; margin: 0; padding: 10px 0 0;
+  color: var(--uc-ink-2); font-size: 14px; font-weight: 700; line-height: 1.35; letter-spacing: 0; text-transform: none;
+}
+html.uc main.trainer-container:not(.duel) .trainer-chip-subgroup:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 6px 0 0; }
+html.uc main.trainer-container:not(.duel) .trainer-sublabel { color: var(--uc-ink-3); font-size: 13px; font-weight: 600; }
+
+/* Лист примеров: число примеров и кнопки, карточка со счётом, клетки. */
+html.uc main.trainer-container:not(.duel) .trainer-sheet-container { margin: 28px 0 0; }
+html.uc main.trainer-container:not(.duel) .sheet-controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 0 0 14px; padding: 0; border: 0; background: none; }
+html.uc main.trainer-container:not(.duel) .sheet-action-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+html.uc main.trainer-container:not(.duel) :is(.sheet-controls-bar, .sheet-completion-card) :is(.secondary-button, .primary-button):not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: auto; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); box-shadow: none; transform: none;
+  color: var(--uc-ink); font-size: 14px; font-weight: 700; text-decoration: none;
+}
+html.uc main.trainer-container:not(.duel) :is(.sheet-controls-bar, .sheet-completion-card) .secondary-button:is(:hover, [aria-pressed="true"]) { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc main.trainer-container:not(.duel) :is(#btn-sheet-check-all, .sheet-completion-card .primary-button) { border-color: var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc main.trainer-container:not(.duel) :is(#btn-sheet-check-all, .sheet-completion-card .primary-button):hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+html.uc main.trainer-container:not(.duel) :is(.sheet-controls-bar, .sheet-completion-card) .text-button.danger { color: var(--red-ink); font-size: 14px; font-weight: 700; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-container > .compact-drill-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+html.uc main.trainer-container:not(.duel) .sheet-banner-left { flex: 1 1 320px; min-width: 0; font-size: 14px; }
+html.uc main.trainer-container:not(.duel) .sheet-banner-left strong { color: var(--uc-ink); }
+html.uc main.trainer-container:not(.duel) .sheet-banner-left kbd {
+  display: inline-flex; align-items: center; height: 22px; margin: 0 2px; padding: 0 7px;
+  border: 1px solid var(--uc-rule-3); border-bottom-width: 2px; border-radius: 5px; background: var(--uc-sheet); color: var(--uc-ink);
+  font-family: var(--f-ui); font-size: 13px; font-weight: 700;
+}
+html.uc main.trainer-container:not(.duel) .sheet-banner-right { display: flex; align-items: center; gap: 18px; }
+html.uc main.trainer-container:not(.duel) .sheet-stopwatch { padding: 0; border: 0; background: none; color: var(--uc-ink-2); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+html.uc main.trainer-container:not(.duel) .task-compact-grid.trainer-sheet-grid {
+  /* 320 px — чтобы «740 − 570 =» и поле вставали в одну строку (при 280 поле уходило под пример). */
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0; margin-top: 14px;
+}
+html.uc main.trainer-container:not(.duel) .task-compact-grid.trainer-sheet-grid.trainer-sheet-grid--wide { grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr)); }
+/* Клетки — сеткой линий: правая и нижняя граница, внешние прячет overflow листа. */
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-item {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 10px 12px; margin: 0 -1px -1px 0; padding: 12px 16px 12px 14px;
+  border: 0; border-right: 1px solid var(--uc-rule); border-bottom: 1px solid var(--uc-rule);
+}
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-num { flex: none; align-self: center; min-width: 26px; font-size: 15px; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-body { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-task { color: var(--uc-ink-3); font-size: 13px; font-weight: 600; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-expr { flex: 1 1 auto; min-width: 0; color: var(--uc-ink); font-size: 22px; font-weight: 400; line-height: 1.35; white-space: nowrap; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-answer-wrap { position: relative; flex: none; width: 96px; }
+/* Выражения с текстом задания (раскрыть скобки, решить уравнение): длинное выражение переносится по знакам, а не уходит за край клетки с прокруткой. */
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-body:has(> .compact-drill-task) > .compact-drill-expr { overflow: visible; white-space: normal; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid.trainer-sheet-grid--wide .compact-drill-answer-wrap { width: 170px; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-input { width: 100%; height: 42px; padding: 0 24px 0 8px; font-size: 19px; }
+html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-status { right: 9px; font-size: 15px; }
+
+html.uc main.trainer-container:not(.duel) .sheet-completion-card {
+  margin-top: 18px; padding: 24px 28px; border: 1px solid color-mix(in srgb, var(--uc-ok) 35%, var(--uc-sheet)); border-radius: 12px;
+  background: color-mix(in srgb, var(--uc-ok) 8%, var(--uc-sheet)); text-align: left;
+}
+html.uc main.trainer-container:not(.duel) .sheet-completion-card .completion-icon { display: none; }
+html.uc main.trainer-container:not(.duel) .sheet-completion-card h3 { margin: 0; color: var(--uc-ink); font-size: 22px; font-weight: 800; }
+html.uc main.trainer-container:not(.duel) .sheet-completion-card p { margin: 6px 0 0; color: var(--uc-ink-2); font-size: 15px; }
+html.uc main.trainer-container:not(.duel) .completion-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; justify-content: flex-start; }
+
+/* По одной карточке: счёт клетками на скруглённой карточке, пример — на доске главы. */
+html.uc main.trainer-container:not(.duel) .trainer-arena { max-width: 880px; margin: 28px auto 0; }
+html.uc main.trainer-container:not(.duel) .trainer-hud {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 0;
+  overflow: hidden; border: 1px solid var(--uc-rule-2); border-radius: 12px; background: var(--uc-sheet);
+}
+html.uc main.trainer-container:not(.duel) .trainer-stat-badge:not([hidden]) {
+  display: flex; flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 2px;
+  margin: 0 -1px -1px 0; padding: 12px 18px; border: 0; border-right: 1px solid var(--uc-rule); border-bottom: 1px solid var(--uc-rule);
+  border-radius: 0; background: transparent; box-shadow: none; color: var(--uc-ink);
+}
+html.uc main.trainer-container:not(.duel) .trainer-stat-badge :is(.stat-val, .streak-val, .timer-val) {
+  color: var(--uc-ink); font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+html.uc main.trainer-container:not(.duel) .trainer-stat-badge .stat-caption { margin: 0; color: var(--uc-ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+html.uc main.trainer-container:not(.duel) .trainer-timer-progress-wrap:not([hidden]) { height: 6px; margin-top: 14px; overflow: hidden; border: 0; border-radius: 99px; background: var(--uc-desk); }
+html.uc main.trainer-container:not(.duel) .trainer-timer-progress-bar { border-radius: inherit; background: var(--tr-acc); }
+
+html.uc main.trainer-container:not(.duel) .trainer-card {
+  --board: var(--uc-board); --board-deep: rgba(0, 0, 0, .18); --board-frame: rgba(242, 244, 238, .55); --chalk: var(--uc-chalk);
+  margin: 22px 0 0; padding: 28px 32px 30px;
+  border: 7px solid var(--uc-board-frame); border-bottom-width: 16px; border-radius: 12px;
+  background: var(--uc-board) radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px) 0 0 / 6px 6px;
+  box-shadow: 0 22px 36px -24px rgba(23, 26, 33, .6); color: var(--uc-chalk);
+}
+html.uc main.trainer-container:not(.duel) .trainer-card.correct-flash,
+html.uc main.trainer-container:not(.duel) .trainer-card.wrong-flash { border-color: var(--uc-board-frame); box-shadow: 0 22px 36px -24px rgba(23, 26, 33, .6); }
+html.uc main.trainer-container:not(.duel) .trainer-card::after { display: none; }
+html.uc main.trainer-container:not(.duel) .trainer-card :focus-visible { outline-color: #FFD43B; }
+html.uc main.trainer-container:not(.duel) .trainer-formula { color: var(--uc-chalk); font-size: clamp(44px, 6vw, 84px); }
+html.uc main.trainer-container:not(.duel) .trainer-formula-task { margin-bottom: 10px; color: #CDE6D6; font-family: var(--f-ui); font-size: 16px; font-weight: 600; }
+html.uc main.trainer-container:not(.duel) .trainer-answer-form { margin: 28px 0 0; }
+html.uc main.trainer-container:not(.duel) .trainer-input-wrap { gap: 10px; }
+html.uc main.trainer-container:not(.duel) .trainer-card input.trainer-input {
+  width: 240px; height: 56px; border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px;
+  background: rgba(0, 0, 0, .18); color: var(--uc-chalk); font-size: 26px; box-shadow: none;
+}
+html.uc main.trainer-container:not(.duel) .trainer-card input.trainer-input::placeholder { color: rgba(242, 244, 238, .65); }
+html.uc main.trainer-container:not(.duel) .trainer-card input.trainer-input:focus { border-color: var(--uc-chalk); outline: 3px solid #FFD43B; outline-offset: 2px; box-shadow: none; }
+html.uc main.trainer-container:not(.duel) .trainer-card .math-kb-toggle { width: 48px; height: 48px; border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: transparent; color: var(--uc-chalk); }
+html.uc main.trainer-container:not(.duel) .trainer-card .trainer-submit-btn {
+  height: 56px; min-height: 0; padding: 0 24px; border: 0; border-radius: 8px; background: var(--uc-chalk); color: var(--uc-board);
+  font-size: 16px; font-weight: 800; box-shadow: none;
+}
+html.uc main.trainer-container:not(.duel) .trainer-card .trainer-submit-btn:hover { background: #FFFFFF; color: var(--uc-board); }
+html.uc main.trainer-container:not(.duel) .trainer-card .trainer-skip-btn:not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
+  border: 1px solid rgba(242, 244, 238, .55); border-radius: 8px; background: transparent; color: var(--uc-chalk);
+  font-size: 14px; font-weight: 700; text-decoration: none;
+}
+html.uc main.trainer-container:not(.duel) .trainer-card .trainer-skip-btn:hover { background: rgba(242, 244, 238, .12); color: var(--uc-chalk); }
+html.uc main.trainer-container:not(.duel) .trainer-input-hint { margin-top: 20px; color: #B8C4B6; font-size: 14px; }
+html.uc main.trainer-container:not(.duel) .trainer-input-hint code { color: var(--uc-chalk); }
+html.uc main.trainer-container:not(.duel) .trainer-numpad { gap: 6px; margin-top: 20px; }
+html.uc main.trainer-container:not(.duel) .numpad-key {
+  height: 46px; border: 1px solid rgba(242, 244, 238, .3); border-radius: 8px; background: rgba(0, 0, 0, .18); box-shadow: none;
+  color: var(--uc-chalk); font-family: var(--f-ui); font-size: 20px; font-weight: 700;
+}
+html.uc main.trainer-container:not(.duel) .numpad-key.op { background: rgba(242, 244, 238, .08); }
+html.uc main.trainer-container:not(.duel) .numpad-key.action { background: transparent; font-size: 16px; }
+html.uc main.trainer-container:not(.duel) .numpad-key.enter { border-color: var(--uc-chalk); background: var(--uc-chalk); color: var(--uc-board); font-size: 16px; }
+html.uc main.trainer-container:not(.duel) .trainer-feedback-card:not([hidden]) { border-radius: 8px; }
+html.uc main.trainer-container:not(.duel) .trainer-feedback-card.correct { background: rgba(169, 229, 182, .16); color: #A9E5B6; }
+
+/* Итоги спринта — окном, как окна этапа 6.2 (раздел 16). */
+html.uc #sprint-modal.trainer-modal { width: min(520px, calc(100% - 32px)); padding: 24px 28px 28px; }
+html.uc .trainer-modal .trainer-modal-subtitle { margin: 6px 0 18px; }
+html.uc .trainer-modal .sprint-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 0; }
+html.uc .trainer-modal .sprint-stat-item:not([hidden]) {
+  display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 14px 16px;
+  border: 0; border-radius: 10px; background: var(--uc-desk); color: var(--uc-ink);
+}
+html.uc .trainer-modal .sprint-stat-item.highlight { background: color-mix(in srgb, var(--uc-ok) 14%, var(--uc-sheet)); }
+html.uc .trainer-modal .sprint-stat-item.highlight .sprint-stat-num { color: var(--uc-ok); }
+html.uc .trainer-modal .sprint-stat-num { color: var(--uc-ink); font-size: 34px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+html.uc .trainer-modal .sprint-stat-label { color: var(--uc-ink-2); font-size: 14px; font-weight: 600; }
+html.uc .trainer-modal .res-mistake { border-color: var(--uc-rule-2); border-radius: 8px; font-size: 14px; }
+html.uc .trainer-modal .sprint-modal-actions { gap: 8px; margin-top: 20px; }
+html.uc .trainer-modal .sprint-modal-actions .primary-button { flex: 1 1 100%; }
+html.uc .trainer-modal .sprint-modal-actions .secondary-button:not([hidden]) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px;
+  border: 1.5px solid var(--uc-ink); border-radius: 10px; background: transparent; box-shadow: none;
+  color: var(--uc-ink); font-size: 15px; font-weight: 700; text-decoration: none;
+}
+html.uc .trainer-modal .sprint-modal-actions .secondary-button:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc .trainer-modal .sprint-modal-actions .text-button.danger { color: var(--red-ink); font-size: 14px; font-weight: 700; }
+html.uc.dark .trainer-modal .sprint-stat-item.highlight { background: color-mix(in srgb, var(--uc-ok) 20%, var(--uc-sheet)); }
+
+/* Телефон: лист во всю ширину; в главе — в столбик: условие, поля, кнопки. */
+@media (max-width: 720px) {
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-banner { grid-column: 1 / -1; padding: 10px 14px; font-size: 13px; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container .compact-drill-stats { font-size: 22px; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
+  html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container > .compact-drill-tools .list-tool-btn { height: auto; min-height: 40px; padding: 0 14px; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-item { grid-template-columns: 26px minmax(0, 1fr); gap: 8px; padding: 12px 14px 12px 10px; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-answer-wrap { grid-column: 2; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-expr { font-size: 18px; margin-bottom: 4px; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-num { font-size: 15px; line-height: 27px; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-actions { grid-column: 2; grid-row: 3; margin-left: 0; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-note { grid-row: 4; }
+  html.uc #view-list[data-uc-page] .task-compact-grid:not(.trainer-sheet-grid) .compact-drill-input { flex: 1 1 90px; width: auto; min-width: 0; }
+
+  html.uc main.trainer-container:not(.duel) { margin: 0; padding: 0 16px 32px; border-radius: 0; box-shadow: none; }
+  html.uc main.trainer-container:not(.duel) .trainer-header { margin: 0 -16px; padding: 20px 16px 18px; }
+  html.uc main.trainer-container:not(.duel) .trainer-header h1 { font-size: 28px; }
+  html.uc main.trainer-container:not(.duel) .trainer-header p { font-size: 15px; }
+  html.uc main.trainer-container:not(.duel) .trainer-view-tabs:not([hidden]) { margin-top: 18px; }
+  html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"]:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 0; }
+  html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"] > :is(*, .trainer-label) { grid-column: 1; }
+  html.uc main.trainer-container:not(.duel) .trainer-panel .trainer-label { padding-top: 0; }
+  /* Длинные названия («Куча примеров на страницу (Тренажёр)») — в две строки, а не за край. */
+  html.uc main.trainer-container:not(.duel) :is(.trainer-view-tab, .trainer-format-chip, .trainer-cat-chip, .trainer-diff-chip, .trainer-mode-chip):not([hidden]) {
+    height: auto; min-height: 34px; padding: 6px 12px; line-height: 1.25; text-align: left; white-space: normal;
+  }
+  html.uc main.trainer-container:not(.duel) .trainer-sheet-container { margin-top: 20px; }
+  html.uc main.trainer-container:not(.duel) .sheet-action-btns { width: 100%; margin-left: 0; }
+  html.uc main.trainer-container:not(.duel) .sheet-action-btns > :not([hidden]) { flex: 1 1 auto; }
+  /* Тем же видом селектора, что и общее правило: иначе вес id из :is() его перебивает. */
+  html.uc :is(#view-list[data-uc-page] #list-tasks > .task-compact-container, main.trainer-container:not(.duel) .trainer-sheet-container) > .compact-drill-banner { padding: 10px 14px; font-size: 13px; }
+  html.uc main.trainer-container:not(.duel) .sheet-banner-left { flex-basis: 100%; font-size: 13px; }
+  html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-item { padding: 10px 12px 10px 10px; }
+  html.uc main.trainer-container:not(.duel) .trainer-sheet-grid .compact-drill-expr { font-size: 22px; }
+  html.uc main.trainer-container:not(.duel) .sheet-completion-card { padding: 20px 16px; }
+  html.uc main.trainer-container:not(.duel) .trainer-arena { margin-top: 20px; }
+  html.uc main.trainer-container:not(.duel) .trainer-stat-badge:not([hidden]) { padding: 10px 14px; }
+  html.uc main.trainer-container:not(.duel) .trainer-stat-badge :is(.stat-val, .streak-val, .timer-val) { font-size: 26px; }
+  html.uc main.trainer-container:not(.duel) .trainer-card { padding: 20px 14px 18px; border-width: 5px 5px 12px; }
+  /* Здесь строка ответа — столбиком (style.css): поле во всю ширину доски. */
+  html.uc main.trainer-container:not(.duel) .trainer-card input.trainer-input { flex: none; width: 100%; height: 52px; }
+  html.uc #sprint-modal.trainer-modal { padding: 20px; }
+  html.uc .trainer-modal .sprint-stat-num { font-size: 28px; }
+}
+
+/* Панель тренажёра попроще (trainer-page.js, setupUcPanel): на виду
+   «Что тренируем» и формат, остальное — под «Настройками» со сводкой. */
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > .trainer-categories-row:not([hidden]) {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding-top: 6px;
+}
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > .trainer-categories-row > * { margin: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > .trainer-categories-row > .trainer-label {
+  flex: 0 0 100%; padding: 0 0 2px; color: var(--uc-ink); font-size: 16px; font-weight: 800;
+}
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-chip-subgroup:not([hidden]) { display: contents; }
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-sublabel { display: none; }
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-cat-chip:not([hidden]) { height: 38px; padding: 0 14px; font-size: 15px; }
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > [class$="-row"]:not(.trainer-categories-row):not([hidden]) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > [class$="-row"] > .trainer-label { padding-top: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-more-bar { padding: 12px 0 2px; border-top: 1px solid var(--uc-rule); }
+html.uc main.trainer-container:not(.duel) .trainer-more-btn {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; margin: 0; padding: 0 10px 0 8px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--uc-ink-2); font: inherit; font-size: 14px; cursor: pointer; text-align: left;
+}
+html.uc main.trainer-container:not(.duel) .trainer-more-btn:hover { background: var(--uc-desk); color: var(--uc-ink); }
+html.uc main.trainer-container:not(.duel) .trainer-more-btn::before,
+html.uc main.trainer-container:not(.duel) .trainer-more-btn::after {
+  content: ""; flex: none; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+}
+html.uc main.trainer-container:not(.duel) .trainer-more-btn::before {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E");
+}
+html.uc main.trainer-container:not(.duel) .trainer-more-btn::after {
+  width: 14px; height: 14px; transition: transform .15s;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+html.uc main.trainer-container:not(.duel) .trainer-more-btn[aria-expanded="true"]::after { transform: rotate(180deg); }
+html.uc main.trainer-container:not(.duel) .trainer-more-title { flex: none; color: var(--uc-ink); font-weight: 700; }
+html.uc main.trainer-container:not(.duel) .trainer-more-sum { min-width: 0; overflow: hidden; color: var(--uc-ink-3); text-overflow: ellipsis; white-space: nowrap; }
+html.uc main.trainer-container:not(.duel) .trainer-more-sum:not(:empty)::before { content: "· "; }
+html.uc main.trainer-container:not(.duel) .trainer-more:not([hidden]) {
+  margin: 6px 0 0; padding: 4px 18px; border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet);
+}
+html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:not([hidden]) {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr); justify-items: start; align-items: center; gap: 8px 20px;
+  margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--uc-rule); border-radius: 0; background: none;
+}
+html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:not([hidden]) ~ [class$="-row"]:not([hidden]) { border-top: 1px solid var(--uc-rule); }
+html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:first-child,
+html.uc main.trainer-container:not(.duel) .trainer-more > [hidden] + [class$="-row"] { border-top: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"] > * { grid-column: 2; min-width: 0; margin: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"] > .trainer-label { grid-column: 1; padding: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-more .trainer-view-tabs:not([hidden]) { margin: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-more-row:has(> [hidden]) { display: none; }
+/* Число примеров — только у листа: в «по одной карточке» строки нет. */
+html.uc main.trainer-container:not(.duel):has(#trainer-sheet-container[hidden]) .trainer-more-count { display: none; }
+@media (max-width: 720px) {
+  html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > [class$="-row"]:not(.trainer-categories-row):not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-cat-chip:not([hidden]) { height: 36px; padding: 0 12px; font-size: 14px; }
+  html.uc main.trainer-container:not(.duel) .trainer-more:not([hidden]) { padding: 2px 14px; }
+  html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"] > :is(*, .trainer-label) { grid-column: 1; }
+}
+
+/* ── 21 Мой прогресс (этап 6.5) ───────────────────────────────────────── */
+/* #view-progress — лист на столе, как списки этапа 6.3: путь над листом,
+   заголовок и вводный текст на листе, ниже блоки прогресса спокойными
+   карточками. Карточку профиля рисует profile.js (не трогаем — только вид):
+   на широком экране она в своей колонке справа (не липкая: после входа
+   с открытыми кодом и выбором зверя она выше окна), на узком — в конце листа.
+   Так её позднее появление (profile.js сначала спрашивает базу, есть ли
+   профили) больше не сдвигает страницу: раньше всё ниже прыгало на её
+   высоту, CLS ≈ 0,15 (1440) и 0,23 (768). Полосы — как в оглавлении
+   главной (8 px, зелёная на цвете стола), цвет раздела — sec-* из app.js. */
+html.uc main#home > #view-progress:not([hidden]) {
+  position: relative; box-sizing: border-box; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); grid-template-areas: "head head" "root side";
+  column-gap: 32px; align-items: start; align-content: start; width: auto; max-width: none;
+  margin: 52px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad)) 0;
+  padding: 0 36px 40px; border-radius: 6px;
+  background: var(--uc-sheet); color: var(--uc-ink); box-shadow: var(--uc-shadow);
+  font-variant-numeric: tabular-nums;
+}
+html.uc #view-progress > .breadcrumb {
+  position: absolute; bottom: 100%; left: 0; right: 0; display: flex; flex-wrap: nowrap; gap: 8px;
+  margin: 0; padding: 0 0 12px; overflow: hidden; border: 0; background: none;
+  font-size: 14px; color: var(--uc-ink-2); white-space: nowrap;
+}
+html.uc #view-progress > .breadcrumb > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--uc-ink); font-weight: 600; }
+html.uc #view-progress > .breadcrumb a { color: var(--uc-ink-2); text-decoration: underline; text-underline-offset: 3px; }
+html.uc #view-progress > .list-header {
+  grid-area: head; display: block; margin: 0 -36px 28px; padding: 30px 36px 24px;
+  border: 0; border-bottom: 1px solid var(--uc-rule); border-radius: 6px 6px 0 0; background: none;
+}
+html.uc #view-progress > .list-header h1 { margin: 0; max-width: none; color: var(--uc-ink); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-wrap: balance; }
+html.uc #view-progress > .list-header p { margin: 8px 0 0; max-width: 70ch; color: var(--uc-ink-2); font-family: var(--f-ui); font-size: 17px; line-height: 1.45; }
+html.uc #view-progress > #progress-root { grid-area: root; display: flex; flex-direction: column; gap: 20px; min-width: 0; margin: 0; }
+
+/* Карточки блоков: рамка, скругление, без тени. */
+html.uc #view-progress :is(.progress-card, .progress-block) {
+  box-sizing: border-box; min-width: 0; margin: 0; padding: 20px 22px 22px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc #view-progress .progress-block-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; }
+html.uc #view-progress :is(.progress-block-head h2, .progress-block > h2) {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0;
+  color: var(--uc-ink); font-size: 20px; font-weight: 800; line-height: 1.25; letter-spacing: 0;
+}
+html.uc #view-progress .progress-block > h2 { margin-bottom: 14px; }
+html.uc #view-progress .progress-block h2 small { color: var(--uc-ink-3); font-size: 14px; font-weight: 700; }
+html.uc #view-progress .progress-block-sub { margin: 0 0 14px; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc #view-progress .progress-card .progress-block-sub:last-child { margin-bottom: 0; }
+/* «Последние решения» дозаполняются из базы: держим место под строку
+   «пока ничего», чтобы блоки ниже не прыгали. */
+html.uc #view-progress #progress-recent:empty { min-height: 22.5px; }
+html.uc #view-progress .progress-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 20px; align-items: start; }
+html.uc #view-progress .progress-note { margin: 4px 0 0; padding: 16px 0 0; border-top: 1px solid var(--uc-rule); color: var(--uc-ink-3); font-size: 14px; line-height: 1.5; }
+html.uc #view-progress .progress-empty {
+  margin: 0; padding: 16px 18px; border: 1px dashed var(--uc-rule-3); border-radius: 10px; background: none;
+  color: var(--uc-ink-2); font-size: 16px; line-height: 1.5;
+}
+html.uc #view-progress .progress-empty a { color: var(--uc-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* Метка раздела перед названием темы — квадратик цветом раздела, как в оглавлении. */
+html.uc #view-progress :is(.progress-topic-title, .progress-weak-body strong, .progress-cw-topic)::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin: 0 8px 1px 0; border-radius: 3px;
+  background: var(--uc-sec, var(--uc-ink-3)); vertical-align: middle;
+}
+
+/* Плитки сверху: решено, серия, точность, время — одинаковые, без жёлтой. */
+html.uc #view-progress .progress-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html.uc #view-progress .progress-stat,
+html.uc #view-progress .progress-stat:nth-child(2) {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px 18px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc #view-progress .progress-stat .progress-stat-label { display: block; color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+/* В словаре подпись строчными (старая тема писала её капителью) — первая буква заглавная. */
+html.uc #view-progress .progress-stat .progress-stat-label::first-letter { text-transform: uppercase; }
+html.uc #view-progress .progress-stat strong { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--uc-ink); font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+html.uc #view-progress .progress-stat .progress-stat-sub { color: var(--uc-ink-3); font-size: 14px; line-height: 1.4; }
+html.uc #view-progress .progress-stat .progress-stat-sub.is-up { color: var(--uc-ok); }
+html.uc #view-progress .progress-stat .progress-stat-sub.is-down { color: #B42318; }
+html.uc.dark #view-progress .progress-stat .progress-stat-sub.is-down { color: #FF8A7A; }
+/* Серия с решением сегодня — значок огня (SVG вместо смайлика старой темы). */
+html.uc #view-progress .progress-stat.is-hot strong::after {
+  content: ""; flex: none; width: 22px; height: 22px; background: var(--uc-geo-ink);
+  -webkit-mask: var(--uc-flame) center / contain no-repeat; mask: var(--uc-flame) center / contain no-repeat;
+  --uc-flame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c.6 3.1-1 5-2.6 6.7C7.8 10.4 6 12.3 6 15a6 6 0 0 0 12 0c0-2.3-1.1-4.3-2.6-5.6.1 1.6-.5 2.9-1.6 3.6.3-3.8-.8-8.3-1.8-11z'/%3E%3C/svg%3E");
+}
+
+/* Спираль недели. */
+html.uc #view-progress .nb-spiral { padding: 24px 26px; }
+html.uc #view-progress .nb-spiral-main { gap: 24px 40px; }
+html.uc #view-progress .nb-spiral .nb-eyebrow { color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+html.uc #view-progress .nb-spiral h2 { margin: 4px 0 0; color: var(--uc-ink); font-size: 24px; font-weight: 800; }
+html.uc #view-progress .nb-spiral-n { font-size: 80px; font-weight: 800; }
+html.uc #view-progress .nb-spiral-coil { color: var(--uc-ink-2); font-size: 16px; font-weight: 700; }
+html.uc #view-progress .nb-spiral-hyp { color: var(--uc-ink-3); font-size: 15px; }
+html.uc #view-progress .nb-spiral .nb-serif { font-family: var(--uc-f-math); }
+html.uc #view-progress .nb-spiral-hyp .nb-serif { color: var(--uc-ink); font-size: 30px; }
+html.uc #view-progress :is(.nb-spiral-explain, .nb-spiral-left) { color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc #view-progress .nb-spiral-copy .nb-btn {
+  min-height: 44px; margin-top: 8px; padding: 0 18px; border: 1.5px solid var(--uc-ink); border-radius: 8px;
+  background: var(--uc-ink); color: var(--uc-sheet); font-size: 15px; font-weight: 700;
+}
+html.uc #view-progress .nb-spiral-copy .nb-btn:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); }
+html.uc #view-progress .nb-spiral-fig { max-width: 460px; }
+html.uc #view-progress .nb-spiral-lb.is-out { font-family: var(--uc-f-math); color: var(--uc-ink); }
+html.uc #view-progress .nb-spiral-section { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--uc-rule); }
+html.uc #view-progress .nb-spiral-section h3 { color: var(--uc-ink); font-size: 18px; font-weight: 800; }
+html.uc #view-progress .nb-spiral-section > p { color: var(--uc-ink-2); font-size: 15px; }
+html.uc #view-progress .nb-spiral-minis { grid-template-columns: repeat(auto-fill, minmax(140px, 180px)); }
+html.uc #view-progress .nb-spiral-mini { padding: 10px; border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); }
+html.uc #view-progress .nb-spiral-mini figcaption { color: var(--uc-ink-3); font-size: 14px; }
+html.uc #view-progress .nb-spiral-mini figcaption b { color: var(--uc-ink); }
+html.uc #view-progress .nb-spiral-day {
+  min-height: 72px; border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink);
+}
+html.uc #view-progress .nb-spiral-day .dn { font-size: 26px; font-weight: 800; }
+html.uc #view-progress .nb-spiral-day .dl { color: var(--uc-ink-2); font-size: 14px; }
+html.uc #view-progress .nb-spiral-day i { border-radius: 2px; }
+html.uc #view-progress .nb-spiral-day:hover { border-color: var(--uc-ink); background: var(--uc-desk); }
+html.uc #view-progress .nb-spiral-day.is-empty { border-style: dashed; color: var(--uc-ink-3); }
+html.uc #view-progress .nb-spiral-day.is-on { border-style: solid; border-color: var(--uc-ink); background: var(--uc-select); color: #171A21; }
+html.uc #view-progress .nb-spiral-day.is-on .dl { color: inherit; }
+html.uc #view-progress .nb-spiral-day:disabled:hover { border-color: var(--uc-rule-3); background: var(--uc-sheet); }
+html.uc #view-progress .nb-spiral-ms { gap: 14px; padding: 14px 18px; border: 1px solid var(--uc-rule-3); border-radius: 10px; background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc #view-progress .nb-spiral-ms .nb-serif { font-size: 28px; }
+html.uc #view-progress .nb-spiral-ms .mt { color: var(--uc-ink-2); font-size: 15px; }
+html.uc #view-progress .nb-spiral-ms.is-on { border-color: color-mix(in srgb, var(--uc-ok) 50%, var(--uc-rule-3)); background: color-mix(in srgb, var(--uc-ok) 10%, var(--uc-sheet)); color: var(--uc-ink); }
+/* Галочка «взято»: знак ✓ из разметки вырезает nachala-clean.js — рисуем SVG. */
+html.uc #view-progress .nb-spiral-ms .ck {
+  flex: none; width: 22px; height: 22px; margin-left: auto; overflow: hidden; background: var(--uc-ok); font-size: 0; color: transparent;
+  -webkit-mask: var(--uc-check) center / contain no-repeat; mask: var(--uc-check) center / contain no-repeat;
+  --uc-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7'/%3E%3C/svg%3E");
+}
+
+/* Активность за пять недель — одной строкой, клетки по дням. */
+html.uc #view-progress .progress-strip { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 10px; padding: 0; overflow: visible; }
+html.uc #view-progress .progress-strip-week { display: flex; flex: 0 1 auto; flex-direction: row; gap: 4px; width: auto; min-width: 0; }
+html.uc #view-progress .progress-strip .progress-day { flex: 0 1 30px; width: 30px; height: auto; min-width: 0; aspect-ratio: 1; border: 0; border-radius: 5px; }
+html.uc #view-progress :is(.progress-day.l0, .progress-legend .l0) { background: color-mix(in srgb, var(--uc-ink) 8%, var(--uc-sheet)); }
+html.uc #view-progress :is(.progress-day.l1, .progress-legend .l1) { background: color-mix(in srgb, var(--uc-ok) 28%, var(--uc-sheet)); }
+html.uc #view-progress :is(.progress-day.l2, .progress-legend .l2) { background: color-mix(in srgb, var(--uc-ok) 52%, var(--uc-sheet)); }
+html.uc #view-progress :is(.progress-day.l3, .progress-legend .l3) { background: color-mix(in srgb, var(--uc-ok) 76%, var(--uc-sheet)); }
+html.uc #view-progress :is(.progress-day.l4, .progress-legend .l4) { background: var(--uc-ok); }
+html.uc #view-progress .progress-day.is-future { background: transparent; box-shadow: inset 0 0 0 1px var(--uc-rule); }
+html.uc #view-progress .progress-legend { display: flex; align-items: center; gap: 4px; margin: 12px 0 0; color: var(--uc-ink-3); font-size: 14px; }
+html.uc #view-progress .progress-legend .progress-day { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+html.uc #view-progress .progress-streak-badge { color: var(--uc-ok); font-size: 14px; font-weight: 700; }
+
+/* Освоение по разделам: переключатель — как режимы над задачами главы. */
+html.uc #view-progress .progress-scope { display: inline-flex; gap: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--uc-desk); }
+html.uc #view-progress .progress-scope .progress-scope-btn {
+  min-height: 0; height: 34px; margin: 0; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+  color: var(--uc-ink-2); font-size: 13px; font-weight: 600;
+}
+html.uc #view-progress .progress-scope .progress-scope-btn:hover { color: var(--uc-ink); }
+html.uc #view-progress .progress-scope .progress-scope-btn.is-active { background: var(--uc-sheet); color: var(--uc-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(23, 26, 33, .15); }
+html.uc #view-progress .progress-subjects { gap: 16px; }
+html.uc #view-progress .progress-subject-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; }
+html.uc #view-progress .progress-subject-name { display: inline-flex; align-items: center; gap: 8px; color: var(--uc-sec-ink, var(--uc-ink)); font-size: 16px; font-weight: 800; }
+html.uc #view-progress .progress-subject-name::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--uc-sec, var(--uc-ink-3)); }
+html.uc #view-progress .progress-subject-count { color: var(--uc-ink-3); font-size: 14px; font-weight: 700; }
+html.uc #view-progress :is(.progress-subject-bar, .progress-bar) { display: block; height: 8px; margin: 0; overflow: hidden; border: 0; border-radius: 99px; background: var(--uc-desk); }
+html.uc #view-progress :is(.progress-subject-bar, .progress-subject-bar.is-warn, .progress-bar) i { display: block; height: 100%; border-radius: inherit; background: var(--uc-ok); }
+
+/* Строки внутри карточек: слабые места, последние решения, темы, контрольные. */
+html.uc #view-progress :is(.progress-weak, .progress-recent, .progress-topic, .progress-cw) {
+  margin: 0; padding: 12px 0; border: 0; border-top: 1px solid var(--uc-rule); background: none; color: var(--uc-ink);
+}
+html.uc #view-progress :is(.progress-weak, .progress-recent, .progress-topic, .progress-cw):first-child { padding-top: 0; border-top: 0; }
+html.uc #view-progress :is(.progress-weak, .progress-recent, .progress-topic, .progress-cw):last-child { padding-bottom: 0; }
+html.uc #view-progress .progress-weak { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+html.uc #view-progress .progress-weak-body { flex: 1 1 220px; gap: 3px; }
+html.uc #view-progress .progress-weak-body strong { color: var(--uc-ink); font-size: 16px; font-weight: 700; line-height: 1.35; }
+html.uc #view-progress .progress-weak-body small { color: var(--uc-ink-3); font-size: 14px; line-height: 1.4; }
+html.uc #view-progress :is(.progress-weak-link, .progress-cw-retry) {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+html.uc #view-progress :is(.progress-weak-link, .progress-cw-retry):hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); text-decoration: none; }
+html.uc #view-progress .progress-recent { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 14px; text-decoration: none; }
+html.uc #view-progress .progress-recent time { color: var(--uc-ink-3); font-size: 14px; }
+html.uc #view-progress .progress-recent-text { color: var(--uc-ink); font-size: 16px; line-height: 1.45; }
+html.uc #view-progress .progress-recent:hover .progress-recent-text { color: var(--uc-ink); text-decoration: underline; text-underline-offset: 3px; }
+html.uc #view-progress .progress-outcome { padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+html.uc #view-progress .progress-outcome.is-correct { background: color-mix(in srgb, var(--uc-ok) 14%, var(--uc-sheet)); color: var(--uc-ok); }
+html.uc #view-progress .progress-outcome.is-hint { background: color-mix(in srgb, #B45309 14%, var(--uc-sheet)); color: #9A4A07; }
+html.uc #view-progress .progress-outcome.is-wrong { background: color-mix(in srgb, #B42318 12%, var(--uc-sheet)); color: #B42318; }
+html.uc.dark #view-progress .progress-outcome.is-hint { background: color-mix(in srgb, #FBBF24 16%, var(--uc-sheet)); color: #FBBF24; }
+html.uc.dark #view-progress .progress-outcome.is-wrong { background: color-mix(in srgb, #FF8A7A 16%, var(--uc-sheet)); color: #FF8A7A; }
+html.uc #view-progress .progress-block .progress-list { display: flex; flex-direction: column; overflow: visible; border: 0; border-radius: 0; background: none; }
+html.uc #view-progress .progress-topic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 160px) 76px; align-items: center; gap: 16px; font-size: 16px; text-decoration: none; }
+html.uc #view-progress .progress-topic:hover { background: none; }
+html.uc #view-progress .progress-topic:hover .progress-topic-title { text-decoration: underline; text-underline-offset: 3px; }
+html.uc #view-progress .progress-topic-title { font-weight: 700; line-height: 1.35; }
+html.uc #view-progress .progress-topic-title small { margin-left: 6px; color: var(--uc-ink-3); font-size: 14px; font-weight: 600; }
+html.uc #view-progress .progress-topic-count { color: var(--uc-ink-3); font-size: 14px; font-weight: 700; text-align: right; }
+html.uc #view-progress .progress-cw { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 16px; font-size: 15px; }
+html.uc #view-progress .progress-cw-topic { color: var(--uc-ink); font-size: 16px; font-weight: 700; line-height: 1.35; text-decoration: none; }
+html.uc #view-progress .progress-cw-topic:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.uc #view-progress .progress-cw time { color: var(--uc-ink-3); font-size: 14px; }
+html.uc #view-progress .progress-cw-grade { padding: 3px 10px; border-radius: 6px; background: color-mix(in srgb, var(--uc-ok) 14%, var(--uc-sheet)); color: var(--uc-ok); font-size: 13px; font-weight: 800; }
+/* Мелкий зелёный на зелёной подложке: в светлой теме зелёный темнее — контраст не ниже 4,5. */
+html.uc:not(.dark) #view-progress :is(.progress-outcome.is-correct, .progress-cw-grade:not(.is-low)) { color: #1C6A2C; }
+html.uc #view-progress .progress-cw-grade.is-low { background: color-mix(in srgb, #B42318 12%, var(--uc-sheet)); color: #B42318; }
+html.uc.dark #view-progress .progress-cw-grade.is-low { background: color-mix(in srgb, #FF8A7A 16%, var(--uc-sheet)); color: #FF8A7A; }
+
+/* Достижения: полученные — зелёной рамкой, остальные приглушены. */
+html.uc #view-progress .progress-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+html.uc #view-progress .progress-badge {
+  position: relative; gap: 2px; padding: 14px 16px; border: 1px solid var(--uc-rule-3); border-radius: 10px;
+  background: var(--uc-sheet); color: var(--uc-ink-3); box-shadow: none; filter: none; opacity: 1;
+}
+html.uc #view-progress .progress-badge.is-earned { border-color: color-mix(in srgb, var(--uc-ok) 45%, var(--uc-rule-3)); background: color-mix(in srgb, var(--uc-ok) 7%, var(--uc-sheet)); color: var(--uc-ink); }
+html.uc #view-progress .progress-badge-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-bottom: 6px;
+  border-radius: 50%; background: var(--uc-desk); font-size: 18px; filter: grayscale(1); opacity: .6;
+}
+html.uc #view-progress .progress-badge.is-earned .progress-badge-icon { background: color-mix(in srgb, var(--uc-ok) 18%, var(--uc-sheet)); filter: none; opacity: 1; }
+html.uc #view-progress .progress-badge strong { color: var(--uc-ink-2); font-size: 15px; font-weight: 700; }
+html.uc #view-progress .progress-badge.is-earned strong { color: var(--uc-ink); }
+html.uc #view-progress .progress-badge small { color: var(--uc-ink-3); font-size: 14px; line-height: 1.4; }
+html.uc #view-progress .progress-badge-count { position: absolute; top: 14px; right: 14px; color: var(--uc-ink-3); font-size: 13px; font-weight: 700; }
+html.uc #view-progress .progress-badge.is-new { border-color: var(--uc-stat-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--uc-stat) 22%, transparent); }
+html.uc #view-progress .progress-badge-new { top: -10px; right: 12px; padding: 2px 8px; border-radius: 6px; background: var(--uc-stat); color: #FFFFFF; font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0; }
+
+/* Карточка профиля (profile.js): «Сохрани прогресс», вход по коду, а после
+   входа — ник, зверь, перенос, восстановление, напоминание. */
+html.uc #view-progress > #profile-card:not([hidden]) {
+  grid-area: side; box-sizing: border-box; min-width: 0; margin: 0; padding: 20px 22px 22px;
+  border: 1px solid var(--uc-rule-3); border-radius: 12px; background: var(--uc-sheet); color: var(--uc-ink); box-shadow: none;
+}
+html.uc #profile-card :is(.profile-join, .profile-rename, .profile-remind, .profile-error, .profile-code-box, .profile-avatar-grid)[hidden],
+html.uc #profile-card .profile-remind [hidden] { display: none; }
+html.uc #profile-card > h2 { margin: 0 0 8px; color: var(--uc-ink); font-size: 20px; font-weight: 800; line-height: 1.3; }
+html.uc #profile-card > p { margin: 0 0 14px; max-width: 70ch; color: var(--uc-ink-2); font-size: 15px; line-height: 1.5; }
+html.uc #profile-card .profile-name { color: var(--uc-ink); }
+html.uc #profile-card .profile-avatar { margin: 0 6px 0 4px; vertical-align: middle; }
+html.uc #profile-card > .profile-status { margin: 0 0 12px; color: var(--uc-ok); font-weight: 700; }
+html.uc #profile-card .profile-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 12px; }
+html.uc #profile-card :is(.profile-row .profile-nick, .profile-join label, .profile-rename label, .profile-remind .profile-nick) {
+  display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; max-width: none; color: var(--uc-ink-2); font-size: 14px; font-weight: 700;
+}
+html.uc #profile-card :is(.profile-nick > span, .profile-join label > span, .profile-rename label > span) { font-size: 14px; }
+html.uc #profile-card :is(input[type="text"], select) {
+  box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  /* background-color, не background: стрелку списка часа nachala рисует картинкой фона. */
+  background-color: var(--uc-sheet); color: var(--uc-ink); font: 600 16px var(--f-ui);
+}
+html.uc #profile-card select { width: min(180px, 100%); padding-right: 36px; }
+html.uc #profile-card :is(input[type="text"], select):focus-visible { border-color: var(--uc-ink); outline: 3px solid var(--uc-focus); outline-offset: 1px; }
+html.uc #profile-card .profile-consent { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--uc-ink); font-size: 15px; line-height: 1.45; cursor: pointer; }
+html.uc #profile-card .profile-consent input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--uc-ink); }
+html.uc #profile-card .profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 14px; }
+html.uc #profile-card :is(.primary-button, .secondary-button) {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: 8px; box-shadow: none; font-size: 15px; font-weight: 700; white-space: normal; text-align: center; transform: none;
+}
+html.uc #profile-card .primary-button { border: 1.5px solid var(--uc-ink); background: var(--uc-ink); color: var(--uc-sheet); }
+html.uc #profile-card .primary-button:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+html.uc #profile-card .secondary-button { min-height: 40px; padding: 0 14px; border: 1px solid var(--uc-rule-3); background: var(--uc-sheet); color: var(--uc-ink); font-size: 14px; }
+html.uc #profile-card .secondary-button:hover { border-color: var(--uc-ink); background: var(--uc-sheet); color: var(--uc-ink); }
+html.uc #profile-card :is(.primary-button, .secondary-button):disabled { border: 1px solid var(--uc-rule-3); background: var(--uc-desk); color: var(--uc-ink-3); cursor: not-allowed; }
+html.uc #profile-card .text-button { padding: 0; border: 0; background: none; color: var(--uc-ink); font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+html.uc #profile-card .text-button.danger { color: #B42318; }
+html.uc.dark #profile-card .text-button.danger { color: #FF8A7A; }
+html.uc #profile-card :is(.profile-join, .profile-rename):not([hidden]) { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 16px 0 0; }
+html.uc #profile-card .profile-join:not([hidden]) { padding-top: 16px; border-top: 1px solid var(--uc-rule); }
+html.uc #profile-card :is(.profile-join, .profile-rename) :is(.primary-button, .secondary-button) { min-height: 44px; }
+html.uc #profile-card .profile-note { margin: 14px 0 0; color: var(--uc-ink-3); line-height: 1.5; }
+html.uc #profile-card .profile-note a { color: var(--uc-ink); text-decoration: underline; text-underline-offset: 3px; }
+html.uc #profile-card .profile-error { margin: 12px 0 0; color: #B42318; font-size: 15px; font-weight: 600; }
+html.uc.dark #profile-card .profile-error { color: #FF8A7A; }
+html.uc #profile-card .profile-code-box { margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--uc-rule-3); border-radius: 10px; background: var(--uc-desk); color: var(--uc-ink); }
+html.uc #profile-card .profile-code-box p { margin: 0 0 6px; color: var(--uc-ink-2); font-size: 14px; }
+html.uc #profile-card .profile-code { color: var(--uc-ink); font-size: 24px; overflow-wrap: anywhere; }
+html.uc #profile-card .profile-remind:not([hidden]) { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--uc-rule); }
+html.uc #profile-card .profile-remind .profile-note { margin: 0; }
+html.uc #profile-card .profile-avatar-grid:not([hidden]) { margin-top: 12px; }
+html.uc #profile-card .duel-avatar-grid button { border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); }
+html.uc #profile-card .duel-avatar-grid button:hover { border-color: var(--uc-ink); background: var(--uc-desk); }
+html.uc #profile-card .duel-avatar-grid button[aria-pressed="true"] { border-color: var(--uc-ink); background: var(--uc-desk); box-shadow: inset 0 0 0 1px var(--uc-ink); }
+
+/* Окно шире 1100, но ещё не очень: плитки — по две в ряд. */
+@media (max-width: 1299.98px) {
+  html.uc #view-progress .progress-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1099.98px) {
+  /* Одна колонка: карточка профиля — в конце листа, после заметки «прогресс
+     хранится в этом браузере»; до загрузки её нет, и сдвигать ей нечего. */
+  html.uc main#home > #view-progress:not([hidden]) { display: flex; flex-direction: column; align-items: stretch; }
+  html.uc #view-progress > #progress-root { order: 1; }
+  html.uc #view-progress > #profile-card:not([hidden]) { order: 2; margin-top: 20px; }
+  html.uc #profile-card :is(.profile-row .profile-nick, .profile-join label, .profile-rename label) { max-width: 420px; }
+  html.uc #view-progress .progress-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  html.uc #view-progress .progress-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  /* Как глава на телефоне: лист во всю ширину, путь — его первой строкой. */
+  html.uc main#home > #view-progress:not([hidden]) { margin: 0; padding: 0 16px 32px; border-radius: 0; box-shadow: none; }
+  html.uc #view-progress > .breadcrumb { position: static; box-sizing: border-box; min-height: calc(1.5em + 20px); padding: 10px 0; font-size: 13px; line-height: 1.5; }
+  html.uc #view-progress > .list-header { margin: 0 -16px 20px; padding: 4px 16px 18px; border-radius: 0; }
+  html.uc #view-progress > .list-header h1 { font-size: 28px; }
+  html.uc #view-progress > .list-header p { font-size: 15px; }
+  html.uc #view-progress > #progress-root { gap: 16px; }
+  html.uc #view-progress :is(.progress-card, .progress-block),
+  html.uc #view-progress > #profile-card:not([hidden]) { padding: 16px; }
+  html.uc #view-progress > #profile-card:not([hidden]) { margin-top: 16px; }
+  html.uc #view-progress .progress-stats { gap: 8px; }
+  html.uc #view-progress .progress-stat,
+  html.uc #view-progress .progress-stat:nth-child(2) { padding: 12px 14px; }
+  html.uc #view-progress .progress-stat strong { font-size: 28px; }
+  html.uc #view-progress :is(.progress-block-head h2, .progress-block > h2) { font-size: 18px; }
+  html.uc #view-progress .nb-spiral { padding: 16px; }
+  html.uc #view-progress .nb-spiral-n { font-size: 64px; }
+  html.uc #view-progress .nb-spiral-days { gap: 4px; }
+  html.uc #view-progress .nb-spiral-day { min-height: 60px; padding: 6px 0; }
+  html.uc #view-progress .nb-spiral-day .dn { font-size: 20px; }
+  html.uc #view-progress .nb-spiral-day .dl { font-size: 12px; }
+  html.uc #view-progress .nb-spiral-ms { padding: 12px 14px; }
+  /* Пять недель в строку здесь не помещаются: недели — столбиками, дни — сверху вниз. */
+  html.uc #view-progress .progress-strip { gap: 6px; }
+  html.uc #view-progress .progress-strip-week { flex: none; flex-direction: column; gap: 4px; }
+  html.uc #view-progress .progress-strip .progress-day { flex: none; width: 26px; height: 26px; aspect-ratio: auto; }
+  html.uc #view-progress .progress-recent { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  html.uc #view-progress .progress-recent time { grid-row: 2; grid-column: 1; }
+  html.uc #view-progress .progress-recent-text { grid-column: 1 / -1; }
+  html.uc #view-progress .progress-outcome { grid-row: 2; grid-column: 2; justify-self: end; }
+  html.uc #view-progress .progress-topic { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  html.uc #view-progress .progress-topic .progress-bar { grid-column: 1 / -1; order: 3; }
+  html.uc #view-progress .progress-cw { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  html.uc #view-progress .progress-cw time { grid-column: 1; }
+  html.uc #view-progress .progress-cw-retry { justify-self: start; }
+  html.uc #view-progress .progress-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html.uc #view-progress .progress-badge { padding: 12px; }
+  html.uc #view-progress .progress-badge-count { top: 12px; right: 12px; }
 }

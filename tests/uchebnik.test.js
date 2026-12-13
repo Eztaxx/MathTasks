@@ -323,7 +323,7 @@ describe('«Учебник», этап 6.3: списки на листе', () =>
   });
 
   it('темы, переход по классам и группы раздела в списках — не в мосте 0,8', () => {
-    expect(css).toContain('html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#topic-control-work-slot, #list-anchors, #list-groups, #list-topics),');
+    expect(css).toContain('html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#list-anchors, #list-groups, #list-topics),');
     expect(css).toMatch(/html\.uc main#home > #view-list\[data-uc-page="list"\]:not\(\[hidden\]\) \{\s*display: block;/);
   });
 
@@ -385,5 +385,122 @@ describe('«Учебник», этап 7.1: меню шапки закрывае
       expect(read(`../${page}.html`), page).toMatch(/<script src="\/topbar-menu\.js\?v=\d{8}-\d+" defer><\/script>/);
     }
     expect(read('../public/trainer-page.js')).not.toContain("document.querySelector('.topbar-menu')");
+  });
+});
+
+describe('«Учебник», этап 6.4: контрольные и экзамен', () => {
+  const app = read('../public/app.js');
+
+  it('каталог, прохождение и карточка в главе — не в мосте 0,8', () => {
+    expect(css).toContain('html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress),');
+    expect(css).not.toMatch(/:is\(#topic-control-work-slot, #list-anchors/);
+    expect(css).toMatch(/html\.uc main#home > :is\(#view-control-work, #view-control-works\):not\(\[hidden\]\) \{/);
+    expect(css).toContain('html.uc #view-list[data-uc-page] > #topic-control-work-slot:not([hidden]) { margin: 34px 0 0; }');
+  });
+
+  it('полоса «время · Сдать» липнет под шапкой, а не под ней', () => {
+    expect(css).toMatch(/html\.uc #view-control-work > \.cw-sticky-bar:not\(\[hidden\]\) \{\s*position: sticky; top: 64px;/);
+    expect(css).toMatch(/@media \(max-width: 720px\) \{[\s\S]*html\.uc #view-control-work > \.cw-sticky-bar:not\(\[hidden\]\) \{ top: 56px;/);
+  });
+
+  it('разбор решения после сдачи — светлым по тёмному, читается', () => {
+    expect(css).toMatch(/html\.uc #view-control-work \.cw-solution-dropdown \{[^}]*background: rgba\(0, 0, 0, \.18\); color: var\(--uc-chalk\);/);
+  });
+
+  it('каталог не прыгает: карточки тем ждут составленные работы, но не дольше 1,5 с', () => {
+    const papers = app.slice(app.indexOf('async function renderCatalogPapers('), app.indexOf('async function fillCatalogPapers('));
+    expect(papers).toMatch(/finally \{\s*delete document\.querySelector\('#cw-catalog-list'\)\?\.dataset\.papersPending;/);
+    expect(papers).toMatch(/list\.dataset\.papersPending = '1';[\s\S]*setTimeout\(\(\) => \{ delete list\.dataset\.papersPending; \}, 1500\);/);
+    const show = app.slice(app.indexOf('async function showControlWorksCatalog('), app.indexOf('async function showControlWorksCatalog(') + 300);
+    expect(show).toContain('holdCatalogForPapers();');
+    // Скрывает только пометка «ждём»: без неё (старый скрипт из кэша, ошибка) карточки видны.
+    expect(css).toContain('html.uc #view-control-works > #cw-catalog-list[data-papers-pending] .cw-catalog-grid { visibility: hidden; }');
+    expect(css).not.toContain('data-papers-ready');
+  });
+});
+
+describe('«Учебник», этап 6.5: «Мой прогресс» на листе', () => {
+  const app = read('../public/app.js');
+
+  it('вид прогресса — не в мосте 0,8, а своим листом', () => {
+    expect(css).toMatch(/html\.uc main#home > :not\([^)]*#view-progress[^)]*\)/);
+    expect(css).toMatch(/html\.uc main#home > #view-progress:not\(\[hidden\]\) \{\s*position: relative; box-sizing: border-box; display: grid;/);
+  });
+
+  it('карточка профиля не сдвигает страницу: справа своей колонкой, на узком — в конце', () => {
+    expect(css).toContain('grid-template-areas: "head head" "root side";');
+    expect(css).toMatch(/html\.uc #view-progress > #profile-card:not\(\[hidden\]\) \{\s*grid-area: side;/);
+    expect(css).toContain('html.uc #view-progress > #profile-card:not([hidden]) { order: 2; margin-top: 20px; }');
+    // Последние решения дозаполняются из базы — место под строку держим заранее.
+    expect(css).toContain('html.uc #view-progress #progress-recent:empty { min-height: 22.5px; }');
+  });
+
+  it('спрятанные части карточки (profile.js) остаются спрятанными', () => {
+    expect(css).toContain('html.uc #profile-card :is(.profile-join, .profile-rename, .profile-remind, .profile-error, .profile-code-box, .profile-avatar-grid)[hidden],');
+    // Правила с display — только для видимых.
+    expect(css).not.toMatch(/html\.uc #profile-card \.profile-(join|remind|rename) \{[^}]*display:/);
+  });
+
+  it('строки прогресса помечены цветом раздела', () => {
+    const body = app.slice(app.indexOf('function progressTopicRow('), app.indexOf('/* ── Контрольные работы (Pārbaudes darbi)'));
+    expect(body).toContain('class="progress-topic sec-${ucSection(row.topic)}"');
+    expect(body).toContain("const sec = row.subject ? ` sec-${UC_SECTIONS[row.subject.slug] || 'alg'}` : '';");
+    expect(body).toContain('class="progress-weak sec-${ucSection(row.topic)}"');
+    expect(body).toContain('class="progress-cw sec-${ucSection(topic)}"');
+    // Без флага у sec-* правил нет: старый вид не меняется.
+    expect(nachala).not.toMatch(/\.sec-(alg|geo|stat)\b/);
+  });
+});
+
+describe('«Учебник», этап 7.2: тренажёр главы и страница /trainer', () => {
+  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
+
+  it('оба места вышли из моста 0,8, дуэль осталась в нём', () => {
+    expect(bridgeBlock).not.toContain('.task-compact-container');
+    expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.trainer-container\) \{/);
+    // У дуэли тот же main.trainer-container — её возвращает отдельная строка моста (этап 7.4).
+    expect(bridgeBlock).toContain('html.uc body > main.trainer-container.duel,');
+    expect(read('../duel.html')).toContain('<main class="trainer-container duel">');
+    expect(read('../trainer.html')).toContain('<main class="trainer-container">');
+  });
+
+  it('правила страницы /trainer не задевают дуэль', () => {
+    const own = selectors(css.slice(css.indexOf('/* ── 20 Тренажёр')));
+    const trainer = own.filter(s => s.includes('trainer-container'));
+    expect(trainer.length).toBeGreaterThan(40);
+    for (const s of trainer) expect(s, s).toMatch(/main\.trainer-container:not\(\.duel\)/);
+  });
+
+  it('правила сетки главы не задевают сетку /trainer', () => {
+    const own = selectors(css.slice(css.indexOf('/* ── 20 Тренажёр')));
+    for (const s of own.filter(x => x.includes('.task-compact-grid') && !x.includes('trainer-container'))) {
+      expect(s, s).toMatch(/\.task-compact-grid:not\(\.trainer-sheet-grid\)/);
+    }
+  });
+});
+
+describe('«Учебник», этап 7.2: панель тренажёра попроще', () => {
+  const page = read('../public/trainer-page.js');
+  const body = page.slice(page.indexOf('function setupUcPanel('));
+
+  it('только с флагом: без него панель прежняя', () => {
+    expect(page).toContain('setupUcPanel();');
+    expect(body).toMatch(/^function setupUcPanel\(\) \{\s*if \(!document\.documentElement\.classList\.contains\('uc'\)\) return;/);
+  });
+
+  it('школа, сложность и число примеров — под «Настройками», переносятся с обработчиками', () => {
+    for (const sel of ["'#trainer-school-group'", "'#trainer-diff-row'", "'.sheet-count-group'"]) expect(body).toContain(`document.querySelector(${sel})`);
+    expect(body).toContain("btn.setAttribute('aria-controls', 'trainer-more');");
+    // Строки настроек — классом на «-row», на нём держится их сетка.
+    expect(body).toContain('row.className = `${cls} trainer-more-row`;');
+    expect(css).toContain('html.uc main.trainer-container:not(.duel):has(#trainer-sheet-container[hidden]) .trainer-more-count { display: none; }');
+  });
+
+  it('новые подписи — на двух языках, скрипт и словарь с новой версией', () => {
+    for (const key of ['trainer_more', 'trainer_what_label', 'trainer_view_sheet_short', 'trainer_view_card_short', 'school_label']) {
+      for (const lang of ['lv', 'ru']) expect(i18n.TRANSLATIONS[lang][key], `${lang}.${key}`).toBeTruthy();
+    }
+    expect(read('../trainer.html')).toContain('/trainer-page.js?v=20261213-1');
+    for (const p of ['index', 'trainer', 'exams', 'mock-exams', 'duel', 'plotter']) expect(read(`../${p}.html`), p).toContain('/i18n.js?v=20261213-1');
   });
 });
