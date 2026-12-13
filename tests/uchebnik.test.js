@@ -658,3 +658,45 @@ describe('«Учебник», этап 7.4: дуэль', () => {
     for (const id of ['duel-random', 'duel-friend', 'duel-daily-start', 'duel-solo-start']) expect(own, id).toMatch(new RegExp(`#${id} \\{\\s*--m: `));
   });
 });
+
+describe('«Учебник», этап 7.5: /plotter', () => {
+  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
+  const from25 = css.slice(css.indexOf('/* ── 25 Построитель графиков /plotter'));
+  const next25 = from25.slice(1).search(/\n\/\* ── \d/) + 1;
+  const own = next25 < 1 ? from25 : from25.slice(0, next25);
+  const page = read('../plotter.html');
+  const engine = read('../public/plotter.js');
+
+  it('main.plot-main вышел из моста 0,8', () => {
+    expect(page).toContain('<main class="plot-main">');
+    const body = bridgeBlock.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/)[1];
+    expect(body.split(',').map(x => x.trim())).toContain('main.plot-main');
+    expect(bridgeBlock).toContain('Этап 7.5 — /plotter');
+  });
+
+  it('раздел 25 есть, все его правила — под html.uc и только для страницы графика', () => {
+    expect(css).toContain('/* ── 25 Построитель графиков /plotter (этап 7.5)');
+    const sels = selectors(own);
+    expect(sels.length).toBeGreaterThan(30);
+    for (const s of sels) {
+      expect(s, s).toMatch(/^html\.uc[ .:]/);
+      expect(s, s).toMatch(/main\.plot-main|#plot-copy-link/);
+    }
+    // Окно графика на главной (.plotter-dialog) раздел не задевает.
+    expect(own).not.toContain('plotter-dialog');
+  });
+
+  it('лист на столе, холст в рамке 8 px, «во весь экран» — без полей и тени', () => {
+    expect(own).toMatch(/html\.uc main\.plot-main \{[^}]*background: var\(--uc-sheet\);[^}]*box-shadow: var\(--uc-shadow\);/);
+    expect(own).toMatch(/html\.uc main\.plot-main \.plot-stage \{[^}]*border: 1px solid var\(--uc-rule-2\); border-radius: 8px;/);
+    expect(own).toMatch(/html\.uc main\.plot-main:is\(:fullscreen, \.is-fullscreen\) \{[^}]*margin: 0;[^}]*box-shadow: none;/);
+    // Высоту холсту даёт растяжение листа: min-height холста раздел не задаёт (иначе «во весь экран» вылезет).
+    expect(own).not.toMatch(/\.plot-stage \{[^}]*min-height/);
+    expect(own).not.toMatch(/var\(--yellow\)|var\(--on-yellow\)/);
+  });
+
+  it('попадание мыши: движок переводит экран в вёрстку через отношение размеров, без zoom-констант', () => {
+    expect(engine).toContain('const screenScale = rect => (canvas.offsetWidth && rect.width ? canvas.offsetWidth / rect.width : 1);');
+    expect(engine).not.toMatch(/\b0\.8\b/);
+  });
+});

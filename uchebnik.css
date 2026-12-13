@@ -122,10 +122,11 @@ html.uc.dark, html.uc.dark body {
    (#view-privacy) и «Задача на весах» под доской — раздел 24.
    Этап 7.3: /exams и /mock-exams — их main.exams-main и подвал
    .admin-footer (он есть только у этих двух страниц) — раздел 22.
-   Этап 7.4: дуэль /duel — раздел 23. */
+   Этап 7.4: дуэль /duel — раздел 23. Этап 7.5 — /plotter (main.plot-main):
+   раздел 25. */
 html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress, #view-about, #view-privacy),
 html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#list-anchors, #list-groups, #list-topics),
-html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog, main.exams-main, .admin-footer, main.trainer-container) {
+html.uc body > :not(main#home, .admin-topbar, .sidebar, .sidebar-scrim, script, noscript, .uc-skip, .math-kb, #formulas-drawer-tab, #formulas-drawer, #toast-notice, #lightbox-dialog, #nb-start, dialog, main.plot-main, main.exams-main, .admin-footer, main.trainer-container) {
   zoom: .8;
   --nb-zoom: .8;
   --nb-page: calc(var(--uc-page) / .8);
@@ -3872,4 +3873,115 @@ html.uc .nb-footer-nav :is(a, button):hover { text-decoration: underline; text-u
   /* «Мой прогресс»: карточка профиля (ник, кнопки) на бумаге не нужна; плитки не рвутся между страницами. */
   html.uc #view-progress > #profile-card { display: none !important; }
   html.uc #view-progress :is(.progress-stat, .progress-badge) { break-inside: avoid; }
+}
+
+
+/* ── 25 Построитель графиков /plotter (этап 7.5) ──────────────────────── */
+/* Страница /plotter вышла из моста 0,8 и нарисована в масштабе 1: рабочее
+   поле на листе (на столе, как /trainer и /exams), лист тянется до низа
+   экрана, холст внутри — тоже. Поле формулы, «Построить», примеры и кнопки
+   масштаба — как в окне графика на главной (раздел 16): поле 48 px, примеры
+   рамкой, кнопки масштаба 40 px с тёмной рамкой.
+   Холст — в рамке со скруглением 8 px, фокус с клавиатуры обводит рамку
+   холста (у самого холста обводку срезал бы overflow: hidden). Попадание
+   мыши (колесо, перетаскивание, подсказка с координатами) plotter.js
+   считает через отношение размера холста на экране к размеру в вёрстке —
+   при масштабе 1 оно просто равно 1, движок не тронут. «Во весь экран» —
+   лист без полей и тени на весь экран. Телефон: лист во всю ширину, без
+   стола по бокам, как /trainer. */
+html.uc main.plot-main {
+  box-sizing: border-box; width: auto; max-width: none; gap: 16px;
+  margin: 24px max(var(--uc-pad), (100% - var(--uc-page)) / 2 + var(--uc-pad));
+  padding: 24px 28px 20px;
+  background: var(--uc-sheet); color: var(--uc-ink);
+  border-radius: 6px; box-shadow: var(--uc-shadow);
+}
+html.uc main.plot-main :is(.plot-bar, .plot-presets, .plot-foot) { margin: 0; }
+
+/* Формула: «y =», поле, клавиатура формул, «Построить», легенда. */
+html.uc main.plot-main .plot-bar { gap: 10px 12px; }
+html.uc main.plot-main .plot-expr {
+  flex: 1 1 320px; min-width: 0; height: 48px; padding: 0 14px;
+  border: 1px solid var(--uc-rule-3); border-radius: 8px; background: var(--uc-sheet); color: var(--uc-ink);
+  font-family: var(--f-ui); font-size: 18px; font-weight: 600; box-shadow: none;
+}
+html.uc main.plot-main .plot-expr:focus { border-color: var(--uc-ink); outline: 3px solid var(--uc-focus); outline-offset: 1px; box-shadow: none; }
+/* Кнопку клавиатуры math-keyboard.js ставит за полем после загрузки — место
+   под неё (48 + промежуток) держим заранее, иначе «Построить» сдвигается. */
+html.uc main.plot-main .plot-expr:not(.math-kb-host) { margin-right: 60px; }
+html.uc main.plot-main .plot-bar > .math-kb-toggle {
+  width: 48px; height: 48px; border: 1px solid var(--uc-rule-3); border-radius: 8px; background: transparent; color: var(--uc-ink);
+}
+html.uc main.plot-main .plot-bar > .math-kb-toggle:hover { border-color: var(--uc-ink); }
+html.uc main.plot-main .plot-bar > .primary-button {
+  min-height: 48px; height: auto; padding: 0 22px; border: 1.5px solid var(--uc-ink); border-radius: 10px;
+  background: var(--uc-ink); color: var(--uc-sheet); font-family: var(--f-ui); font-size: 16px; font-weight: 700;
+  box-shadow: none; transform: none;
+}
+html.uc main.plot-main .plot-bar > .primary-button:hover { border-color: var(--uc-ink-2); background: var(--uc-ink-2); color: var(--uc-sheet); }
+html.uc main.plot-main .plot-legend { gap: 6px 16px; color: var(--uc-ink-2); }
+html.uc main.plot-main .plot-legend-item { gap: 8px; color: var(--uc-ink-2); font-size: 15px; }
+html.uc main.plot-main .plot-legend-item i { width: 14px; height: 3px; border-radius: 2px; }
+html.uc main.plot-main :is(.plot-legend-item.is-bad, .plot-legend-error) { color: #B42318; }
+html.uc.dark main.plot-main :is(.plot-legend-item.is-bad, .plot-legend-error) { color: #FF8A7A; }
+html.uc main.plot-main .plot-legend-error { font-family: var(--f-ui); font-size: 14px; font-weight: 700; }
+
+/* Примеры — рамкой, как в окне графика. */
+html.uc main.plot-main .plot-presets { gap: 8px; }
+html.uc main.plot-main .plotter-presets-label {
+  margin-right: 4px; color: var(--uc-ink-2); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+html.uc main.plot-main .plotter-chip {
+  min-height: 38px; padding: 0 12px; border: 1px solid var(--uc-rule-3); border-radius: 8px;
+  background: transparent; color: var(--uc-ink); font-size: 16px; box-shadow: none;
+}
+html.uc main.plot-main .plotter-chip:hover { border-color: var(--uc-ink); background: transparent; color: var(--uc-ink); }
+
+/* Холст в рамке; подсказка с координатами и кнопки масштаба — поверх. */
+html.uc main.plot-main .plot-stage {
+  border: 1px solid var(--uc-rule-2); border-radius: 8px; background: var(--uc-sheet); box-shadow: none;
+}
+/* Без :has() (старые браузеры) обводка остаётся у самого холста. */
+@supports selector(:has(*)) {
+  html.uc main.plot-main #plot-canvas:focus-visible { outline: none; }
+  html.uc main.plot-main .plot-stage:has(> #plot-canvas:focus-visible) { outline: 3px solid var(--uc-focus); outline-offset: 2px; }
+}
+html.uc main.plot-main .plot-readout {
+  left: 12px; bottom: 12px; padding: 5px 10px; border: 1px solid var(--uc-rule-2); border-radius: 6px;
+  background: color-mix(in srgb, var(--uc-sheet) 92%, transparent); color: var(--uc-ink);
+  font-family: var(--f-ui); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+  /* Справа кнопки масштаба (4 × 40 + 3 × 6 + 12): в узкой сцене подсказка
+     переносится, а не уходит под них. */
+  max-width: calc(100% - 214px);
+}
+html.uc main.plot-main .plot-zoom { right: 12px; bottom: 12px; gap: 6px; }
+html.uc main.plot-main .plot-zoom button {
+  width: 40px; height: 40px; padding: 0; border: 1.5px solid var(--uc-ink); border-radius: 8px;
+  background: var(--uc-sheet); color: var(--uc-ink); font-family: var(--f-ui); font-size: 18px; font-weight: 700; box-shadow: none;
+}
+html.uc main.plot-main .plot-zoom button:hover { background: var(--uc-desk); }
+html.uc main.plot-main #plot-zoom-reset { font-size: 14px; }
+
+/* Под холстом: корни и подсказка — строками. Корни приходят после первой
+   отрисовки: строка под них стоит сразу, и холст не сжимается. */
+html.uc main.plot-main .plot-foot { flex-direction: column; align-items: flex-start; gap: 2px; color: var(--uc-ink-2); font-size: 14px; line-height: 1.45; }
+html.uc main.plot-main .plot-roots { display: block; min-height: 22px; color: var(--uc-ink); font-size: 15px; font-weight: 600; }
+html.uc main.plot-main .plot-hint { flex: none; min-width: 0; color: var(--uc-ink-2); font-size: 14px; }
+/* «Скопировать ссылку» в шапке: «скопировано» — зелёным «Учебника». */
+html.uc #plot-copy-link.is-done { border-color: var(--uc-ok); color: var(--uc-ok); }
+
+/* Во весь экран: лист на весь экран, без полей, скругления и тени. */
+html.uc main.plot-main:is(:fullscreen, .is-fullscreen) {
+  margin: 0; padding: 16px clamp(16px, 2.5vw, 28px); border-radius: 0; box-shadow: none; background: var(--uc-sheet);
+}
+
+@media (max-width: 640px) {
+  html.uc main.plot-main { margin: 0; padding: 16px 16px 20px; gap: 12px; border-radius: 0; box-shadow: none; }
+  html.uc main.plot-main:is(:fullscreen, .is-fullscreen) { padding: 12px; }
+  html.uc main.plot-main .plot-bar { gap: 10px; }
+  html.uc main.plot-main .plot-expr:not(.math-kb-host) { margin-right: 58px; }
+  html.uc main.plot-main .plot-expr { flex: 1 1 160px; font-size: 17px; }
+  html.uc main.plot-main .plot-presets { gap: 6px; }
+  html.uc main.plot-main .plotter-presets-label { flex-basis: 100%; }
+  html.uc main.plot-main .plotter-chip { padding: 0 10px; font-size: 15px; }
 }
