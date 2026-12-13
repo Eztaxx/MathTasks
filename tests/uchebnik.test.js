@@ -496,6 +496,14 @@ describe('«Учебник», этап 7.2: панель тренажёра по
     expect(css).toContain('html.uc main.trainer-container:not(.duel):has(#trainer-sheet-container[hidden]) .trainer-more-count { display: none; }');
   });
 
+  it('до запуска скрипта панель уже в итоговом виде — не прыгает', () => {
+    expect(css).toContain('html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row { order: -1; }');
+    expect(css).toMatch(/html\.uc main\.trainer-container:not\(\.duel\) > #trainer-school-group,\s*html\.uc main\.trainer-container:not\(\.duel\) \.trainer-panel > #trainer-diff-row,\s*html\.uc main\.trainer-container:not\(\.duel\) \.sheet-controls-bar > \.sheet-count-group \{ display: none; \}/);
+    expect(css).toContain('.trainer-panel:not(.is-uc-simple)::after { content: ""; display: block; height: 51px; }');
+    // Стили простой панели не ждут класса от скрипта.
+    expect(css).not.toMatch(/\.trainer-panel\.is-uc-simple/);
+  });
+
   it('новые подписи — на двух языках, скрипт и словарь с новой версией', () => {
     for (const key of ['trainer_more', 'trainer_what_label', 'trainer_view_sheet_short', 'trainer_view_card_short', 'school_label']) {
       for (const lang of ['lv', 'ru']) expect(i18n.TRANSLATIONS[lang][key], `${lang}.${key}`).toBeTruthy();

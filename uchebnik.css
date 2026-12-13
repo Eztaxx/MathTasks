@@ -1627,7 +1627,9 @@ html.uc .admin-topbar .topbar-menu-panel a[aria-current="page"] { background: va
 /* Переключатель тренажёров — своей строкой: по-латышски до 724 px он не помещался рядом. */
 @media (max-width: 760px) {
   html.uc .admin-topbar .trainer-switch { order: 9; flex: 1 1 100%; margin: 0 0 4px; overflow-x: auto; scrollbar-width: none; }
-  html.uc .admin-topbar .trainer-switch-link { flex: 1 0 auto; justify-content: center; }
+  html.uc .admin-topbar .trainer-switch-link { flex: 1 0 auto; justify-content: center; white-space: nowrap; }
+  /* Высота ряда — не от шрифта: Golos приходит позже и шире, «Выражения» переносилось (CLS 0,2 на 360). */
+  html.uc .admin-topbar .trainer-switch { flex-wrap: nowrap; }
 }
 @media (max-width: 760px) and (min-width: 720.02px) {
   html.uc .admin-topbar { padding-top: 8px; padding-bottom: 8px; }
@@ -2338,18 +2340,18 @@ html.uc.dark .trainer-modal .sprint-stat-item.highlight { background: color-mix(
 
 /* Панель тренажёра попроще (trainer-page.js, setupUcPanel): на виду
    «Что тренируем» и формат, остальное — под «Настройками» со сводкой. */
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > .trainer-categories-row:not([hidden]) {
+html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding-top: 6px;
 }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > .trainer-categories-row > * { margin: 0; }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > .trainer-categories-row > .trainer-label {
+html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row > * { margin: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row > .trainer-label {
   flex: 0 0 100%; padding: 0 0 2px; color: var(--uc-ink); font-size: 16px; font-weight: 800;
 }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-chip-subgroup:not([hidden]) { display: contents; }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-sublabel { display: none; }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-cat-chip:not([hidden]) { height: 38px; padding: 0 14px; font-size: 15px; }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > [class$="-row"]:not(.trainer-categories-row):not([hidden]) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
-html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > [class$="-row"] > .trainer-label { padding-top: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-panel .trainer-chip-subgroup:not([hidden]) { display: contents; }
+html.uc main.trainer-container:not(.duel) .trainer-panel .trainer-sublabel { display: none; }
+html.uc main.trainer-container:not(.duel) .trainer-panel .trainer-cat-chip:not([hidden]) { height: 38px; padding: 0 14px; font-size: 15px; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"]:not(.trainer-categories-row):not([hidden]) { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"] > .trainer-label { padding-top: 0; }
 html.uc main.trainer-container:not(.duel) .trainer-more-bar { padding: 12px 0 2px; border-top: 1px solid var(--uc-rule); }
 html.uc main.trainer-container:not(.duel) .trainer-more-btn {
   display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; margin: 0; padding: 0 10px 0 8px;
@@ -2381,16 +2383,38 @@ html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:not([h
 }
 html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:not([hidden]) ~ [class$="-row"]:not([hidden]) { border-top: 1px solid var(--uc-rule); }
 html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:first-child,
-html.uc main.trainer-container:not(.duel) .trainer-more > [hidden] + [class$="-row"] { border-top: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-more > :is([hidden], .trainer-more-row:has(> [hidden])) + [class$="-row"] { border-top: 0; }
 html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"] > * { grid-column: 2; min-width: 0; margin: 0; }
 html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"] > .trainer-label { grid-column: 1; padding: 0; }
 html.uc main.trainer-container:not(.duel) .trainer-more .trainer-view-tabs:not([hidden]) { margin: 0; }
-html.uc main.trainer-container:not(.duel) .trainer-more-row:has(> [hidden]) { display: none; }
+/* Школа в «Выражениях» скрыта (у них нет тем средней школы) — строка тоже. */
+html.uc main.trainer-container:not(.duel) .trainer-more > .trainer-more-row:has(> [hidden]) { display: none; }
+/* До запуска trainer-page.js страница уже нарисована: без этого панель
+   перестраивалась на глазах (сдвиг вёрстки 0,18). Поэтому сразу — в итоговом
+   виде: «Что тренируем» первым, школа, сложность и число примеров спрятаны
+   (скрипт перенесёт их под «Настройки»), место под строку «Настройки» держим. */
+html.uc main.trainer-container:not(.duel) .trainer-panel { display: flex; flex-direction: column; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row { order: -1; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row { border-top: 0; }
+html.uc main.trainer-container:not(.duel) .trainer-panel > #trainer-format-row:not([hidden]) { border-top: 1px solid var(--uc-rule); }
+html.uc main.trainer-container:not(.duel) > #trainer-school-group,
+html.uc main.trainer-container:not(.duel) .trainer-panel > #trainer-diff-row,
+html.uc main.trainer-container:not(.duel) .sheet-controls-bar > .sheet-count-group { display: none; }
+html.uc main.trainer-container:not(.duel) .trainer-panel:not(.is-uc-simple)::after { content: ""; display: block; height: 51px; }
+/* Длинные подписи формата скрипт заменит короткими — до этого не даём им переносить ряд. */
+html.uc main.trainer-container:not(.duel) .trainer-panel:not(.is-uc-simple) #trainer-format-row .trainer-chip-group { flex-wrap: nowrap; overflow: hidden; }
 /* Число примеров — только у листа: в «по одной карточке» строки нет. */
 html.uc main.trainer-container:not(.duel):has(#trainer-sheet-container[hidden]) .trainer-more-count { display: none; }
 @media (max-width: 720px) {
-  html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple > [class$="-row"]:not(.trainer-categories-row):not([hidden]) { grid-template-columns: minmax(0, 1fr); }
-  html.uc main.trainer-container:not(.duel) .trainer-panel.is-uc-simple .trainer-cat-chip:not([hidden]) { height: 36px; padding: 0 12px; font-size: 14px; }
+  html.uc main.trainer-container:not(.duel) .trainer-panel > [class$="-row"]:not(.trainer-categories-row):not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  html.uc main.trainer-container:not(.duel) .trainer-panel .trainer-cat-chip:not([hidden]) { height: 36px; padding: 0 12px; font-size: 14px; }
+  /* Группы кнопок — одной строкой с прокруткой вбок: высота ряда не зависит
+     от шрифта (Golos приходит позже и шире запасного — ряд переносился, CLS 0,1). */
+  html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row .trainer-chip-group:not([hidden]) {
+    flex-wrap: nowrap; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row .trainer-chip-group::-webkit-scrollbar { display: none; }
+  html.uc main.trainer-container:not(.duel) .trainer-panel > .trainer-categories-row .trainer-cat-chip:not([hidden]) { flex: none; }
   html.uc main.trainer-container:not(.duel) .trainer-more:not([hidden]) { padding: 2px 14px; }
   html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"]:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
   html.uc main.trainer-container:not(.duel) .trainer-more > [class$="-row"] > :is(*, .trainer-label) { grid-column: 1; }
