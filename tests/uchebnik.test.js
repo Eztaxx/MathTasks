@@ -228,7 +228,7 @@ describe('«Учебник»: глава', () => {
     expect(html).toMatch(/fonts\.googleapis\.com\/css2\?[^"]*family=STIX\+Two\+Text/);
   });
 
-  it('тренажёр главы остаётся в мосте масштаба (он общий по виду с /trainer)', () => {
+  it('тренажёр главы оформлен вместе с /trainer (он общий по виду)', () => {
     expect(css).toContain('html.uc #view-list[data-uc-page] #list-tasks > .task-compact-container,');
   });
 });
@@ -290,14 +290,6 @@ describe('«Учебник»: правки приёмки', () => {
 });
 
 describe('«Учебник», этап 6.1: клавиатура, шпаргалка, уведомление, чертёж', () => {
-  it('выходят из моста масштаба 0,8', () => {
-    const bridge = css.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/);
-    expect(bridge, 'правило моста для body').toBeTruthy();
-    for (const part of ['.uc-skip', '.math-kb', '#formulas-drawer-tab', '#formulas-drawer', '#toast-notice', '#lightbox-dialog']) {
-      expect(bridge[1].split(',').map(s => s.trim()), part).toContain(part);
-    }
-  });
-
   it('отступ под клавиатурой — её настоящая высота, без поправки на 0,8', () => {
     expect(css).not.toMatch(/math-kb-open \{ padding-bottom: calc\(var\(--math-kb-h, 260px\) \* \.8\)/);
   });
@@ -310,12 +302,8 @@ describe('«Учебник», этап 6.1: клавиатура, шпаргал
 });
 
 describe('«Учебник», этап 6.2: окна и первый заход', () => {
-  it('окна и экран выбора класса выходят из моста, лист печати остаётся в 0,8', () => {
-    const bridge = css.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/);
-    const parts = bridge[1].split(',').map(s => s.trim());
-    expect(parts).toContain('#nb-start');
-    expect(parts).toContain('dialog');
-    expect(parts).not.toContain('#print-sheet');
+  it('лист печати остаётся в 0,8', () => {
+    expect(css).toMatch(/html\.uc #print-sheet \{\s*zoom: \.8;/);
   });
 
   it('классы на экране выбора — тех же цветов, что закладки на главной', () => {
@@ -342,8 +330,7 @@ describe('«Учебник», этап 6.3: списки на листе', () =>
     expect(css).toContain('#view-list:is([data-uc-page="topic"], [data-uc-page="list"]) #list-tasks');
   });
 
-  it('темы, переход по классам и группы раздела в списках — не в мосте 0,8', () => {
-    expect(css).toContain('html.uc #view-list[data-uc-page]:not([data-uc-page="list"]) > :is(#list-anchors, #list-groups, #list-topics),');
+  it('список — своим листом', () => {
     expect(css).toMatch(/html\.uc main#home > #view-list\[data-uc-page="list"\]:not\(\[hidden\]\) \{\s*display: block;/);
   });
 
@@ -389,9 +376,8 @@ describe('«Учебник», этап 7.1: шапка отдельных стр
     }
   });
 
-  it('без флага вкладки и меню скрыты, мост масштаба не трогает шапку', () => {
+  it('без флага вкладки и меню скрыты', () => {
     expect(nachala).toMatch(/\.admin-topbar :is\(\.uc-page-tabs, \.uc-page-menu\) \{ display: none; \}/);
-    expect(uc).toMatch(/html\.uc body > :not\(main#home, \.admin-topbar,/);
     expect(uc).toMatch(/html\.uc \.admin-topbar \.uc-page-tabs \{ display: flex;/);
     expect(uc).toMatch(/@media \(max-width: 1240px\) \{\s*html\.uc \.admin-topbar :is\(\.uc-page-tabs, a\.nav-btn-link\) \{ display: none; \}/);
   });
@@ -411,8 +397,7 @@ describe('«Учебник», этап 7.1: меню шапки закрывае
 describe('«Учебник», этап 6.4: контрольные и экзамен', () => {
   const app = read('../public/app.js');
 
-  it('каталог, прохождение и карточка в главе — не в мосте 0,8', () => {
-    expect(css).toMatch(/html\.uc main#home > :not\(\.nb-header, \.nb-footer, #view-home, #view-list\[data-uc-page\], #view-control-work, #view-control-works, #view-progress[,)]/);
+  it('каталог, прохождение и карточка в главе — своим листом', () => {
     expect(css).not.toMatch(/:is\(#topic-control-work-slot, #list-anchors/);
     expect(css).toMatch(/html\.uc main#home > :is\(#view-control-work, #view-control-works\):not\(\[hidden\]\) \{/);
     expect(css).toContain('html.uc #view-list[data-uc-page] > #topic-control-work-slot:not([hidden]) { margin: 34px 0 0; }');
@@ -442,8 +427,7 @@ describe('«Учебник», этап 6.4: контрольные и экзам
 describe('«Учебник», этап 6.5: «Мой прогресс» на листе', () => {
   const app = read('../public/app.js');
 
-  it('вид прогресса — не в мосте 0,8, а своим листом', () => {
-    expect(css).toMatch(/html\.uc main#home > :not\([^)]*#view-progress[^)]*\)/);
+  it('вид прогресса — своим листом', () => {
     expect(css).toMatch(/html\.uc main#home > #view-progress:not\(\[hidden\]\) \{\s*position: relative; box-sizing: border-box; display: grid;/);
   });
 
@@ -473,19 +457,14 @@ describe('«Учебник», этап 6.5: «Мой прогресс» на л�
 });
 
 describe('«Учебник», этап 7.2: тренажёр главы и страница /trainer', () => {
-  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
 
-  it('оба места вышли из моста 0,8', () => {
-    expect(bridgeBlock).not.toContain('.task-compact-container');
-    expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.trainer-container\) \{/);
-    // Дуэль (тот же main.trainer-container) была в мосте отдельной строкой до этапа 7.4.
+  it('/trainer и дуэль — один main.trainer-container, их разводит класс .duel', () => {
     expect(read('../duel.html')).toContain('<main class="trainer-container duel">');
     expect(read('../trainer.html')).toContain('<main class="trainer-container">');
   });
 
   it('правила страницы /trainer не задевают дуэль, правила дуэли — /trainer (во всём файле)', () => {
-    // Кроме моста: там main.trainer-container — в списке исключений body > :not(…).
-    const all = selectors(css).filter(s => /main\.trainer-container/.test(s) && !s.startsWith('html.uc body > :not('));
+    const all = selectors(css).filter(s => /main\.trainer-container/.test(s));
     expect(all.filter(s => s.includes(':not(.duel)')).length).toBeGreaterThan(40);
     for (const s of all) expect(s, s).toMatch(/main\.trainer-container(:not\(\.duel\)|\.duel\b)/);
   });
@@ -533,19 +512,17 @@ describe('«Учебник», этап 7.2: панель тренажёра по
 });
 
 describe('«Учебник», этап 7.3: /exams и /mock-exams на листе', () => {
-  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
   const from22 = css.slice(css.indexOf('/* ── 22 Экзамены и пробные экзамены'));
   const next22 = from22.slice(1).search(/\n\/\* ── \d/) + 1;
   const own = next22 < 1 ? from22 : from22.slice(0, next22);
 
-  it('main страниц экзаменов и их подвал вышли из моста 0,8', () => {
-    expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.exams-main, \.admin-footer, main\.trainer-container\) \{/);
+  it('main страниц экзаменов и их подвал — только на этих двух страницах', () => {
     for (const page of ['exams', 'mock-exams']) {
       const src = read(`../${page}.html`);
       expect(src, page).toContain('<main class="exams-main">');
       expect(src, page).toContain('<footer class="admin-footer"');
     }
-    // Подвал .admin-footer есть только у этих двух страниц — правило моста не задевает другие.
+    // Подвал .admin-footer есть только у этих двух страниц — правила раздела 22 не задевают другие.
     for (const page of ['index', 'trainer', 'duel', 'plotter']) expect(read(`../${page}.html`), page).not.toContain('admin-footer');
   });
 
@@ -576,18 +553,10 @@ describe('«Учебник», этап 7.3: /exams и /mock-exams на лист�
 });
 
 describe('«Учебник», этап 6.6: «О сайте», конфиденциальность, весы, подвал, печать', () => {
-  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
   const from24 = css.slice(css.indexOf('/* ── 24 О сайте, подвал, печать'));
   const next24 = from24.slice(1).search(/\n\/\* ── \d/) + 1;
   const own = next24 < 1 ? from24 : from24.slice(0, next24);
   const print = own.slice(own.indexOf('@media print {'));
-
-  it('«О сайте», конфиденциальность и весы вышли из моста 0,8; лист печати остался в нём', () => {
-    expect(bridgeBlock).toContain('html.uc main#home > :not(.nb-header, .nb-footer, #view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress, #view-about, #view-privacy),');
-    expect(bridgeBlock).not.toContain('nb-scale');
-    const body = bridgeBlock.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/)[1];
-    expect(body.split(',').map(x => x.trim())).not.toContain('#print-sheet');
-  });
 
   it('оба вида — листом, а форма обращения — только вид (скрипт и разметка прежние)', () => {
     expect(own).toMatch(/html\.uc main#home > :is\(#view-about, #view-privacy\):not\(\[hidden\]\) \{/);
@@ -620,16 +589,13 @@ describe('«Учебник», этап 6.6: «О сайте», конфиден�
 });
 
 describe('«Учебник», этап 7.4: дуэль', () => {
-  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
   const start = css.indexOf('/* ── 23 Дуэль');
   const next = css.indexOf('\n/* ── ', start + 1);
   const own = css.slice(start, next < 0 ? undefined : next);
   const page = read('../public/duel-page.js');
 
-  it('дуэль вышла из моста 0,8: строки моста для неё нет, main.trainer-container исключён целиком', () => {
+  it('раздел дуэли на месте', () => {
     expect(css).toContain('/* ── 23 Дуэль (этап 7.4)');
-    expect(bridgeBlock).not.toContain('.duel');
-    expect(bridgeBlock).toMatch(/html\.uc body > :not\([^{]*\bmain\.trainer-container\) \{/);
   });
 
   it('правила раздела — только для дуэли и только под html.uc: /trainer они не задевают', () => {
@@ -660,18 +626,14 @@ describe('«Учебник», этап 7.4: дуэль', () => {
 });
 
 describe('«Учебник», этап 7.5: /plotter', () => {
-  const bridgeBlock = css.match(/\/\* ── 02 Мост масштаба[\s\S]*?\{\s*zoom: \.8;/)[0];
   const from25 = css.slice(css.indexOf('/* ── 25 Построитель графиков /plotter'));
   const next25 = from25.slice(1).search(/\n\/\* ── \d/) + 1;
   const own = next25 < 1 ? from25 : from25.slice(0, next25);
   const page = read('../plotter.html');
   const engine = read('../public/plotter.js');
 
-  it('main.plot-main вышел из моста 0,8', () => {
+  it('страница графика — main.plot-main', () => {
     expect(page).toContain('<main class="plot-main">');
-    const body = bridgeBlock.match(/html\.uc body > :not\(([^)]*)\) \{\s*zoom: \.8;/)[1];
-    expect(body.split(',').map(x => x.trim())).toContain('main.plot-main');
-    expect(bridgeBlock).toContain('Этап 7.5 — /plotter');
   });
 
   it('раздел 25 есть, все его правила — под html.uc и только для страницы графика', () => {
@@ -698,5 +660,19 @@ describe('«Учебник», этап 7.5: /plotter', () => {
   it('попадание мыши: движок переводит экран в вёрстку через отношение размеров, без zoom-констант', () => {
     expect(engine).toContain('const screenScale = rect => (canvas.offsetWidth && rect.width ? canvas.offsetWidth / rect.width : 1);');
     expect(engine).not.toMatch(/\b0\.8\b/);
+  });
+});
+
+describe('«Учебник», этап 8.0: мост масштаба снят', () => {
+  it('в масштабе 0,8 только лист печати, правила-моста нет', () => {
+    // Любой zoom (0.8, .8, 80%…) — только у листа печати; селектор целиком, а не последняя строка списка.
+    const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const zooms = [...text.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+      .filter(m => /(^|[\s;{])zoom\s*:/.test(m[2]))
+      .flatMap(m => splitTop(m[1].trim()));
+    expect(zooms).toEqual(['html.uc #print-sheet']);
+    expect(css).not.toMatch(/html\.uc body > :not\(/);
+    expect(css).not.toContain('Мост масштаба');
+    expect(css).toMatch(/\/\* ── 02 Лист печати: масштаб 0,8/);
   });
 });
