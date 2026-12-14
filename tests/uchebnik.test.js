@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import i18n from '../public/i18n.js';
 
-/* Оформление «Учебник» переносится на сайт по этапам (docs/design/uchebnik/PLAN.md).
-   Пока не принято владельцем, оно включается только флагом в браузере, а без флага
-   сайт обязан остаться прежним. Эти проверки стерегут именно это. */
+/* Оформление «Учебник» — вид сайта (перенос по docs/design/uchebnik/PLAN.md, с этапа 8.1
+   выхода к старому виду нет). Все его правила живут под html.uc, админка этого класса не
+   получает и выглядит по-старому. Эти проверки стерегут именно это. */
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const css = read('../uchebnik.css');
@@ -42,7 +42,7 @@ function splitTop(sel) {
   return parts.map(s => s.trim()).filter(Boolean);
 }
 
-function runFlag({ search = '', stored = null, dark = false } = {}) {
+function runFlag({ search = '', stored = null, dark = false, noStorage = false } = {}) {
   const store = new Map(stored ? [['math-tasks:design', stored]] : []);
   const classes = new Set(dark ? ['dark'] : []);
   const meta = { content: '#14213D' };
@@ -51,10 +51,13 @@ function runFlag({ search = '', stored = null, dark = false } = {}) {
   const context = {
     URL,
     location: { href },
-    localStorage: {
-      getItem: k => (store.has(k) ? store.get(k) : null),
-      setItem: (k, v) => store.set(k, String(v)),
-      removeItem: k => store.delete(k),
+    get localStorage() {
+      if (noStorage) throw new Error('SecurityError: хранилище запрещено');
+      return {
+        getItem: k => (store.has(k) ? store.get(k) : null),
+        setItem: (k, v) => store.set(k, String(v)),
+        removeItem: k => store.delete(k),
+      };
     },
     history: { state: null, replaceState: (_s, _t, url) => replaced.push(url) },
     document: {
@@ -66,7 +69,7 @@ function runFlag({ search = '', stored = null, dark = false } = {}) {
   return { on: classes.has('uc'), stored: store.get('math-tasks:design') ?? null, replaced, meta: meta.content };
 }
 
-describe('«Учебник»: без класса uc сайт прежний (выход ?design=nachala)', () => {
+describe('«Учебник»: правила только под html.uc, админка без них', () => {
   it('скобки uchebnik.css закрыты, каждый раздел начинается вне блока', () => {
     // Иначе сборка CSS падает («Unclosed block»), а проверки по тексту проходят.
     let depth = 0;
@@ -129,35 +132,48 @@ describe('«Учебник»: без класса uc сайт прежний (в
     }
   });
 
+  it('этап 8.1: класс uc прямо в <html> шести страниц, у админки нет', () => {
+    for (const page of ['index', 'trainer', 'exams', 'mock-exams', 'duel', 'plotter']) {
+      // lang первым: воркер подменяет язык регуляркой /<html lang="[a-z]+"/ (worker/seo.js).
+      expect(read(`../${page}.html`), page).toMatch(/^<!DOCTYPE html>\s*<html lang="lv" class="uc"[ >]/i);
+    }
+    expect(read('../admin.html')).not.toMatch(/<html[^>]*\buc\b/);
+  });
+
   it('неприкосновенные строки главной на месте', () => {
-    expect(html).toMatch(/<html lang="lv" data-url-lang>/);
+    expect(html).toMatch(/<html lang="lv" class="uc" data-url-lang>/);
     expect(html).toContain('<div id="view-home">');
   });
 });
 
-describe('«Учебник»: флаг в браузере', () => {
-  it('по умолчанию включён (с 10.12.2026 — для всех)', () => {
+describe('«Учебник»: флаг в браузере (с этапа 8.1 — всегда)', () => {
+  it('класс ставится всегда, адрес без параметра не трогается', () => {
     const r = runFlag();
     expect(r).toMatchObject({ on: true, stored: null, replaced: [] });
     expect(r.meta).toBe('#FFFFFF');
+    expect(runFlag({ dark: true }).meta).toBe('#1E1E1E');
   });
 
-  it('?design=nachala выключает и запоминает, адрес очищается', () => {
-    const r = runFlag({ search: '?design=nachala' });
-    expect(r).toMatchObject({ on: false, stored: 'nachala', meta: '#14213D' });
+  it('?design=nachala больше не выключает: параметр молча срезается, старый выбор стирается', () => {
+    const r = runFlag({ search: '?design=nachala', stored: 'nachala' });
+    expect(r).toMatchObject({ on: true, stored: null, meta: '#FFFFFF' });
+    expect(r.replaced).toEqual(['/topic/x#t']);
+    expect(runFlag({ stored: 'nachala' })).toMatchObject({ on: true, stored: null, replaced: [] });
+  });
+
+  it('другие параметры адреса остаются; ?design=uchebnik тоже срезается', () => {
+    expect(runFlag({ search: '?s=1&design=nachala' }).replaced).toEqual(['/topic/x?s=1#t']);
+    expect(runFlag({ search: '?design=uchebnik&s=1' }).replaced).toEqual(['/topic/x?s=1#t']);
+  });
+
+  it('хранилище запрещено — класс всё равно стоит, параметр всё равно срезается', () => {
+    const r = runFlag({ search: '?design=nachala', noStorage: true });
+    expect(r).toMatchObject({ on: true, meta: '#FFFFFF' });
     expect(r.replaced).toEqual(['/topic/x#t']);
   });
 
-  it('запомненный выход действует без параметра; другие параметры адреса остаются', () => {
-    expect(runFlag({ stored: 'nachala' }).on).toBe(false);
-    const r = runFlag({ search: '?s=1&design=nachala' });
-    expect(r.replaced).toEqual(['/topic/x?s=1#t']);
-  });
-
-  it('?design=uchebnik возвращает «Учебник»; старая отметка uchebnik тоже включает', () => {
-    const r = runFlag({ search: '?design=uchebnik', stored: 'nachala', dark: true });
-    expect(r).toMatchObject({ on: true, stored: null, meta: '#1E1E1E' });
-    expect(runFlag({ stored: 'uchebnik' }).on).toBe(true);
+  it('в файле флага нет выхода к старому виду', () => {
+    expect(flag).not.toMatch(/=== 'nachala'|!== 'nachala'|setItem/);
   });
 });
 

@@ -15,7 +15,7 @@
    слой, и только так перекрываются старые правила с !important. Сюда — лишь
    то, что старые !important иначе ломают. */
 /* uchebnik — новое оформление «Учебник» (docs/design/uchebnik/PLAN.md). Его правила
-   действуют только под html.uc (флаг public/uc-flag.js), без флага сайт прежний. */
+   действуют только под html.uc: класс стоит на шести страницах сайта, у админки его нет. */
 @layer nb-force, legacy, nachala, uchebnik;
 @import url('./style.css') layer(legacy);
 @import url('./uchebnik.css') layer(uchebnik);

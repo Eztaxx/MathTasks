@@ -2864,8 +2864,8 @@ function sortTopicsByNumber(topics) {
 
 /* ── «Учебник» (флаг html.uc, docs/design/uchebnik/PLAN.md) ─────────── */
 
-/* Пока перенос не принят, новый вид включается только флагом в браузере:
-   uc-flag.js ставит класс uc на <html>. Без флага код ниже не работает. */
+/* Класс uc стоит в <html> всегда (с этапа 8.1). Ветки «без класса» — старый вид «Начала»,
+   их убирает этап 8.2a (docs/design/uchebnik/PLAN-8.md). */
 function isUc() { return document.documentElement.classList.contains('uc'); }
 
 /* Раздел программы — цвет переплёта: алгебра, геометрия, статистика.

@@ -175,7 +175,7 @@ describe('приложение: язык из адреса', () => {
   const themeInit = readFileSync(new URL('../public/theme-init.js', import.meta.url), 'utf8');
 
   it('страница каталога помечена: язык — часть адреса', () => {
-    expect(html).toMatch(/<html lang="lv" data-url-lang>/);
+    expect(html).toMatch(/<html lang="lv"[^>]*\sdata-url-lang[\s>]/);
     expect(i18nSource).toContain("hasAttribute('data-url-lang')");
     expect(themeInit).toContain("hasAttribute('data-url-lang')");
   });

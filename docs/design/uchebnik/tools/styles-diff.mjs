@@ -12,7 +12,8 @@ for (const f of fs.readdirSync(A).filter(f => f.endsWith('.json.gz')).sort()) {
   if (!fs.existsSync(path.join(B, f))) { console.log(id, 'нет снимка «после»'); total++; continue; }
   const a = load(path.join(A, f)), b = load(path.join(B, f));
   const out = [];
-  if (a.cls !== b.cls) out.push(`  класс html: «${a.cls}» → «${b.cls}»`);
+  const sortCls = s => s.split(/\s+/).filter(Boolean).sort().join(' '); // порядок классов не важен (8.1 поставил uc первым)
+  if (sortCls(a.cls) !== sortCls(b.cls)) out.push(`  класс html: «${a.cls}» → «${b.cls}»`);
   const bm = new Map(b.rows.map(([k, v]) => [k, v]));
   const am = new Map(a.rows.map(([k, v]) => [k, v]));
   const bi = new Map(b.props.map((p, i) => [p, i]));

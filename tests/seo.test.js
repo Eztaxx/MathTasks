@@ -102,6 +102,12 @@ describe('seo: подстановка в оболочку', () => {
     expect(html).toMatch(/<section id="ssr-content"[\s\S]*<h1>Тема<\/h1>[\s\S]*<a href="\/task\/1-a">Задача №1<\/a> — условие[\s\S]*<div id="view-home">/);
   });
 
+  it('язык подменяется в настоящем теге главной: класс uc и data-url-lang остаются', () => {
+    const shell = SHELL.replace('<html lang="ru">', '<html lang="lv" class="uc" data-url-lang>');
+    const html = injectPage(shell, { title: 'x', canonicalPath: '/', heading: 'x' }, 'ru');
+    expect(html).toContain('<html lang="ru" class="uc" data-url-lang>');
+  });
+
   it('экранирует текст и не путает «$&» с шаблоном замены', () => {
     const html = injectPage(SHELL, { title: 'A <b> & "c"', description: 'цена $& и $1', canonicalPath: '/', heading: 'x' });
     expect(html).toContain('<title>A &lt;b&gt; &amp; &quot;c&quot; — MathTasks</title>');
