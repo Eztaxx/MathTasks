@@ -59,8 +59,8 @@ describe('manifest', () => {
 
   it('описывает устанавливаемое приложение', () => {
     expect(manifest).toMatchObject({ name: 'MathTasks', start_url: '/', scope: '/', display: 'standalone' });
-    // Цвета «Учебника» (этап 8.1): чернила и стол под листом.
-    expect(manifest).toMatchObject({ theme_color: '#171A21', background_color: '#E9ECF1' });
+    // Цвета «Учебника» (этап 8.1): полоса — белая, как шапка-лист (её же красит uc-flag.js), фон — стол.
+    expect(manifest).toMatchObject({ theme_color: '#FFFFFF', background_color: '#E9ECF1' });
     const sizes = manifest.icons.map(icon => `${icon.sizes} ${icon.purpose}`);
     expect(sizes).toEqual(expect.arrayContaining(['192x192 any', '512x512 any', '512x512 maskable']));
   });
