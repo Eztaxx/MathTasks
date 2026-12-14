@@ -48,6 +48,27 @@ function loadEnv() {
 
 const UNSUPPORTED = /\\(begin|end|int|sum|prod|lim|overline|vec|binom|choose|matrix|cases|text|mathbb|angle|triangle|sim|parallel|perp|approx)\b/;
 
+/* Периодическая дробь: 0{,}(3), 2,(6), 0{,}1(6), 1.(142857).
+   Задача 9898: «0{,}(3)» раньше не превращалась в число, запятая
+   оставалась в выражении, и JS читал «0,(3)·x» как оператор «запятая»
+   — то есть 3x. Значение считаем точно: A,B(C) = A + (BC − B) / (9…9 0…0). */
+const PERIODIC = /(\d+)(?:\{,\}|[.,])(\d*)\((\d+)\)/g;
+const periodicParts = (int, pre, rep) => ({
+  int: Number(int),
+  num: Number(pre + rep) - Number(pre || '0'),
+  den: (10 ** rep.length - 1) * 10 ** pre.length
+});
+const periodicValue = (int, pre, rep) => {
+  const p = periodicParts(int, pre, rep);
+  return p.int + p.num / p.den;
+};
+
+/* Смешанное число: 1\dfrac{1}{2} = 1½, а не 1 · ½ (задача 12501).
+   Только целая часть и числовые числитель и знаменатель; перед целой
+   частью не должно быть цифры, десятичного знака или степени/индекса —
+   «x^2\frac{1}{2}» и «0{,}5\frac{1}{3}» остаются произведением. */
+const MIXED = /(?<![\d.,^_])(\d+)\\[dt]?frac\{(\d+)\}\{(\d+)\}/g;
+
 function latexToJs(src) {
   let s = String(src);
 
@@ -55,8 +76,17 @@ function latexToJs(src) {
 
   s = s.replace(/\\left|\\right/g, '');
   s = s.replace(/\\,|\\;|\\!|\\quad|\\qquad|\s/g, '');
+  s = s.replace(PERIODIC, (_, int, pre, rep) => {
+    const p = periodicParts(int, pre, rep);
+    return `(${p.int}+${p.num}/${p.den})`;
+  });
   s = s.replace(/(\d)\{,\}(\d)/g, '$1.$2');   // 0{,}5 → 0.5
   s = s.replace(/(\d),(\d)/g, '$1.$2');       // 0,5   → 0.5
+  s = s.replace(MIXED, '($1+$2/$3)');
+
+  /* Оставшаяся запятая — не десятичный знак, а в JS она оператор:
+     «0,(3)» молча даёт 3. Лучше честно отказаться, чем посчитать не то. */
+  if (s.includes(',')) throw new Error('запятая вне числа');
 
   /* Дроби и корни разворачиваем изнутри наружу, пока есть что разворачивать. */
   const braced = '\\{((?:[^{}]|\\{[^{}]*\\})*)\\}';
@@ -187,19 +217,29 @@ function findRelation(text, answer) {
 
 /* ── Ответ: корни и промежутки ────────────────────────────────────── */
 const numFrom = s => {
-  const t = String(s).replace(/\{,\}/g, '.').replace(/(\d),(\d)/g, '$1.$2').replace(/\s|\\;|\\,/g, '');
+  const src = String(s);
+  const mixed = src.replace(/\s|\\;|\\,/g, '').match(/^([-+]?)(\d+)\\[dt]?frac\{(\d+)\}\{(\d+)\}$/);
+  if (mixed) return (mixed[1] === '-' ? -1 : 1) * (Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]));
+  /* Пробелы — после десятичной запятой: «2, 3» — это два числа, а не 2,3. */
+  const t = src.replace(/\{,\}/g, '.').replace(/(\d),(\d)/g, '$1.$2').replace(/\s|\\;|\\,/g, '');
   if (/^[-+]?\d+(\.\d+)?$/.test(t)) return Number(t);
-  const frac = t.match(/^\\d?frac\{(-?\d+(?:\.\d+)?)\}\{(-?\d+(?:\.\d+)?)\}$/);
+  const frac = t.match(/^\\[dt]?frac\{(-?\d+(?:\.\d+)?)\}\{(-?\d+(?:\.\d+)?)\}$/);
   if (frac) return Number(frac[1]) / Number(frac[2]);
   const plain = t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
   if (plain) return Number(plain[1]) / Number(plain[2]);
   return null;
 };
 
+/* Периодическую дробь в ответе сразу заменяем числом: её скобки и
+   запятая иначе ломают разбор — «x = 0,(3)» резалось по запятой в корень 0,
+   а «(0; 0{,}(3))» рвалось на скобке периода. */
+const periodicToDecimal = a =>
+  a.replace(PERIODIC, (_, int, pre, rep) => String(periodicValue(int, pre, rep)));
+
 function extractRoots(answer) {
   /* Десятичную запятую разворачиваем до разбора: иначе «$x_2 = 0{,}5$»
      режется по запятой внутри {,} и корень теряется. */
-  const a = String(answer || '').replace(/\$/g, '').replace(/(\d)\{,\}(\d)/g, '$1.$2');
+  const a = periodicToDecimal(String(answer || '').replace(/\$/g, '')).replace(/(\d)\{,\}(\d)/g, '$1.$2');
   if (/\\in|\\cup|\\infty/.test(a)) return null;      // это множество, не корни
   const roots = [];
   for (const m of a.matchAll(/[a-zA-Z](?:_\{?\d\}?)?\s*=\s*([^,;]+)/g)) {
@@ -214,7 +254,7 @@ function extractRoots(answer) {
 
 const INF = 1e9;
 function extractIntervals(answer) {
-  const a = String(answer || '').replace(/\$/g, '').replace(/\\left|\\right/g, '');
+  const a = periodicToDecimal(String(answer || '').replace(/\$/g, '').replace(/\\left|\\right/g, ''));
   if (!/[\[(]/.test(a)) return null;
   const out = [];
   for (const m of a.matchAll(/([\[(])\s*([^;]+?)\s*;\s*([^\])]+?)\s*([\])])/g)) {

@@ -114,6 +114,98 @@ describe('задача 162: неверный ответ должен быть п
   });
 });
 
+/* Ложные тревоги 9898 и 12501: ответы в базе верные, а проверка читала
+   «0{,}(3)» как оператор-запятую JS (0,(3)·x = 3x), а «1\dfrac{1}{2}» —
+   как 1 · ½. Исправление не должно ослабить проверку: неверный ответ
+   на тех же условиях обязан ловиться. */
+describe('периодические дроби', () => {
+  const val = (tex, x) => compile(tex).fn(x);
+
+  it('считаются точно в обеих записях запятой', () => {
+    expect(val('0{,}(3)', 0)).toBeCloseTo(1 / 3, 12);
+    expect(val('2,(6)', 0)).toBeCloseTo(8 / 3, 12);
+    expect(val('0{,}1(6)', 0)).toBeCloseTo(1 / 6, 12);
+    expect(val('1{,}(142857)', 0)).toBeCloseTo(8 / 7, 12);
+    expect(val('1.(142857)', 0)).toBeCloseTo(8 / 7, 12);
+    expect(val('0{,}0(9)', 0)).toBeCloseTo(0.1, 12);
+    expect(val('0{,}(09)', 0)).toBeCloseTo(1 / 11, 12);
+    expect(val('-0{,}(3)x', 3)).toBeCloseTo(-1, 12);
+  });
+
+  it('скобка с выражением после десятичной дроби — по-прежнему умножение', () => {
+    expect(val('0{,}5(x - 3)', 5)).toBeCloseTo(1);
+  });
+
+  it('оставшаяся запятая — отказ, а не оператор JS', () => {
+    expect(() => latexToJs('x,(3)')).toThrow(/запятая/);
+    expect(() => latexToJs('x^3 - 7x + 6 = 0,')).toThrow(/запятая/);
+    /* Тонкий пробел \, — не запятая. */
+    expect(val('x + 10\\,000', 0)).toBe(10000);
+  });
+
+  const condition = 'Решите уравнение $0{,}(3) \\cdot x = 2{,}(6)$.';
+  it('задача 9898: верный ответ проходит', () => {
+    const rel = findRelation(condition, '$x = 8$');
+    expect(checkEquation(rel, extractRoots('$x = 8$')).ok).toBe(true);
+  });
+  it('задача 9898: неверный ответ ловится', () => {
+    const rel = findRelation(condition, '$x = 9$');
+    expect(checkEquation(rel, extractRoots('$x = 9$')).ok).toBe(false);
+    /* x = 2 — корень при прежнем, ошибочном чтении (3x = 6). */
+    expect(checkEquation(rel, extractRoots('$x = 2$')).ok).toBe(false);
+  });
+
+  it('в ответе — число, а не обрывок до запятой', () => {
+    expect(extractRoots('$x = 0,(3)$')[0]).toBeCloseTo(1 / 3, 12);
+    expect(extractRoots('$x = 0{,}1(6)$')[0]).toBeCloseTo(1 / 6, 12);
+    const ivs = extractIntervals('$x \\in (0; 0{,}(3)]$');
+    expect(ivs).toHaveLength(1);
+    expect(ivs[0].hi).toBeCloseTo(1 / 3, 12);
+  });
+});
+
+describe('смешанные числа', () => {
+  const val = (tex, x) => compile(tex).fn(x);
+
+  it('целая часть складывается, а не умножается', () => {
+    expect(val('1\\dfrac{1}{2}', 0)).toBeCloseTo(1.5);
+    expect(val('2\\frac{3}{4}', 0)).toBeCloseTo(2.75);
+    expect(val('-1\\tfrac{1}{2}x', 2)).toBeCloseTo(-3);
+    expect(val('\\frac{3\\frac{1}{2}}{7}', 0)).toBeCloseTo(0.5);
+  });
+
+  it('произведение остаётся произведением', () => {
+    expect(val('2\\frac{x}{3}', 3)).toBeCloseTo(2);
+    expect(val('x^2\\frac{1}{2}', 4)).toBeCloseTo(8);
+    expect(val('0{,}5\\frac{1}{2}', 0)).toBeCloseTo(0.25);
+  });
+
+  const condition = 'Решите уравнение $\\dfrac{x + 3}{x} = 1\\dfrac{1}{2}$.';
+  it('задача 12501: верный ответ проходит', () => {
+    const rel = findRelation(condition, '$x = 6$');
+    expect(checkEquation(rel, extractRoots('$x = 6$')).ok).toBe(true);
+  });
+  it('задача 12501: неверный ответ ловится', () => {
+    const rel = findRelation(condition, '$x = 2$');
+    /* x = −6 — корень при прежнем, ошибочном чтении ½. */
+    expect(checkEquation(rel, extractRoots('$x = -6$')).ok).toBe(false);
+    expect(checkEquation(rel, extractRoots('$x = 2$')).ok).toBe(false);
+  });
+
+  it('в ответе', () => {
+    expect(extractRoots('$x = 1\\frac{1}{3}$')[0]).toBeCloseTo(4 / 3, 12);
+    expect(extractRoots('$x = -2\\dfrac{3}{4}$')).toEqual([-2.75]);
+  });
+});
+
+describe('ответ без имён корней', () => {
+  /* Список через запятую с пробелом — два числа, а не десятичная дробь. */
+  it('«2, 3» не читается как 2,3', () => {
+    expect(extractRoots('$2$, $3$')).toBeNull();
+    expect(extractRoots('$2,\\;3$')).toBeNull();
+  });
+});
+
 describe('подстановка корней', () => {
   it('верный корень принимается', () => {
     const rel = findRelation('Решите уравнение $$2x^2 - 7x + 3 = 0$$', '$x_1 = 3$, $x_2 = 0{,}5$');
