@@ -76,23 +76,30 @@ for (const theme of ['light', 'dark']) for (const [w, h] of [[1440, 900], [390, 
   await sleep(300);
   const snap = await p.evaluate(() => {
     const props = [...getComputedStyle(document.documentElement)].filter(n => !n.startsWith('--')).sort();
+    // Ключ элемента: путь от ближайшего предка с id; шаг — тег, id, классы и номер среди соседей
+    // с той же подписью. Удаление скрытого соседа с другой подписью не перенумеровывает остальных.
+    const sig = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList.length ? '.' + [...e.classList].sort().join('.') : '');
     const keyOf = el => {
       const parts = [];
       for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
-        let i = 1; for (let s = e.previousElementSibling; s; s = s.previousElementSibling) if (s.tagName === e.tagName) i++;
-        parts.unshift(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ':' + i);
+        const s = sig(e);
+        if (e.id) { parts.unshift(s); break; }
+        let i = 1; for (let x = e.previousElementSibling; x; x = x.previousElementSibling) if (sig(x) === s) i++;
+        parts.unshift(s + ':' + i);
       }
       return parts.join('>');
     };
     const rows = [];
-    const put = (k, cs) => rows.push([k, props.map(n => cs.getPropertyValue(n))]);
+    // Третье поле — виден ли элемент (есть ли у него рамки): удалённое скрытое не страшно, удалённое видимое — да.
+    const put = (k, cs, vis) => rows.push([k, props.map(n => cs.getPropertyValue(n)), vis ? 1 : 0]);
     for (const el of document.querySelectorAll('*')) {
       if (el.closest('head') && el.tagName !== 'HEAD') continue;
-      const k = keyOf(el) + (el.classList.length ? '.' + [...el.classList].join('.') : '');
-      put(k, getComputedStyle(el));
+      const k = keyOf(el);
+      const vis = el.getClientRects().length > 0;
+      put(k, getComputedStyle(el), vis);
       for (const pe of ['::before', '::after', '::marker', '::placeholder']) {
         const cs = getComputedStyle(el, pe);
-        if (pe === '::marker' ? el.tagName === 'LI' : pe === '::placeholder' ? /^(INPUT|TEXTAREA)$/.test(el.tagName) : cs.content !== 'none' && cs.content !== 'normal') put(k + pe, cs);
+        if (pe === '::marker' ? el.tagName === 'LI' : pe === '::placeholder' ? /^(INPUT|TEXTAREA)$/.test(el.tagName) : cs.content !== 'none' && cs.content !== 'normal') put(k + pe, cs, vis);
       }
     }
     window.__snapRows = rows;
