@@ -116,8 +116,10 @@ html.uc, html.uc body { background: var(--uc-desk); }
 html.uc :focus-visible { outline: 3px solid var(--uc-focus); outline-offset: 2px; }
 html.uc ::selection { background: var(--uc-select); color: #171A21; }
 
-/* Знак — фигуры, как у «Начал» (решение владельца 11.12.2026); книжка спрятана. */
-html.uc .nb-logo > svg:not(.uc-mark) { display: block; flex: none; }
+/* Знак — фигуры, как у «Начал» (решение владельца 11.12.2026; книжка удалена на этапе 8.2). */
+html.uc .nb-logo > svg { display: block; flex: none; }
+/* Переходное, до этапа 8.3: старая страница из кэша (ещё с тремя svg.uc-mark) может получить новые стили —
+   книжка не должна вылезти рядом со знаком. */
 html.uc .nb-logo .uc-mark { display: none; }
 
 /* ── 04 Шапка ─────────────────────────────────────────────────────────── */
@@ -1278,7 +1280,7 @@ html.uc .nb-start-head {
   background: var(--uc-sheet); color: var(--uc-ink); border-bottom: 1px solid var(--uc-rule-2);
 }
 html.uc .nb-start-head .nb-logo { gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
-html.uc .nb-start-head .nb-logo > svg:not(.uc-mark) { width: 30px; height: 30px; }
+html.uc .nb-start-head .nb-logo > svg { width: 30px; height: 30px; }
 html.uc .nb-start-lang { border: 1px solid var(--uc-rule-3); border-radius: var(--uc-r); }
 html.uc .nb-start-lang .lang-btn {
   height: 36px; min-width: 40px; padding: 0 10px; border: 0;

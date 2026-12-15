@@ -230,8 +230,8 @@ function renderGradeControls() {
   const short = document.querySelector('#topbar-grade-short');
   if (short) short.textContent = gradeShortLabel();
   select.closest('.topbar-grade')?.classList.toggle('is-set', Boolean(selectedGrade));
-  // Клетки класса на первом экране главной: выбранная — жёлтая. Закладки «Учебника» — так же.
-  document.querySelectorAll('.nb-grade [data-grade-value], #uc-grade-tabs [data-grade-value]').forEach(button => {
+  // Закладки классов на главной: выбранная отмечена aria-pressed (по нему её и красит CSS).
+  document.querySelectorAll('#uc-grade-tabs [data-grade-value]').forEach(button => {
     const on = button.dataset.gradeValue === select.value;
     button.classList.toggle('is-current', on);
     button.setAttribute('aria-pressed', String(on));
@@ -1278,19 +1278,6 @@ function nbSplitTaskCard(card) {
   card.append(help);
 }
 
-/* «Начала», страница задачи: над доской — тема задачи и прогресс по ней. */
-function nbTopicBar(topic) {
-  const tr = window.MathTasks.t || (k => k);
-  const prog = getTopicProgress(topic.id);
-  const total = prog.total || taskCount(topic.id);
-  const progress = total ? tr('topic_progress', { solved: prog.solved, total, percent: prog.percent }) : '';
-  return `<div class="nb-tbar">
-    <span class="nb-eyebrow">${escapeHtml(tr('nb_topic'))}</span>
-    <a class="nb-tbar-title" href="/topic/${encodeURIComponent(topic.slug)}">${escapeHtml(topicTitleOf(topic))}</a>
-    ${progress ? `<span class="nb-tbar-progress">${escapeHtml(progress)}</span>` : ''}
-  </div>`;
-}
-
 /* «Начала», список темы: первая нерешённая задача — «текущая», она на доске. */
 /* Остальные задачи на странице темы свёрнуты в строки (CSS); у нерешённых
    кнопка «Решать» ставит задачу на доску прямо здесь. Решённая остаётся на
@@ -1712,7 +1699,7 @@ async function unpublishTaskFromSite(taskId, button) {
     const onTopicPage = currentView === 'list' && currentActiveTopic && /^\/(topic|subtopic)\//.test(appPath());
     const restoreScroll = rememberScrollAnchor();
     if (onTopicPage) {
-      if (!currentSubtopic) renderTopicHeaderMeta(currentActiveTopic, currentTopicTasks);
+      if (!currentSubtopic) renderTopicHeaderMeta(currentActiveTopic);
       keepVisiblePageOnce = true;
       renderCurrentTopicTasks();
       keepVisiblePageOnce = false;
@@ -1964,8 +1951,8 @@ let taskViewMode = 'list'; // 'list' | 'single' | 'compact'
 try {
   const saved = localStorage.getItem('math-tasks:view-mode');
   if (saved === 'single' || saved === 'list' || saved === 'compact') taskViewMode = saved;
-  // «Учебник» (PLAN.md, решение 10): на телефоне по умолчанию — «По одной».
-  else if (document.documentElement.classList.contains('uc') && window.matchMedia('(max-width: 720px)').matches) taskViewMode = 'single';
+  // На телефоне по умолчанию — «По одной» (docs/design/uchebnik/PLAN.md, решение 10).
+  else if (window.matchMedia('(max-width: 720px)').matches) taskViewMode = 'single';
 } catch {}
 
 let singleTaskIndex = 0;
@@ -2498,58 +2485,14 @@ function renderTopicGroups(container, groups) {
 
 /* ── Главная ──────────────────────────────────────────────────────── */
 
-/* Заголовки разделов главной считает этот код, а не data-i18n: к названию
-   добавляется выбранный класс. Атрибуты у них сняты — иначе автоперевод
-   на DOMContentLoaded затирал «Темы — 9 класс» обратно на «Популярные
-   темы», и класс из заголовка пропадал. */
+/* Заголовок над оглавлением главной ставит этот код, а не data-i18n: он
+   зависит от выбранного класса. Атрибута у него нет — иначе автоперевод
+   на DOMContentLoaded затирал бы его. Класс назван в большом заголовке
+   первого экрана (renderUcHero). */
 function renderHeadings() {
   const tr = window.MathTasks.t || (k => k);
-  if (isUc()) {
-    // В «Учебнике» класс назван в большом заголовке над оглавлением.
-    topicsHeading.textContent = selectedGrade ? tr('uc_toc') : tr('popular_topics');
-    renderUcHero();
-    return;
-  }
-  const suffix = selectedGrade ? ` — ${gradeLabel(selectedGrade)}` : '';
-  topicsHeading.textContent = (selectedGrade ? (tr('topics_heading') || 'Tēmas') : tr('popular_topics')) + suffix;
-}
-
-/* Полоса «решать весь класс»: без неё до задач класса можно было добраться
-   только через тему, а прогнать всю параллель подряд — никак. */
-/* Кнопки класса в шапке главной появлялись только после загрузки каталога и
-   сдвигали вниз картинку и всё под шапкой (28.11.2026). Поэтому числа последнего
-   показа запоминаем и при следующем заходе рисуем кнопки сразу, до каталога. */
-const GRADE_ACTIONS_KEY = 'math-tasks:grade-actions';
-
-function fillGradeActions(box, total, topicsCount) {
-  const tr = window.MathTasks.t || (k => k);
-  box.innerHTML = `<a class="grade-action" href="${gradeHref(selectedGrade)}/tasks"
-      title="${escapeHtml(tr('grade_solve_all_hint', { count: total, topics: topicsCount }))}">
-      ${escapeHtml(tr('grade_solve_all_short', { count: total }))} →
-    </a>
-    <a class="grade-action nb-set-link" href="/set">${escapeHtml(tr('nb_set_link'))} →</a>`;
-  box.hidden = false;
-}
-
-function renderGradeActions() {
-  const box = document.querySelector('#grade-actions');
-  if (!box) return;
-  const topics = topicsForGrade(allTopics);
-  const total = selectedGrade ? topics.reduce((sum, t) => sum + (taskCounts.get(t.id) || 0), 0) : 0;
-  if (selectedGrade) {
-    try { localStorage.setItem(GRADE_ACTIONS_KEY, JSON.stringify({ grade: selectedGrade, total, topics: topics.length })); } catch {}
-  }
-  /* Пустому классу предлагать «решать всё» незачем — вести некуда. */
-  if (!total) { box.hidden = true; box.innerHTML = ''; return; }
-  fillGradeActions(box, total, topics.length);
-}
-
-function renderGradeActionsEarly() {
-  const box = document.querySelector('#grade-actions');
-  if (!box || !selectedGrade) return;
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(GRADE_ACTIONS_KEY) || 'null'); } catch {}
-  if (saved?.grade === selectedGrade && saved.total > 0) fillGradeActions(box, saved.total, saved.topics);
+  topicsHeading.textContent = selectedGrade ? tr('uc_toc') : tr('popular_topics');
+  renderUcHero();
 }
 
 /* «Популярные темы» без выбранного класса — самые наполненные темы, а не
@@ -2603,74 +2546,27 @@ function difficultyText(diff) {
   return tr('diff_medium');
 }
 
+/* Задача дня: условие на доске, под ней — где задача, чертёж и «Другая задача». */
 function dailyCard(task) {
   const tr = window.MathTasks.t || (k => k);
   const topic = allTopics.find(item => item.id === task.topic_id);
   const sub = task.subtopic_id ? allSubtopics.find(item => item.id === task.subtopic_id) : null;
-  const grade = task.grade ?? topic?.grade;
-  const meta = [
-    sub && topic ? subtopicTitle(sub, topic) : '',
-    grade ? gradeLabel(grade) : '',
-    difficultyText(task.difficulty)
-  ].filter(Boolean).join(' · ');
-  const enterHint = taskRevealState(task).checkable && !isTaskSolved(task.id)
-    ? `<span>${escapeHtml(tr('home_daily_enter_hint'))}</span>`
-    : '';
-  const topicLink = topic
-    ? `<span>${escapeHtml(tr('home_daily_topic'))} <a href="/topic/${encodeURIComponent(topic.slug)}">${escapeHtml(topicTitleOf(topic))}</a></span>`
-    : '';
   /* Чертёж на главной сам не грузится: только по кнопке, поверх страницы. */
   const figureUrl = task.condition_image ? imageUrl(task.condition_image) : '';
-  const figureBtn = figureUrl
-    ? `<button type="button" class="home-daily-other home-daily-figure" data-daily-figure="${escapeHtml(figureUrl)}" data-figure-alt="${escapeHtml(taskTitleText(task))}">📐 ${escapeHtml(tr('home_daily_figure'))}</button>`
-    : '';
   const card = taskCard(task, { linkTitle: false, inlineFigure: false, adminTools: false });
-  if (isUc()) {
-    // «Учебник»: условие на доске, под ней — где задача и «Другая задача».
-    const where = [sub && topic ? subtopicTitle(sub, topic) : '', difficultyText(task.difficulty)].filter(Boolean);
-    const ucFigure = figureUrl
-      ? `<button type="button" class="uc-daily-figure" data-daily-figure="${escapeHtml(figureUrl)}" data-figure-alt="${escapeHtml(taskTitleText(task))}">${escapeHtml(tr('home_daily_figure'))}</button>`
-      : '';
-    return `<h2 class="uc-daily-title">${escapeHtml(tr('home_daily_badge'))}</h2>
+  const where = [sub && topic ? subtopicTitle(sub, topic) : '', difficultyText(task.difficulty)].filter(Boolean);
+  const figure = figureUrl
+    ? `<button type="button" class="uc-daily-figure" data-daily-figure="${escapeHtml(figureUrl)}" data-figure-alt="${escapeHtml(taskTitleText(task))}">${escapeHtml(tr('home_daily_figure'))}</button>`
+    : '';
+  return `<h2 class="uc-daily-title">${escapeHtml(tr('home_daily_badge'))}</h2>
     <div class="uc-board">${card}</div>
-    <p class="uc-daily-meta">${where.map(text => `<span>${escapeHtml(text)}</span>`).join('')}${ucFigure}<button type="button" class="uc-daily-other" data-daily-other>${escapeHtml(tr('uc_daily_other'))}</button></p>`;
-  }
-  return `<div class="home-daily-head">
-      <span class="home-daily-badge">${escapeHtml(tr('home_daily_badge'))}</span>
-      <span class="home-daily-meta">${escapeHtml(meta)}</span>
-      ${figureBtn}
-      <button type="button" class="home-daily-other" data-daily-other>↻ ${escapeHtml(tr('home_daily_other'))}</button>
-    </div>
-    ${card}
-    <div class="home-daily-foot">${enterHint}${topicLink}</div>`;
+    <p class="uc-daily-meta">${where.map(text => `<span>${escapeHtml(text)}</span>`).join('')}${figure}<button type="button" class="uc-daily-other" data-daily-other>${escapeHtml(tr('uc_daily_other'))}</button></p>`;
 }
 
 function continuePlace() {
   const place = getLastPlace();
   const topic = place ? allTopics.find(item => item.id === place.topicId) : null;
   return topic ? { topic, number: place.number, progress: getTopicProgress(topic.id) } : null;
-}
-
-function homeContinueCard() {
-  const tr = window.MathTasks.t || (k => k);
-  const label = `<span class="home-card-label">${escapeHtml(tr('progress_continue_title'))}</span>`;
-  const place = continuePlace();
-  if (!place) return `<div class="home-card home-continue is-empty">${label}<p>${escapeHtml(tr('home_continue_empty'))}</p></div>`;
-  const { topic, number, progress } = place;
-  const href = `/topic/${encodeURIComponent(topic.slug)}`;
-  const where = [
-    loc(subjectById(topic.subject_id), 'title'),
-    number ? tr('home_continue_stopped', { n: number }) : tr('home_continue_start')
-  ].filter(Boolean).join(' · ');
-  /* «Продолжить →» — ссылкой в строке с меткой, а не отдельной кнопкой внизу:
-     столбец справа не выше задачи дня, и ряд не растягивается пустотой. */
-  return `<div class="home-card home-continue">
-    <div class="home-card-head">${label}<a class="home-continue-go" href="${href}">${escapeHtml(tr('home_continue_btn'))}</a></div>
-    <a class="home-continue-title" href="${href}">${escapeHtml(topicTitleOf(topic))}</a>
-    <span class="home-continue-where">${escapeHtml(where)}</span>
-    ${progressBar(progress.percent)}
-    <span class="home-continue-count"><span>${escapeHtml(tr('home_continue_solved', { solved: progress.solved, total: progress.total }))}</span><b>${progress.percent}%</b></span>
-  </div>`;
 }
 
 /* Серия: число дней подряд и текущая неделя с понедельника. Считают те же
@@ -2732,18 +2628,16 @@ function streakUnit(count) {
   return text && text !== key ? text : tr('home_streak_unit_other');
 }
 
-function refreshHomeSide() {
-  const side = document.querySelector('#home-today .home-side');
-  if (side) side.innerHTML = homeContinueCard();
+function refreshHomeStreak() {
   const streakRow = document.querySelector('#home-streak-row');
   if (streakRow) streakRow.innerHTML = homeStreakCard();
 }
 
-/* Решена задача или пришёл прогресс с другого устройства. В «Учебнике»
-   «Продолжить» и «3 из 12» стоят на первом экране и в оглавлении — их тоже. */
+/* Решена задача или пришёл прогресс с другого устройства: серия, а ещё
+   «Продолжить» на первом экране и «3 из 12» в оглавлении. */
 function refreshHomeProgress() {
-  refreshHomeSide();
-  if (isUc() && allTopics.length) { renderUcHero(); renderUcToc(); }
+  refreshHomeStreak();
+  if (allTopics.length) { renderUcHero(); renderUcToc(); }
 }
 
 /* Задача дня показывается сразу: загруженная задача лежит в браузере до
@@ -2801,9 +2695,9 @@ async function renderHomeToday() {
   const request = ++dailyRequest;
   const hasCandidates = dailyCandidates().length > 0;
   const emptyGrade = !hasCandidates && Boolean(selectedGrade);
-  box.innerHTML = `${hasCandidates || emptyGrade ? '<div class="home-daily" id="home-daily"></div>' : ''}<div class="home-side"></div><div class="home-streak-row" id="home-streak-row"></div>`;
+  box.innerHTML = `${hasCandidates || emptyGrade ? '<div class="home-daily" id="home-daily"></div>' : ''}<div class="home-streak-row" id="home-streak-row"></div>`;
   box.classList.toggle('no-daily', !hasCandidates && !emptyGrade);
-  refreshHomeSide();
+  refreshHomeStreak();
   box.hidden = false;
   if (emptyGrade) box.querySelector('#home-daily').innerHTML = dailyEmptyCard();
   if (!hasCandidates) return;
@@ -2862,11 +2756,7 @@ function sortTopicsByNumber(topics) {
   return keyed.map(item => item.topic);
 }
 
-/* ── «Учебник» (флаг html.uc, docs/design/uchebnik/PLAN.md) ─────────── */
-
-/* Класс uc стоит в <html> всегда (с этапа 8.1). Ветки «без класса» — старый вид «Начала»,
-   их убирает этап 8.2a (docs/design/uchebnik/PLAN-8.md). */
-function isUc() { return document.documentElement.classList.contains('uc'); }
+/* ── «Учебник»: главная (DESIGN.md, docs/design/uchebnik/PLAN.md) ──── */
 
 /* Раздел программы — цвет переплёта: алгебра, геометрия, статистика.
    Разделы базы (функции, планиметрия…) сведены к трём. */
@@ -2929,7 +2819,7 @@ function ucTocHtml(topics, showGrade = false) {
 
 /* Что показать под заголовком: строка «N глав, M задач» и глава для
    «Продолжить»/«Начать». Считается по каталогу; запоминается, чтобы при
-   следующем заходе нарисовать первый экран до каталога, как renderGradeActionsEarly. */
+   следующем заходе нарисовать первый экран до каталога (renderUcHero). */
 function ucHeroModel(grade) {
   const tr = window.MathTasks.t || (k => k);
   const topics = topicsForGrade(allTopics);
@@ -2964,7 +2854,6 @@ function renderUcHero() {
   // Функция объявлена выше места, где её зовут на старте (renderHeadings), — константы держим внутри.
   const UC_DIGITS = { visparigais: 'V', 'matematika-1': 'I', 'matematika-2': 'II' };
   const UC_HERO_KEY = 'math-tasks:uc-hero';
-  if (!isUc()) return;
   const digit = document.querySelector('#uc-hero-digit');
   const title = document.querySelector('#uc-hero-title');
   const lead = document.querySelector('#uc-hero-lead');
@@ -3224,24 +3113,9 @@ function renderUcToc() {
 }
 
 async function loadHome() {
-  renderGradeActions();
   renderHomeToday();
-  const topics = topicsForGrade(allTopics);
-  if (isUc()) {
-    renderUcHero();
-    renderUcToc();
-    renderHomeInsights();
-    return;
-  }
-  topicsElement.innerHTML = topics.length
-    ? (selectedGrade
-      ? sortTopicsByNumber(topics).map((topic, index) => topicCard(topic, index, false)).join('')
-      : popularTopics(topics).map((topic, index) => topicCard(topic, index, true)).join(''))
-    : `<p class="empty-state">${escapeHtml(selectedGrade
-      ? (window.MathTasks.t || (k => k))('empty_topics_grade', { grade: gradeLabel(selectedGrade) })
-      : (window.MathTasks.t || (k => k))('empty_topics'))}</p>`;
-
-  // «Новые задачи» убраны: их место заняли задача дня и карточки ниже.
+  renderUcHero();
+  renderUcToc();
   renderHomeInsights();
 }
 
@@ -3352,12 +3226,12 @@ function fillListHeader({ crumbs, title, description = '', meta = '' }) {
   descriptionElement.textContent = description;
   descriptionElement.hidden = !description;
   document.querySelector('#list-meta').innerHTML = meta;
-  /* «Учебник»: поиск, сет дня, закладки, теги, все задачи, раздел и «не
-     найдено» — на листе, как глава (uchebnik.css, раздел 17). Глава и
-     задача сразу после этого ставят свой вид — topic и task. Метка «Начал»
-     topic даёт задачам те же доски, что в главе (мел, рамка, кнопки). */
+  /* Поиск, сет дня, закладки, теги, все задачи, раздел и «не найдено» —
+     на листе, как глава (uchebnik.css, раздел 17). Глава и задача сразу
+     после этого ставят свой вид — topic и task. Метка «Начал» topic даёт
+     задачам те же доски, что в главе (мел, рамка, кнопки). */
   const viewList = document.querySelector('#view-list');
-  if (isUc() && viewList && !viewList.dataset.ucPage) {
+  if (viewList && !viewList.dataset.ucPage) {
     viewList.dataset.ucPage = 'list';
     viewList.dataset.nbPage ||= 'topic';
   }
@@ -3393,7 +3267,7 @@ function fillTopicHeader(topic, sub = null) {
     ? metaText('meta_subtopic_desc', { subtopic: loc(sub, 'title') })
     : (loc(topic, 'description') || metaText('meta_topic_desc', { topic: topicTitle }));
   setMeta(topic.grade ? `${title}, ${gradeLabel(topic.grade)}` : title, description);
-  if (isUc()) renderUcChapterHead(topic, sub);
+  renderUcChapterHead(topic, sub);
 }
 
 // Каждый список сам решает, что ему нужно; остальные контейнеры гасим.
@@ -3610,70 +3484,20 @@ const formatSubtopicSummary = (subCount, taskCount, lang = 'ru') => {
     : `${subCount} • ${taskCount}`;
 };
 
-/* От скольки подтем панель рисуется сеткой, а не чипами в одну-две строки */
-const SUBTOPIC_GRID_MIN = 7;
-
-/* Компактная, элегантная и выразительная панель подтем (Skola2030) */
+/* Параграфы главы: колонка слева (с 1100 px) или лента над задачами. */
 function renderSubtopicNav(topic, activeSubtopicId = null) {
   if (!listSubtopics) return;
   const list = subtopicsOf(topic.id);
   if (!list.length) { listSubtopics.hidden = true; listSubtopics.innerHTML = ''; return; }
-  if (isUc()) {
-    // Лента параграфов (до 1099 px) после перерисовки остаётся на месте; в первый раз — к текущему.
-    const prevScroll = listSubtopics.querySelector('.uc-pars')?.scrollLeft;
-    listSubtopics.innerHTML = ucParagraphsHtml(topic, list, activeSubtopicId);
-    listSubtopics.hidden = false;
-    const strip = listSubtopics.querySelector('.uc-pars');
-    const current = strip?.querySelector('[aria-current="page"]');
-    if (strip && strip.scrollWidth > strip.clientWidth) {
-      strip.scrollLeft = prevScroll ?? Math.max(0, (current?.offsetLeft || 0) - strip.offsetLeft - 16);
-    }
-    return;
-  }
-  const tr = window.MathTasks.t || (k => k);
-  const total = taskCounts.get(topic.id) || 0;
-
-  const isAllActive = !activeSubtopicId;
-
-  const allPill = `<a class="subtopic-pill subtopic-pill-all${isAllActive ? ' active' : ''}" href="/topic/${encodeURIComponent(topic.slug)}"${isAllActive ? ' aria-current="page"' : ''}>
-    <span class="subtopic-pill-title">${escapeHtml(tr('subtopic_all'))}</span>
-    <span class="subtopic-pill-count">${total}</span>
-  </a>`;
-
-  const pills = list.map(s => {
-    const count = subtopicCounts.get(s.id) || 0;
-    const isActive = s.id === activeSubtopicId;
-    const code = subtopicCode(s, topic);
-    return `<a class="subtopic-pill${isActive ? ' active' : ''}${count ? '' : ' empty'}" href="/subtopic/${encodeURIComponent(s.slug)}" title="${escapeHtml(subtopicTitle(s, topic))}"${isActive ? ' aria-current="page"' : ''}>
-      <span class="subtopic-pill-code">${escapeHtml(code)}</span>
-      <span class="subtopic-pill-title">${escapeHtml(loc(s, 'title'))}</span>
-      <span class="subtopic-pill-count">${count}</span>
-    </a>`;
-  }).join('');
-
-  if (list.length < SUBTOPIC_GRID_MIN) {
-    listSubtopics.innerHTML = `<div class="subtopic-pills">${allPill}${pills}</div>`;
-    listSubtopics.hidden = false;
-    return;
-  }
-
-  // Подтем много (Vispārīgais: 11–13): чипы в 4 ряда выглядят кучей, поэтому — сетка
-  // из ровных карточек. На странице подтемы она свёрнута до строки с текущей подтемой,
-  // чтобы задачи не уезжали вниз; на узком экране свёрнута и на странице темы.
-  const active = list.find(s => s.id === activeSubtopicId);
-  const narrow = window.innerWidth > 0 && window.innerWidth <= 720;
-  const open = isAllActive && !narrow;
-  const current = active
-    ? `<span class="subtopic-menu-current"><span class="subtopic-pill-code">${escapeHtml(subtopicCode(active, topic))}</span><span class="subtopic-menu-current-title">${escapeHtml(loc(active, 'title'))}</span></span>`
-    : '';
-  listSubtopics.innerHTML = `<details class="subtopic-menu"${open ? ' open' : ''}>
-    <summary class="subtopic-menu-summary">
-      <span class="subtopic-menu-label">${escapeHtml(tr('subtopics_nav'))}</span>
-      <span class="subtopic-menu-total">${list.length}</span>${current}
-    </summary>
-    <div class="subtopic-pills subtopic-pills-grid">${allPill}${pills}</div>
-  </details>`;
+  // Лента параграфов (до 1099 px) после перерисовки остаётся на месте; в первый раз — к текущему.
+  const prevScroll = listSubtopics.querySelector('.uc-pars')?.scrollLeft;
+  listSubtopics.innerHTML = ucParagraphsHtml(topic, list, activeSubtopicId);
   listSubtopics.hidden = false;
+  const strip = listSubtopics.querySelector('.uc-pars');
+  const current = strip?.querySelector('[aria-current="page"]');
+  if (strip && strip.scrollWidth > strip.clientWidth) {
+    strip.scrollLeft = prevScroll ?? Math.max(0, (current?.offsetLeft || 0) - strip.offsetLeft - 16);
+  }
 }
 
 /* Страница одной подтемы: тот же список задач, что и у темы, но суженный
@@ -4323,52 +4147,30 @@ async function showTopic(slug) {
   shuffledTopicTasks = null;
   currentListEmptyText = (window.MathTasks.t || (k => k))('topic_tasks_empty');
 
-  renderTopicHeaderMeta(topic, tasks);
+  renderTopicHeaderMeta(topic);
 
   renderSubtopicNav(topic);
   renderCurrentTopicTasks();
 }
 
-function renderTopicHeaderMeta(topic, tasks) {
+/* Прогресс главы и контрольная в плашке; у параграфов стоит «решено/всего» —
+   после ответа обновляем и их. */
+function renderTopicHeaderMeta(topic) {
   const metaEl = document.querySelector('#list-meta');
   if (!metaEl || !topic) return;
-  const tr = window.MathTasks.t || (k => k);
-  const prog = getTopicProgress(topic.id);
-  const taskList = tasks || currentTopicTasks || [];
-  const total = prog.total || taskList.length;
-  // По образцу: полоса, «22% темы решено · 54 задачи», значок Skola2030.
-  const progHtml = total > 0 ? `
-    <div class="topic-header-progress${prog.isComplete ? ' done' : ''}" id="topic-header-progress" title="${escapeHtml(tr('topic_progress', { solved: prog.solved, total, percent: prog.percent }))}">
-      <span class="nb-topic-percent" aria-hidden="true">${prog.percent}<small>%</small></span>
-      <span class="topic-header-progress-bar" aria-hidden="true"><span class="topic-header-progress-fill" style="width:${prog.percent}%"></span></span>
-      <span class="topic-header-progress-text">${escapeHtml(prog.isComplete ? tr('topic_mastered') : tr('topic_solved_share', { percent: prog.percent }))} · ${escapeHtml(countLabel('topic_tasks', total))}</span>
-    </div>` : '';
-  const skolaChip = subtopicsOf(topic.id).length ? '<span class="skola-chip">Skola2030</span>' : '';
-
-  const isCwEligible = taskList.length >= MIN_CONTROL_WORK_TASKS;
-  const isCwReady = prog.percent >= 80;
-  const cwBtnHtml = isCwEligible ? `
-    <a class="topic-header-cw-btn${isCwReady ? ' highlighted' : ''}" id="topic-header-cw-btn" href="/control-work/${encodeURIComponent(topic.slug)}" title="${escapeHtml(isCwReady ? tr('cw_ready_hint') : tr('btn_start_cw'))}">
-      <span class="cw-btn-icon">📝</span>
-      <span class="cw-btn-text">${escapeHtml(tr('cw_badge_short'))}</span>
-      ${isCwReady ? `<span class="cw-ready-pill">${escapeHtml(tr('cw_ready_pill'))}</span>` : ''}
-    </a>
-  ` : '';
-
-  metaEl.innerHTML = isUc() ? ucChapterMetaHtml(topic) : `<div class="topic-header-meta-row">${progHtml}${skolaChip}${cwBtnHtml}</div>`;
-  // «Учебник»: у параграфов стоит «решено/всего» — после ответа обновляем и их.
-  if (isUc() && listSubtopics && !listSubtopics.hidden && topic === currentActiveTopic) renderSubtopicNav(topic, currentSubtopic?.id);
+  metaEl.innerHTML = ucChapterMetaHtml(topic);
+  if (listSubtopics && !listSubtopics.hidden && topic === currentActiveTopic) renderSubtopicNav(topic, currentSubtopic?.id);
   const viewList = document.querySelector('#view-list');
   if (viewList) viewList.dataset.nbPage = 'topic';
 }
 
 /* ── Все задачи ───────────────────────────────────────────────────── */
 
-/* «Учебник»: строка режимов над задачами — сразу, до загрузки задач, как в
-   главе: иначе она появлялась потом и сдвигала лист вниз. Пока задачи не
-   пришли, её кнопки не работают (inert снимает renderPrintActions). */
+/* Строка режимов над задачами — сразу, до загрузки задач, как в главе:
+   иначе она появлялась потом и сдвигала лист вниз. Пока задачи не пришли,
+   её кнопки не работают (inert снимает renderPrintActions). */
 function holdUcListActions(count) {
-  if (!isUc() || count < 1) return;
+  if (count < 1) return;
   renderPrintActions(Array.from({ length: count }, () => ({ id: 0 })));
   listActions.inert = true;
 }
@@ -4685,7 +4487,7 @@ function progressBar(percent) {
 
 function progressTopicRow(row, { withGrade = true } = {}) {
   const gradeNote = withGrade && row.topic.grade ? ` <small>${escapeHtml(gradeLabel(row.topic.grade))}</small>` : '';
-  // sec-* — цвет раздела в «Учебнике» (uchebnik.css, раздел 21); без флага правил для него нет.
+  // sec-* — цвет раздела (uchebnik.css, раздел 21).
   return `<a class="progress-topic sec-${ucSection(row.topic)}" href="/topic/${encodeURIComponent(row.topic.slug)}">
     <span class="progress-topic-title">${escapeHtml(topicTitleOf(row.topic))}${gradeNote}</span>
     ${progressBar(row.percent)}
@@ -6877,17 +6679,15 @@ async function showSearch(rawQuery, acrossGrades, fallbackFrom = null) {
 
   fillListHeader({ crumbs, title: metaText('search_title_query', { query }) });
   setMeta(metaText('meta_search_title', { query }), metaText('meta_search_desc', { query }));
-  /* «Учебник»: строка «Найдено…» — сразу, с многоточием вместо чисел: на
-     телефоне она стоит над темами и, появляясь после запроса, сдвигала их. */
-  if (isUc()) {
-    const tr = window.MathTasks.t || (k => k);
-    const where = scoped
-      ? tr('search_scope_grade', { grade: gradeLabel(selectedGrade) })
-      : (fallbackFrom ? tr('search_scope_fallback', { grade: gradeLabel(fallbackFrom) }) : tr('search_scope_all'));
-    document.querySelector('#list-meta').innerHTML = `<span class="search-count">${tr('search_found', { where, counts: '…' })}</span>${scoped
-      ? `<a class="search-escape" href="/search?q=${encodeURIComponent(query)}&all=1">${escapeHtml(tr('search_all_grades'))}</a>`
-      : ''}`;
-  }
+  const tr = window.MathTasks.t || (k => k);
+  const searchWhere = () => (scoped
+    ? tr('search_scope_grade', { grade: gradeLabel(selectedGrade) })
+    : (fallbackFrom ? tr('search_scope_fallback', { grade: gradeLabel(fallbackFrom) }) : tr('search_scope_all')));
+  /* Строка «Найдено…» — сразу, с многоточием вместо чисел: на телефоне она
+     стоит над темами и, появляясь после запроса, сдвигала их. */
+  document.querySelector('#list-meta').innerHTML = `<span class="search-count">${tr('search_found', { where: searchWhere(), counts: '…' })}</span>${scoped
+    ? `<a class="search-escape" href="/search?q=${encodeURIComponent(query)}&all=1">${escapeHtml(tr('search_all_grades'))}</a>`
+    : ''}`;
   // Ищем во всех классах — значит, у каждого результата видно, к какому классу он относится.
   renderTopicCards(listTopics, foundTopics, !scoped);
   listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('state_searching')}</p>`;
@@ -6957,10 +6757,7 @@ async function showSearch(rawQuery, acrossGrades, fallbackFrom = null) {
     foundTopics.length ? metaText('search_count_topics', { count: foundTopics.length }) : '',
     metaText('search_count_tasks', { count: tasks.length })
   ].filter(Boolean).join(', ');
-  const tr = window.MathTasks.t || (k => k);
-  const where = scoped
-    ? tr('search_scope_grade', { grade: gradeLabel(selectedGrade) })
-    : (fallbackFrom ? tr('search_scope_fallback', { grade: gradeLabel(fallbackFrom) }) : tr('search_scope_all'));
+  const where = searchWhere();
   // Из класса всегда есть выход: иначе человек решит, что задачи просто нет.
   const escape = scoped
     ? `<a class="search-escape" href="/search?q=${encodeURIComponent(query)}&all=1">${escapeHtml((window.MathTasks.t || (k => k))('search_all_grades'))}</a>`
@@ -7040,10 +6837,8 @@ async function showTask(rawId) {
   if (!Number.isFinite(id)) { notFound(); setMeta(metaText('meta_not_found_task')); return; }
 
   listTasks.innerHTML = `<p class="empty-state">${(window.MathTasks.t || (k => k))('state_loading_task')}</p>`;
-  if (isUc()) {
-    const row = publishedTaskRows.find(item => Number(item.id) === id);
-    renderUcTaskHead(row ? allTopics.find(item => item.id === row.topic_id) : null, row?.subtopic_id, (window.MathTasks.t || (k => k))('task_prefix'));
-  }
+  const row = publishedTaskRows.find(item => Number(item.id) === id);
+  renderUcTaskHead(row ? allTopics.find(item => item.id === row.topic_id) : null, row?.subtopic_id, (window.MathTasks.t || (k => k))('task_prefix'));
   const routePath = location.pathname;
   const { data, error } = await db.from('tasks').select(TASK_SELECT)
     .eq('is_published', true).eq('id', id).limit(1);
@@ -7051,7 +6846,7 @@ async function showTask(rawId) {
   if (location.pathname !== routePath) return;
   const task = data?.[0];
   if (error || !task) {
-    if (isUc()) resetUcChapterHead();
+    resetUcChapterHead();
     notFound(); listTasks.innerHTML = ''; setMeta(metaText('meta_not_found_task')); return;
   }
 
@@ -7083,9 +6878,10 @@ async function showTask(rawId) {
     crumbs,
     title: crumbsTaskTitle,
     description: '',
-    meta: topic ? nbTopicBar(topic) : (grade ? `<span class="grade-badge">${gradeLabel(grade)}</span>` : '')
+    meta: ''
   });
-  if (isUc()) renderUcTaskHead(topic, task.subtopic_id, crumbsTaskTitle);
+  // Плашка задачи: глава, параграф и прогресс главы (заполняет и #list-meta).
+  renderUcTaskHead(topic, task.subtopic_id, crumbsTaskTitle);
   /* Описание — из условия задачи, тем же текстом, что отдаёт воркер
      (worker/seo.js): у сотен задач оно иначе было одинаковым. */
   const taskDesc = window.MathTasksLib?.taskDescription
@@ -7265,14 +7061,12 @@ async function showTag(slug) {
   renderSidebar();
 
   listTasks.innerHTML = `<p class="empty-state">${tr('state_loading_tasks')}</p>`;
-  /* «Учебник»: строка числа задач и строка режимов держат место до загрузки —
-     иначе на телефоне задачи съезжали вниз, когда они появлялись. */
-  if (isUc()) {
-    document.querySelector('#list-meta').innerHTML = `<span class="search-count">${currentLang === 'lv' ? 'Uzdevumi' : 'Задач'}: …</span> <a class="search-escape" href="/tags">${currentLang === 'lv' ? '← Visas birkas' : '← Все теги'}</a>`;
-    filterOnlyUnsolved = false;
-    currentTasksSort = 'default';
-    holdUcListActions(2);
-  }
+  /* Строка числа задач и строка режимов держат место до загрузки — иначе
+     на телефоне задачи съезжали вниз, когда они появлялись. */
+  document.querySelector('#list-meta').innerHTML = `<span class="search-count">${currentLang === 'lv' ? 'Uzdevumi' : 'Задач'}: …</span> <a class="search-escape" href="/tags">${currentLang === 'lv' ? '← Visas birkas' : '← Все теги'}</a>`;
+  filterOnlyUnsolved = false;
+  currentTasksSort = 'default';
+  holdUcListActions(2);
 
   /* Класс — глобальный контекст сайта, поэтому тег по умолчанию показывает
      задачи выбранного класса. Ссылка «во всех классах» снимает сужение —
@@ -7595,16 +7389,16 @@ function openPlotterDialog() {
 
 function updateTopicHeaderProgress() {
   if (!currentActiveTopic) return;
-  /* Страница задачи: обновляем только полосу «Тема» над доской. Шапка темы
+  /* Страница задачи: обновляем только прогресс главы в плашке. Шапка темы
      ставит data-nb-page="topic" — после верного ответа страница задачи
      превращалась в страницу темы, а «Помощь» уезжала внутрь доски. */
   const viewList = document.querySelector('#view-list');
   if (viewList?.dataset.nbPage === 'task') {
     const meta = document.querySelector('#list-meta');
-    if (meta) meta.innerHTML = isUc() ? ucChapterMetaHtml(currentActiveTopic, { cw: false }) : nbTopicBar(currentActiveTopic);
+    if (meta) meta.innerHTML = ucChapterMetaHtml(currentActiveTopic, { cw: false });
     return;
   }
-  renderTopicHeaderMeta(currentActiveTopic, currentTopicTasks);
+  renderTopicHeaderMeta(currentActiveTopic);
 }
 
 /* Задача засчитана по полю ответа: и когда автопроверка сошлась, и когда
@@ -8760,7 +8554,7 @@ window.addEventListener('languagechange', async () => {
        renderCurrentTopicTasks — окно страниц и режим вида он сохраняет. */
     const restoreScroll = rememberScrollAnchor();
     fillTopicHeader(currentActiveTopic, currentSubtopic);
-    if (!currentSubtopic) renderTopicHeaderMeta(currentActiveTopic, currentTopicTasks);
+    if (!currentSubtopic) renderTopicHeaderMeta(currentActiveTopic);
     if (listSubtopics && !listSubtopics.hidden) {
       renderSubtopicNav(currentActiveTopic, currentSubtopic?.id);
     }
@@ -8815,7 +8609,8 @@ function initStartPicker() {
     box.hidden = true;
     document.body.classList.remove('nb-start-open');
     document.removeEventListener('keydown', onKey);
-    document.querySelector('#nb-hero-title')?.focus?.();
+    // Фокус — на заголовок первого экрана (tabindex="-1"): он виден, с него Tab идёт дальше по главной.
+    document.querySelector('#uc-hero-title')?.focus?.();
   };
   const renderGo = () => {
     go.hidden = !picked;
@@ -8868,7 +8663,6 @@ function initStartPicker() {
 
 renderGradeControls();
 renderHeadings();
-renderGradeActionsEarly();
 initStartPicker();
 (async () => {
   try {

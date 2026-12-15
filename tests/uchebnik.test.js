@@ -105,14 +105,6 @@ describe('«Учебник»: правила только под html.uc, адм
     expect(nachala.replace(/\/\*[\s\S]*?\*\//g, '').indexOf("@import url('./uchebnik.css')")).toBeLessThan(firstRule);
   });
 
-  it('знак-книжка спрятан без флага', () => {
-    expect(nachala).toMatch(/\.nb-logo \.uc-mark \{ display: none; \}/);
-    expect((html.match(/class="uc-mark"/g) || []).length).toBe(3);
-    // id обрезки у каждого знака свои.
-    const ids = [...html.matchAll(/<clipPath id="(uc-mark-[a-z]+)"/g)].map(m => m[1]);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
   it('флаг подключён на главной сразу после theme-init.js, до отрисовки', () => {
     expect(html).toMatch(/<script src="\/theme-init\.js[^"]*"><\/script>\s*<script src="\/uc-flag\.js\?v=\d{8}-\d+"><\/script>/);
     expect(html).not.toMatch(/uc-flag\.js[^>]*\b(defer|async)\b/);
@@ -212,12 +204,6 @@ describe('«Учебник»: главная', () => {
     }
   });
 
-  // renderHeadings зовёт isUc на старте, выше по файлу: стрелочная функция в const упала бы (TDZ).
-  it('isUc — объявление функции, а не const', () => {
-    expect(app).toMatch(/function isUc\(\) \{/);
-    expect(app).not.toMatch(/const isUc/);
-  });
-
   it('текущая закладка держится на aria-pressed, а не на is-current', () => {
     expect(css).toMatch(/\.uc-grade-tabs button\[aria-pressed="true"\]/);
     expect(css).not.toMatch(/\.uc-grade-tabs button\.is-current/);
@@ -227,7 +213,8 @@ describe('«Учебник»: главная', () => {
     expect(css).toMatch(/\.uc-board > article\.task \{[^}]*--blue-tint:/);
   });
 
-  it('части главной «Учебника» без флага скрыты', () => {
+  // Правило «Начал» перекрыто слоем uchebnik; уйдёт вместе с прочим мёртвым CSS (этап 8.3).
+  it('в nachala.css части главной «Учебника» пока спрятаны правилом «Начал»', () => {
     expect(nachala).toMatch(/\.uc-grade-tabs, \.uc-hero, \.uc-all-grades, \.uc-chapter-tabs \{ display: none; \}/);
   });
 });
@@ -235,8 +222,9 @@ describe('«Учебник»: главная', () => {
 describe('«Учебник»: глава', () => {
   const app = read('../public/app.js');
 
-  it('плашка главы собирается только под флагом, а другие виды #view-list её снимают', () => {
-    expect(app).toMatch(/if \(isUc\(\)\) renderUcChapterHead\(topic, sub\);/);
+  it('плашку главы собирает шапка темы, а другие виды #view-list её снимают', () => {
+    const fill = app.slice(app.indexOf('function fillTopicHeader('), app.indexOf('\n}\n', app.indexOf('function fillTopicHeader(')) + 3);
+    expect(fill).toMatch(/\n  renderUcChapterHead\(topic, sub\);\n\}\n$/);
     expect(app).toMatch(/function resetListBlocks\(\) \{[\s\S]{0,400}resetUcChapterHead\(\);/);
   });
 
@@ -253,18 +241,18 @@ describe('«Учебник»: страница задачи', () => {
   const app = read('../public/app.js');
   const showTask = app.slice(app.indexOf('async function showTask('), app.indexOf('async function renderSimilarTasks('));
 
-  it('плашка задачи ставится под флагом дважды: по каталогу до запроса и после него', () => {
+  it('плашка задачи ставится дважды: по каталогу до запроса и после него', () => {
     const early = showTask.indexOf('renderUcTaskHead(row ?');
     const fetch = showTask.indexOf(".from('tasks')");
     const late = showTask.indexOf('renderUcTaskHead(topic, task.subtopic_id, crumbsTaskTitle)');
     expect(early).toBeGreaterThan(-1);
     expect(early).toBeLessThan(fetch);
     expect(late).toBeGreaterThan(fetch);
-    expect(showTask).toMatch(/if \(isUc\(\)\) renderUcTaskHead\(topic, task\.subtopic_id, crumbsTaskTitle\);/);
+    expect(showTask).toMatch(/\n  renderUcTaskHead\(topic, task\.subtopic_id, crumbsTaskTitle\);/);
   });
 
   it('прогресс после ответа на странице задачи не превращает её в страницу темы', () => {
-    expect(app).toMatch(/nbPage === 'task'\) \{[\s\S]{0,200}isUc\(\) \? ucChapterMetaHtml\(currentActiveTopic, \{ cw: false \}\) : nbTopicBar/);
+    expect(app).toMatch(/nbPage === 'task'\) \{[\s\S]{0,200}meta\.innerHTML = ucChapterMetaHtml\(currentActiveTopic, \{ cw: false \}\);/);
   });
 
   it('доски главы не задевают страницу задачи: там доска — .nb-board, а не вся карточка', () => {
@@ -283,7 +271,7 @@ describe('«Учебник»: правки приёмки', () => {
     expect(css).toMatch(/> \.task-figure \{\s*width: min\(100%, 360px\); max-width: 100%; aspect-ratio: 231 \/ 150; object-fit: contain;/);
   });
 
-  it('шрифты доски запрашиваются заранее, только под флагом', () => {
+  it('шрифты доски запрашиваются заранее, сразу после класса uc', () => {
     const on = flag.indexOf("root.classList.add('uc')");
     const warm = flag.indexOf('document.fonts.load');
     expect(on).toBeGreaterThan(-1);
@@ -292,7 +280,7 @@ describe('«Учебник»: правки приёмки', () => {
     expect(flag).toContain('KaTeX_Main');
   });
 
-  it('ссылка «к содержанию» — первая в body, без флага скрыта, текст на двух языках', () => {
+  it('ссылка «к содержанию» — первая в body, видна только под html.uc, текст на двух языках', () => {
     expect(html).toMatch(/<body>\s*<a class="uc-skip" href="#uc-content" data-i18n="uc_skip">/);
     expect(html).toContain('<span id="uc-content"></span>');
     expect(nachala).toContain('.uc-skip { display: none; }');
@@ -392,7 +380,8 @@ describe('«Учебник», этап 7.1: шапка отдельных стр
     }
   });
 
-  it('без флага вкладки и меню скрыты', () => {
+  // Правило «Начал» перекрыто слоем uchebnik; уйдёт вместе с прочим мёртвым CSS (этап 8.3).
+  it('вкладки и меню: правило «Начал» их прячет, «Учебник» показывает (узкий экран — в меню)', () => {
     expect(nachala).toMatch(/\.admin-topbar :is\(\.uc-page-tabs, \.uc-page-menu\) \{ display: none; \}/);
     expect(uc).toMatch(/html\.uc \.admin-topbar \.uc-page-tabs \{ display: flex;/);
     expect(uc).toMatch(/@media \(max-width: 1240px\) \{\s*html\.uc \.admin-topbar :is\(\.uc-page-tabs, a\.nav-btn-link\) \{ display: none; \}/);
@@ -467,7 +456,7 @@ describe('«Учебник», этап 6.5: «Мой прогресс» на л�
     expect(body).toContain("const sec = row.subject ? ` sec-${UC_SECTIONS[row.subject.slug] || 'alg'}` : '';");
     expect(body).toContain('class="progress-weak sec-${ucSection(row.topic)}"');
     expect(body).toContain('class="progress-cw sec-${ucSection(topic)}"');
-    // Без флага у sec-* правил нет: старый вид не меняется.
+    // Правила sec-* — только в uchebnik.css, в «Началах» их нет.
     expect(nachala).not.toMatch(/\.sec-(alg|geo|stat)\b/);
   });
 });
@@ -497,9 +486,10 @@ describe('«Учебник», этап 7.2: панель тренажёра по
   const page = read('../public/trainer-page.js');
   const body = page.slice(page.indexOf('function setupUcPanel('));
 
-  it('только с флагом: без него панель прежняя', () => {
+  it('простая панель — всегда: условия на класс uc нет (этап 8.2)', () => {
     expect(page).toContain('setupUcPanel();');
-    expect(body).toMatch(/^function setupUcPanel\(\) \{\s*if \(!document\.documentElement\.classList\.contains\('uc'\)\) return;/);
+    expect(body).toMatch(/^function setupUcPanel\(\) \{\s*const panel = document\.querySelector\('\.trainer-panel'\);/);
+    expect(page).not.toContain("classList.contains('uc')");
   });
 
   it('школа, сложность и число примеров — под «Настройками», переносятся с обработчиками', () => {
@@ -522,7 +512,7 @@ describe('«Учебник», этап 7.2: панель тренажёра по
     for (const key of ['trainer_more', 'trainer_what_label', 'trainer_view_sheet_short', 'trainer_view_card_short', 'school_label']) {
       for (const lang of ['lv', 'ru']) expect(i18n.TRANSLATIONS[lang][key], `${lang}.${key}`).toBeTruthy();
     }
-    expect(read('../trainer.html')).toContain('/trainer-page.js?v=20261213-1');
+    expect(read('../trainer.html')).toContain('/trainer-page.js?v=20261215-1');
     for (const p of ['index', 'trainer', 'exams', 'mock-exams', 'duel', 'plotter']) expect(read(`../${p}.html`), p).toContain('/i18n.js?v=20261213-1');
   });
 });
@@ -690,5 +680,59 @@ describe('«Учебник», этап 8.0: мост масштаба снят',
     expect(css).not.toMatch(/html\.uc body > :not\(/);
     expect(css).not.toContain('Мост масштаба');
     expect(css).toMatch(/\/\* ── 02 Лист печати: масштаб 0,8/);
+  });
+});
+
+describe('«Учебник», этап 8.2: старого вида нет', () => {
+  const app = read('../public/app.js');
+  const pages = ['trainer', 'exams', 'mock-exams', 'duel', 'plotter'];
+
+  it('в app.js нет isUc и проверок класса uc — ветки старого вида удалены', () => {
+    expect(app).not.toMatch(/\bisUc\b/);
+    expect(app).not.toContain("classList.contains('uc')");
+    // Код только старого первого экрана, старой шапки темы и старой панели подтем.
+    for (const name of ['renderGradeActions', 'GRADE_ACTIONS_KEY', 'homeContinueCard', 'refreshHomeSide', 'nbTopicBar', 'SUBTOPIC_GRID_MIN', 'nb-hero-title']) {
+      expect(app, name).not.toContain(name);
+    }
+  });
+
+  it('в index.html нет старого первого экрана и знака-книжки; правил знака в CSS нет', () => {
+    expect(html).not.toContain('nb-hero');
+    expect(html).not.toContain('uc-mark');
+    expect(html).not.toContain('id="grade-actions"');
+    expect(nachala).not.toContain('uc-mark');
+    // В uchebnik.css — только переходное правило до 8.3 (старая страница из кэша с новыми стилями).
+    expect(css.match(/uc-mark/g)).toHaveLength(2);
+    expect(css).toContain('html.uc .nb-logo .uc-mark { display: none; }');
+    // Знак в шапке, подвале и окне выбора класса — один SVG фигур.
+    expect(css).toContain('html.uc .nb-logo > svg { display: block; flex: none; }');
+  });
+
+  it('после выбора класса фокус — на видимый заголовок первого экрана', () => {
+    expect(html).toContain('<div class="uc-hero-title" id="uc-hero-title" role="heading" aria-level="1" tabindex="-1"></div>');
+    const start = app.slice(app.indexOf('function initStartPicker('), app.indexOf('const renderGo ='));
+    expect(start).toContain("document.querySelector('#uc-hero-title')?.focus?.();");
+  });
+
+  it('в шапке пяти страниц нет скрытых элементов «Начал», у админки они есть', () => {
+    for (const page of pages) {
+      const src = read(`../${page}.html`);
+      expect(src, page).not.toContain('class="topbar-home-btn"');
+      expect(src, page).not.toContain('class="admin-badge"');
+      expect(src, page).not.toContain('<details class="topbar-menu">');
+      expect(src, page).not.toMatch(/class="nav-btn-link" href="\/trainer"/);
+      expect(src, page).toContain('<details class="topbar-menu uc-page-menu">');
+      expect(src, page).toMatch(/<script src="\/topbar-menu\.js\?v=20261215-1" defer><\/script>/);
+    }
+    const admin = read('../admin.html');
+    expect(admin).toContain('class="topbar-home-btn"');
+    expect(admin).toContain('class="admin-badge"');
+  });
+
+  it('статический theme-color — цвет листа «Учебника»', () => {
+    for (const page of ['index', 'trainer', 'exams', 'mock-exams', 'duel']) {
+      expect(read(`../${page}.html`), page).toContain('<meta name="theme-color" content="#FFFFFF" />');
+    }
+    for (const page of ['index', ...pages]) expect(read(`../${page}.html`), page).not.toContain('#14213D');
   });
 });

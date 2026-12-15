@@ -986,12 +986,11 @@
       syncPanel();
       setupUcPanel();
 
-      /* «Учебник»: в панели на виду только «Что тренируем» и формат; школа,
-         сложность и число примеров — под кнопкой «Настройки», на ней сводка
-         выбранного. Элементы переносятся вместе с обработчиками — логика та же.
-         Без флага (?design=nachala) панель прежняя. */
+      /* В панели на виду только «Что тренируем» и формат; школа, сложность и
+         число примеров — под кнопкой «Настройки», на ней сводка выбранного.
+         Элементы переносятся вместе с обработчиками — логика та же. Итоговый
+         вид панели CSS задаёт заранее (uchebnik.css, раздел 20). */
       function setupUcPanel() {
-        if (!document.documentElement.classList.contains('uc')) return;
         const panel = document.querySelector('.trainer-panel');
         const cats = panel?.querySelector('.trainer-categories-row');
         const format = panel?.querySelector('#trainer-format-row');

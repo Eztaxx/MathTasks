@@ -312,10 +312,10 @@ body main#home { margin: 0; padding: 0; max-width: none; min-height: calc(100vh 
   font-size: 26px; font-weight: 700; letter-spacing: -0.025em; line-height: 1;
 }
 .nb-logo svg { flex: none; }
-.nb-logo .uc-mark { display: none; } /* знак «Учебника»: виден только под html.uc */
-/* Части главной «Учебника» (закладки классов, блок цифры, «Все классы»): без флага скрыты. */
+/* Части главной «Учебника» (закладки классов, блок цифры, «Все классы»): без класса uc правило их прятало;
+   теперь перекрыто uchebnik.css, уйдёт с мёртвым CSS (PLAN-8, этап 8.3). */
 .uc-grade-tabs, .uc-hero, .uc-all-grades, .uc-chapter-tabs { display: none; }
-/* Вкладки разделов и меню «Учебника» в шапке отдельных страниц: без флага скрыты. */
+/* Вкладки разделов и меню «Учебника» в шапке отдельных страниц: то же — перекрыто uchebnik.css, уйдёт на 8.3. */
 .admin-topbar :is(.uc-page-tabs, .uc-page-menu) { display: none; }
 .nb-header .nb-logo { order: 1; margin-right: 20px; }
 .nb-tabs { order: 2; display: flex; flex-wrap: wrap; gap: 0 8px; }
