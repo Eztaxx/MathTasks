@@ -751,7 +751,8 @@ describe('«Учебник», этап 8.3: из nachala.css убраны пра
 
   it('админские правила не тронуты, даже если сейчас не срабатывают', () => {
     expect(nachala).toContain('.adm-result-answers');
-    expect(nachala).toMatch(/\.ai-translate-back/);
+    // .ai-translate-* ушли вместе с переводом в админке (15.12.2026); окно «Промпт для ИИ» живое.
+    expect(nachala).toMatch(/\.ai-prompt-copy-btn/);
   });
 });
 
@@ -769,6 +770,6 @@ describe('«Учебник», этап 8.4: из style.css убраны прав
   });
   it('админские правила на месте', () => {
     expect(style).toMatch(/\.admin-badge/);
-    expect(style).toMatch(/#gemini-key-wrap/);
+    expect(style).toMatch(/#ai-prompt-dialog/);
   });
 });

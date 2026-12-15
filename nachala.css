@@ -2491,20 +2491,10 @@ html.dark .adm-view[data-view="results"], body.dark .adm-view[data-view="results
 .adm-report-kind { padding: 0 10px; min-height: 26px; display: inline-flex; align-items: center; background: var(--red-tint); color: var(--red-ink); font-size: 13px; font-weight: 600; }
 .adm-report-text { font-size: 19px; line-height: 1.45; color: var(--ink-1); }
 
-/* Генератор */
-.ai-settings-card, .ai-custom-card, .ai-result { border: 2px solid var(--ink-1); background: var(--sheet); box-shadow: none; }
-.ai-preset-chip {
-  min-height: 40px; padding: 0 12px; border: 2px solid var(--ink-1); background: transparent; color: var(--ink-1);
-  font-weight: 600; box-shadow: none;
-}
-.ai-preset-chip.active, .ai-preset-chip.is-active { background: var(--yellow); color: var(--on-yellow); }
-.ai-primary-btn { background: #14213D; border: 2px solid #14213D; color: #FFFFFF; box-shadow: none; }
-html.dark .ai-primary-btn { background: var(--nb-blue); border-color: var(--nb-blue); color: var(--on-blue); }
-.ai-icon, .ai-custom-icon { display: none; }
-.ai-translate-btn, .ai-translate-back, .ai-cancel-btn, .ai-prompt-btn, .ai-prompt-copy-btn, .ai-prompt-close-btn, .ai-field-clear-btn, .adm-preview-toggle, .adm-crumb-btn {
+/* Окно «Промпт для ИИ», превью, крошки */
+.ai-prompt-copy-btn, .ai-prompt-close-btn, .adm-preview-toggle, .adm-crumb-btn {
   border: 2px solid var(--ink-1); background: var(--sheet); color: var(--ink-1); box-shadow: none; font-weight: 600;
 }
-.ai-translate-btn:hover, .ai-prompt-btn:hover, .ai-cancel-btn:hover { background: var(--ink-1); color: var(--paper); }
 
 @media (max-width: 900px) {
   .adm-side { flex-basis: auto; width: 100%; border-right: 0; border-bottom: 4px solid var(--yellow); position: static; height: auto; }

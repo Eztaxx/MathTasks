@@ -211,6 +211,25 @@ describe('воркер: расписание и защищённые адрес�
     expect(res.status).toBe(403);
   });
 
+  /* Роль проверяет база (rpc/is_admin с токеном пользователя): анонимный вход даёт
+     посетителю настоящий токен, и отличает его от администратора только этот ответ. */
+  it('токен посетителя (is_admin = false) — 403, администратора — 200, сбой базы — 403', async () => {
+    const env = { SUPABASE_URL: 'https://p.supabase.co', SUPABASE_KEY: 'anon' };
+    const list = () => new Request('https://mathtasks.lv/api/backup/list', { headers: { Authorization: 'Bearer user.jwt.token' } });
+    const answers = { visitor: [new Response('false')], admin: [new Response('true'), new Response('[]')], broken: [new Response('oops', { status: 500 })] };
+    for (const [who, expected] of [['visitor', 403], ['admin', 200], ['broken', 403]]) {
+      const queue = [...answers[who]];
+      const fetchMock = vi.fn(async () => queue.shift() || new Response('[]'));
+      vi.stubGlobal('fetch', fetchMock);
+      const res = await worker.fetch(list(), env);
+      expect(res.status, who).toBe(expected);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe('https://p.supabase.co/rest/v1/rpc/is_admin');
+      expect(init.headers.Authorization).toBe('Bearer user.jwt.token');
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('со служебным ключом список копий открывается', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify([
       { name: 'mathtasks-2026-09-27T03-00-00.json', metadata: { size: 2048 }, created_at: '2026-09-27T03:00:05Z' }

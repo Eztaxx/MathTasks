@@ -1756,7 +1756,7 @@ describe('computeSubtopicRenumbering', () => {
   });
 });
 
-describe('sanitizeSvg: чертёж из импорта и от генератора', () => {
+describe('sanitizeSvg: чертёж из импорта', () => {
   const ok = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><polygon points='60,240 340,240 60,60' fill='none' stroke='#4a6fa5'/><text x='44' y='255'>A</text></svg>";
 
   it('пропускает обычный чертёж без изменений', () => {

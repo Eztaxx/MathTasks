@@ -170,8 +170,7 @@ describe('переводы строк в тексте задачи: превью
     }
   });
 
-  it('карточки генератора и «Посмотреть» в печатном листе тоже с классом', () => {
-    expect(adminJs).toMatch(/class="ai-result-cond multiline"/);
+  it('«Посмотреть» в печатном листе тоже с классом', () => {
     expect(adminJs).toMatch(/class="adm-paper-peek multiline"/);
   });
 

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { buildTitlePrompt, parseTitleSuggestion } from '../public/lib.js';
 
 /* А7: задача без названия получала «Задача №N» — так в базе оказались 284
-   заглушки. Теперь название обязательно, а кнопка «Предложить название»
-   просит его у Gemini. Сеть здесь не нужна: проверяются промпт и разбор. */
+   заглушки. Теперь название обязательно. Кнопка «Предложить название» (Gemini)
+   убрана 15.12.2026; промпт и разбор в lib.js пока остаются — их и проверяем. */
 
 describe('промпт названия задачи', () => {
   it('в промпте условие на обоих языках, тема, предел длины и вид ответа', () => {
@@ -52,11 +52,11 @@ describe('редактор задачи: название обязательно
   const html = readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
   const admin = readFileSync(new URL('../public/admin.js', import.meta.url), 'utf8');
 
-  it('в форме есть поля названия на двух языках и кнопка «Предложить название»', () => {
+  it('в форме есть поля названия на двух языках; кнопки «Предложить название» (Gemini) больше нет', () => {
     const form = html.slice(html.indexOf('<form class="task-form" id="task-form">'), html.indexOf('</form>', html.indexOf('id="task-form"')));
     expect(form).toContain('name="title" id="task-title-input"');
     expect(form).toContain('name="title_lv" id="task-title-input-lv"');
-    expect(form).toContain('id="btn-suggest-title"');
+    expect(form).not.toContain('btn-suggest-title');
   });
 
   it('заглушки «Задача №N» при сохранении и импорте больше нет', () => {

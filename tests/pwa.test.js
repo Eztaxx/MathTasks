@@ -137,10 +137,10 @@ describe('service worker', () => {
     // Указатель каталога одним запросом (миграция 034) идёт GET — без сети он из кэша.
     expect(sw.strategyOf(req('https://abc.supabase.co/rest/v1/rpc/catalog_index', { headers: anon }))).toBe('data');
     expect(sw.strategyOf(req('https://abc.supabase.co/storage/v1/object/public/task-images/1.svg'))).toBe('data');
-    // Не трогает: запись, вход, прокси модели, карту сайта и чужие адреса.
+    // Не трогает: запись, вход, API воркера, карту сайта и чужие адреса.
     expect(sw.strategyOf(req('https://abc.supabase.co/rest/v1/reports', { method: 'POST', headers: anon }))).toBeNull();
     expect(sw.strategyOf(req('https://abc.supabase.co/auth/v1/token'))).toBeNull();
-    expect(sw.strategyOf(req('/api/gemini'))).toBeNull();
+    expect(sw.strategyOf(req('/api/duel/config'))).toBeNull();
     expect(sw.strategyOf(req('/sitemap.xml', { mode: 'navigate' }))).toBeNull();
     expect(sw.strategyOf(req('https://cloudflareinsights.com/cdn-cgi/rum'))).toBeNull();
   });

@@ -55,7 +55,6 @@
             <div class="adm-nav-group">Контент</div>
             <a class="adm-nav-item" href="#new" data-view-link="new"><span>Редактор задачи</span><kbd title="Клавиша N — новая задача">N</kbd></a>
             <a class="adm-nav-item" href="#tasks" data-view-link="tasks"><span>Каталог задач</span><span class="adm-count plain" id="adm-count-tasks"></span></a>
-            <a class="adm-nav-item" href="#ai" data-view-link="ai"><span>Генератор задач</span></a>
             <a class="adm-nav-item" href="#catalog" data-view-link="catalog"><span>Разделы, темы, подтемы</span></a>
             <div class="adm-nav-group">Контрольные</div>
             <a class="adm-nav-item" href="#papers" data-view-link="papers"><span>Работы</span><span class="adm-count plain" id="adm-count-papers"></span></a>
@@ -72,7 +71,6 @@
           <header class="adm-top">
             <input type="search" id="adm-global-search" placeholder="Поиск по условию или названию задачи…" aria-label="Поиск задач" />
             <div class="adm-top-actions">
-              <a class="adm-btn soft" href="#ai">Сгенерировать</a>
               <button class="adm-btn primary" type="button" id="adm-new-task">+ Новая задача</button>
             </div>
           </header>
@@ -187,7 +185,7 @@
                 </section>
                 <div class="adm-panel adm-review-empty" id="adm-review-empty" hidden>
                   <div class="adm-review-empty-title" id="adm-review-empty-title">Очередь разобрана</div>
-                  <p id="adm-review-empty-text">Новые задачи появятся здесь после генератора или импорта.</p>
+                  <p id="adm-review-empty-text">Новые задачи появятся здесь после импорта.</p>
                 </div>
               </div>
               <dialog class="adm-publish-dialog" id="adm-publish-dialog" aria-labelledby="adm-publish-title">
@@ -469,24 +467,6 @@
               <div class="adm-view-body"></div>
             </section>
 
-            <section class="adm-view" data-view="ai" data-single hidden>
-              <div class="adm-view-head"><div><h1>Генератор задач</h1><p>Строго по стандарту Skola2030: формулы KaTeX, ответ и разбор. Результат появляется справа и уходит в очередь проверки, а не на сайт.</p></div><div class="adm-view-actions" data-slot="ai-actions"></div></div>
-              <div class="adm-view-body adm-ai-body">
-                <!-- Справа — сгенерированные задачи: «Редактировать» или «В очередь проверки» (макет «Админка Skola2030») -->
-                <aside class="adm-panel ai-results" id="ai-results" aria-labelledby="ai-results-title">
-                  <div class="adm-panel-head"><h2 id="ai-results-title">Результат</h2><span class="ai-results-count" id="ai-results-count"></span></div>
-                  <div class="ai-results-list" id="ai-results-list" aria-live="polite">
-                    <p class="ai-results-empty">Пока ничего не сгенерировано.<br />Заполните настройки слева и нажмите «Сгенерировать».</p>
-                  </div>
-                  <div class="ai-results-foot" id="ai-results-foot" hidden>
-                    <span class="ai-results-note">Задачи сохранятся черновиками — на сайт попадут после проверки.</span>
-                    <button type="button" class="adm-btn text" id="ai-results-clear">Очистить</button>
-                    <button type="button" class="adm-btn ok" id="ai-results-queue">В очередь проверки</button>
-                  </div>
-                </aside>
-              </div>
-            </section>
-
             <section class="adm-view" data-view="catalog" hidden>
               <div class="adm-view-head"><div><h1>Разделы, темы, подтемы</h1><p>Три уровня рядом: выберите раздел — увидите темы, выберите тему — её подтемы. Справа в строке — сколько задач.</p></div><div class="adm-view-actions" data-slot="catalog-actions"></div></div>
               <div class="adm-view-body">
@@ -687,132 +667,6 @@
         <div class="admin-list" id="subtopic-list" hidden></div>
       </div>
 
-      <!-- 🤖 AI Генератор задач Skola2030 -->
-      <div class="admin-section ai-generator-section" id="ai-generator-section">
-        <div class="admin-feature-head">
-          <div class="admin-feature-badge-title">
-            <span class="admin-feature-icon">🤖</span>
-            <div>
-              <h3 class="admin-feature-title">Генератор математических задач</h3>
-              <p class="admin-feature-desc">Автоматическое составление задач строго по стандартам Skola2030 с формулами KaTeX, ответом и пошаговым разбором.</p>
-            </div>
-          </div>
-          <div class="admin-feature-actions">
-            <button type="button" class="text-button" id="btn-toggle-ai-settings" title="Настройки API">⚙️ Настройки AI</button>
-            <button type="button" class="admin-section-toggle" aria-expanded="true" title="Свернуть / развернуть отдел"><span class="toggle-icon">▲</span> <span class="toggle-text">Свернуть</span></button>
-          </div>
-        </div>
-
-        <div class="ai-settings-card" id="ai-settings-card" hidden>
-          <div class="ai-settings-row">
-            <label class="ai-settings-field">
-              <span>Режим генератора</span>
-              <select id="ai-engine-select">
-                <option value="builtin" selected>Встроенный автономный Skola2030 (быстро, без ключа)</option>
-                <option value="gemini">Google Gemini AI (нейросеть по программе Латвии)</option>
-              </select>
-            </label>
-          </div>
-          <p class="admin-hint" id="ai-key-hint">Встроенный генератор создаёт задачи Skola2030 сам, без сети. Режим Google Gemini работает через сервер сайта: ключ хранится там, вводить его не нужно.</p>
-        </div>
-
-        <div class="ai-generator-form">
-          <div class="ai-form-row">
-            <label class="field-grade">Класс / курс
-              <select id="ai-gen-grade"></select>
-            </label>
-            <label class="field-topic">Тема стандарта Skola2030
-              <select id="ai-gen-topic"></select>
-            </label>
-            <label class="field-subtopic">Подтема / навык
-              <select id="ai-gen-subtopic">
-                <option value="">Все навыки темы</option>
-              </select>
-            </label>
-          </div>
-
-          <div class="ai-form-row">
-            <label class="field-difficulty">Сложность
-              <select id="ai-gen-difficulty">
-                <option value="mix" selected>Сбалансированный микс (45% лёгкий, 35% средний, 20% сложный)</option>
-                <option value="Лёгкий">Лёгкий (pamata līmenis)</option>
-                <option value="Средний">Средний (optimālais līmenis)</option>
-                <option value="Сложный">Сложный (padziļinātais līmenis)</option>
-              </select>
-            </label>
-            <label class="field-type">Тип задачи
-              <select id="ai-gen-type">
-                <option value="Уравнение или пример" selected>Уравнение или пример</option>
-                <option value="Текстовая прикладная задача">Текстовая прикладная задача</option>
-                <option value="Геометрическая задача">Геометрическая задача</option>
-              </select>
-            </label>
-            <label class="field-count">Количество задач
-              <input type="number" id="ai-gen-count" value="1" min="1" max="100" />
-            </label>
-          </div>
-
-          <!-- Тонкая настройка сюжета и математических требований к генерации -->
-          <div class="ai-custom-card">
-            <div class="ai-custom-card-head">
-              <div class="ai-custom-title-wrap">
-                <span class="ai-custom-icon">🎭</span>
-                <div>
-                  <span class="ai-custom-title">Контекст и сюжет задачи</span>
-                  <span class="ai-custom-hint">Жизненная ситуация, сюжет или латвийский практический контекст</span>
-                </div>
-              </div>
-              <button type="button" class="ai-field-clear-btn" data-target="ai-gen-context" title="Очистить сюжет">Очистить</button>
-            </div>
-            <textarea id="ai-gen-context" class="ai-custom-input ai-custom-textarea" rows="2" placeholder="Например: Покупка билетов на концерт в Риге со скидкой; Движение двух поездов Рига–Валмиера; Расчёт стройматериалов для ремонта"></textarea>
-            <div class="ai-preset-chips-wrap">
-              <span class="ai-preset-caption">Быстрые сюжеты:</span>
-              <div class="ai-preset-chips" data-target="ai-gen-context">
-                <button type="button" class="ai-preset-chip" data-text="Покупка билетов на концерт в Риге со скидкой">🎭 Покупка билетов</button>
-                <button type="button" class="ai-preset-chip" data-text="Движение двух поездов Рига–Валмиера навстречу друг другу">🚂 Поезда и движение</button>
-                <button type="button" class="ai-preset-chip" data-text="Расчёт площади и стройматериалов для ремонта квартиры">🧱 Ремонт и стройка</button>
-                <button type="button" class="ai-preset-chip" data-text="Приготовление десерта по рецепту с пропорциями ингредиентов">🍰 Рецепты и пропорции</button>
-                <button type="button" class="ai-preset-chip" data-text="Выбор тарифного плана мобильной связи и интернет-трафика в Латвии">📱 Тарифы связи</button>
-                <button type="button" class="ai-preset-chip" data-text="Банковский вклад с процентной ставкой и ежегодным начислением">🏦 Вклады и проценты</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="ai-custom-card">
-            <div class="ai-custom-card-head">
-              <div class="ai-custom-title-wrap">
-                <span class="ai-custom-icon">⚙️</span>
-                <div>
-                  <span class="ai-custom-title">Дополнительные требования к формулам и числам</span>
-                  <span class="ai-custom-hint">Необязательно. Ограничения на вид ответа, методы и числа</span>
-                </div>
-              </div>
-              <button type="button" class="ai-field-clear-btn" data-target="ai-gen-prompt" title="Очистить требования">Очистить</button>
-            </div>
-            <input id="ai-gen-prompt" class="ai-custom-input" placeholder="Например: только целые числа в ответе, с квадратными корнями, без калькулятора" />
-            <div class="ai-preset-chips-wrap">
-              <span class="ai-preset-caption">Быстрые требования:</span>
-              <div class="ai-preset-chips" data-target="ai-gen-prompt">
-                <button type="button" class="ai-preset-chip" data-text="Только целые числа в ответе, красивые круглые промежуточные данные">🔢 Только целые числа</button>
-                <button type="button" class="ai-preset-chip" data-text="В вычислениях должны присутствовать квадратные корни">√ С корнями</button>
-                <button type="button" class="ai-preset-chip" data-text="Рассчитано на устный счёт без калькулятора">🚫 Без калькулятора</button>
-                <button type="button" class="ai-preset-chip" data-text="С геометрическим чертежом и пояснением">📐 С чертежом</button>
-                <button type="button" class="ai-preset-chip" data-text="С обыкновенными дробями и сокращением">➗ С дробями</button>
-                <button type="button" class="ai-preset-chip" data-text="Ответ должен быть однозначным целым числом">🎯 Ответ — целое число</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="ai-generator-actions">
-          <button type="button" class="primary-button ai-primary-btn" id="btn-run-ai-generator">
-            <span class="ai-icon">✨</span> Сгенерировать задачу Skola2030
-          </button>
-          <button type="button" class="text-button ai-cancel-btn" id="btn-cancel-ai-generator" hidden>Остановить</button>
-          <span class="ai-gen-status" id="ai-gen-status"></span>
-        </div>
-      </div>
-
       <div class="admin-section" id="section-task-form">
         <div class="admin-feature-head">
           <div class="admin-feature-badge-title">
@@ -910,20 +764,11 @@
               <button type="button" class="task-lang-tab active" data-task-lang="ru">🇷🇺 Русский (оригинал)</button>
               <button type="button" class="task-lang-tab" data-task-lang="lv">🇱🇻 Latviešu (Skola2030)</button>
             </div>
-            <div class="ai-translate-group">
-              <button type="button" class="ai-translate-btn" id="btn-ai-translate" title="Перевести условие, ответ и решение с русского на латышский, сохранив разметку формул">
-                <span class="ai-icon">✨</span> Перевести RU → LV
-              </button>
-              <button type="button" class="ai-translate-btn" id="btn-ai-translate-back" title="Перевести условие, ответ и решение с латышского на русский, сохранив разметку формул">
-                <span class="ai-icon">✨</span> Перевести LV → RU
-              </button>
-            </div>
           </div>
           <!-- Без названия задача не сохраняется: раньше подставлялось «Задача №N», и так в базе оказались 284 заглушки. -->
           <div class="wide adm-title-row">
             <label class="adm-title-field" data-lang-group="ru">Название (RU) <span>до 60 знаков, без номера — по нему задачу находят в списках и поиске</span><input name="title" id="task-title-input" maxlength="80" autocomplete="off" placeholder="Например: Гипотенуза по двум катетам" /></label>
             <label class="adm-title-field" data-lang-group="lv" hidden>Nosaukums (LV) <span>tas pats latviski, līdz 60 zīmēm</span><input name="title_lv" id="task-title-input-lv" maxlength="80" autocomplete="off" placeholder="Piemēram: Hipotenūza pēc divām katetēm" /></label>
-            <button type="button" class="text-button adm-title-suggest" id="btn-suggest-title" title="Короткое название на двух языках по условию — через Gemini">✨ Предложить название</button>
           </div>
           <div class="wide task-meta-params-row">
             <div class="adm-meta-field adm-meta-diff">
@@ -1004,8 +849,8 @@
           </div>
           <label class="wide" data-lang-group="ru">Ответ <span>необязательно; короткий математический ответ без разбора</span><textarea name="answer_latex" id="answer-input" rows="2" placeholder="$x_1 = 3$, $x_2 = -\frac{1}{2}$"></textarea></label>
           <label class="wide" data-lang-group="lv" hidden>Atbilde (LV) <span>neobligāti; īsa matemātiska atbilde bez risinājuma</span><textarea name="answer_latex_lv" id="answer-input-lv" rows="2" placeholder="$x_1 = 3$, $x_2 = -\frac{1}{2}$"></textarea></label>
-          <!-- Подпись поля ответа (А5): «Периметр = [ ] см» — правилом по условию, при нужде через Gemini; сразу оба языка. -->
-          <div class="wide adm-answer-tools"><button type="button" class="text-button" id="btn-suggest-label" title="Подпись поля ответа: «Периметр = [ ] см» — по условию, при нужде через Gemini. Заполняет русский и латышский ответ">✨ Предложить подпись к ответу</button></div>
+          <!-- Подпись поля ответа (А5): «Периметр = [ ] см» — правилом по условию; сразу оба языка. -->
+          <div class="wide adm-answer-tools"><button type="button" class="text-button" id="btn-suggest-label" title="Подпись поля ответа: «Периметр = [ ] см» — по условию. Заполняет русский и латышский ответ">✨ Предложить подпись к ответу</button></div>
           <label class="wide" data-lang-group="ru">Варианты для проверки <span>необязательно; если ответ со словами — что принимать от ученика. <strong>Каждый вариант — с новой строки</strong>, и каждый считается верным ответом: не пишите сюда неверные числа. Несколько значений одного ответа — через «;» в одной строке: «да; 3». Без вариантов у такой задачи будет самопроверка</span><textarea name="answer_check" id="answer-check-input" rows="2" placeholder="120"></textarea><small class="adm-variants-preview" id="answer-check-preview" aria-live="polite"></small></label>
           <label class="wide" data-lang-group="lv" hidden>Pārbaudes varianti (LV) <span>neobligāti; ko pieņemt no skolēna. <strong>Katrs variants — jaunā rindā</strong>, un katrs tiek uzskatīts par pareizu atbildi. Vairākas vienas atbildes vērtības — ar «;» vienā rindā: «jā; 3». Tukšs — derīgi krievu varianti</span><textarea name="answer_check_lv" id="answer-check-input-lv" rows="2" placeholder="120"></textarea><small class="adm-variants-preview" id="answer-check-preview-lv" aria-live="polite"></small></label>
           <label class="wide" data-lang-group="ru">Подсказка <span>необязательно; направление решения без готового ответа</span><textarea name="hint_latex" id="hint-input" rows="2" placeholder="Вынесите общий множитель за скобки и примените формулу разности квадратов."></textarea></label>
@@ -1335,8 +1180,7 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="/lib.js?v=20261130-1"></script>
   <script src="/client.js?v=20260929-2"></script>
-  <script src="/ai-generator.js?v=20260913-8"></script>
   <script src="/cw-review.js?v=20261126-1"></script>
-  <script src="/admin.js?v=20261201-1"></script>
+  <script src="/admin.js?v=20261215-1"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseTasksImport, TASK_PROMPT_COLUMNS } from '../public/lib.js';
 
 /* Каркас админки собирается при загрузке: admin.js переносит разделы на
@@ -262,5 +262,30 @@ describe('кучки очереди проверки', () => {
     expect(states).toEqual(['all', 'clean', 'issues']);
     expect(counts).toEqual(states);
     expect(js).toContain("reviewVerdict(task) === reviewState");
+  });
+});
+
+describe('генератор задач и Gemini убраны (15.12.2026)', () => {
+  const html = readFileSync(new URL('../admin.html', import.meta.url), 'utf8');
+  const admin = readFileSync(new URL('../public/admin.js', import.meta.url), 'utf8');
+
+  it('в админке нет раздела генератора, кнопки «Сгенерировать», перевода и «Предложить название»', () => {
+    for (const s of ['data-view="ai"', 'href="#ai"', 'ai-generator', 'id="ai-gen-', 'btn-ai-translate', 'btn-suggest-title', 'ai-settings']) {
+      expect(html, s).not.toContain(s);
+    }
+    expect(existsSync(new URL('../public/ai-generator.js', import.meta.url))).toBe(false);
+  });
+
+  it('admin.js не обращается к Gemini и к модулю генератора', () => {
+    for (const s of ['aiGenerator', '/api/gemini', 'askGeminiJson', 'createRichSelect', 'mymemory']) {
+      expect(admin, s).not.toContain(s);
+    }
+  });
+
+  it('«Промпт для ИИ» и «Предложить подпись к ответу» на месте', () => {
+    expect(html).toContain('id="btn-show-ai-prompt"');
+    expect(html).toContain('id="ai-prompt-dialog"');
+    expect(html).toContain('id="btn-suggest-label"');
+    expect(html).toMatch(/admin\.js\?v=20261215-1/);
   });
 });

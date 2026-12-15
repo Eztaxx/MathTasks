@@ -1,20 +1,19 @@
-/* Воркер обслуживает четыре вещи, всё остальное отдаёт статика:
+/* Воркер обслуживает такие адреса, всё остальное отдаёт статика:
      /sitemap.xml      — карта сайта из каталога Supabase
      /task/<id>-<slug> — мета-теги Open Graph для ботов мессенджеров
-     /api/gemini       — прокси к Google Gemini для админки, только администратору
      /api/duel/*       — попытки дуэлей и таблица лидеров (worker/duel-api.js)
      /api/contact      — форма «Написать нам» со страницы /privacy (worker/contact.js)
      /api/cw/submit    — результат контрольной для учителя (worker/cw.js)
+     /api/backup/*     — копии базы для админки, только администратору
+     другие /api/*     — 404 в JSON (прокси к Gemini убран 15.12.2026)
 
    Раньше это лежало в папке functions/ — соглашение Cloudflare Pages.
    Проект живёт на Workers, где эта папка не выполняется вовсе, поэтому
-   карта сайта отдавала HTML главной, превью ссылок не работали,
-   а запрос к генератору упирался в SPA-фолбэк.
+   карта сайта отдавала HTML главной, а превью ссылок не работали.
 
    Переменные задаются командой:
      npx wrangler secret put SUPABASE_URL
-     npx wrangler secret put SUPABASE_KEY
-     npx wrangler secret put GEMINI_API_KEY   (без него генератор только встроенный) */
+     npx wrangler secret put SUPABASE_KEY */
 
 import { isLocalizablePath, latexToPlainText, makeSlug, toLangPath,
   gradeSlug
@@ -291,47 +290,9 @@ async function taskPreview(request, env, taskId) {
   });
 }
 
-/* ── Прокси к Gemini ─────────────────────────────────────────────── */
-
-/* Ключ Gemini живёт в секретах воркера (GEMINI_API_KEY) и в браузер не
-   попадает. Промпт по-прежнему собирает админка — воркер проверяет, что
-   запрос от администратора, подставляет ключ и пересылает тело модели.
-
-   Роль спрашиваем у самой базы: rpc/is_admin с токеном пользователя.
+/* Роль спрашиваем у самой базы: rpc/is_admin с токеном пользователя.
    Supabase сам проверит подпись и срок токена, а is_admin() — та же
    функция, что защищает таблицы, так что правило одно на всё. */
-const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
-const GEMINI_MODEL = /^gemini-[a-z0-9.-]{1,40}$/;
-
-/* Не больше 30 запросов в минуту на человека: пачка с повторами и
-   перебором моделей укладывается, а общую квоту один вход не выжжет.
-   Счёт живёт в памяти экземпляра воркера — это страховка, а не учёт:
-   экземпляров бывает несколько, и после простоя счёт обнуляется. */
-const GEMINI_RATE_LIMIT = 30;
-const GEMINI_RATE_WINDOW_MS = 60_000;
-const geminiCalls = new Map();
-
-function tokenSubject(token) {
-  try {
-    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(payload)).sub || null;
-  } catch {
-    return null;
-  }
-}
-
-/* Сколько секунд ждать, если лимит исчерпан; 0 — можно. */
-function geminiWaitSeconds(user, now = Date.now()) {
-  const recent = (geminiCalls.get(user) || []).filter(time => now - time < GEMINI_RATE_WINDOW_MS);
-  if (recent.length >= GEMINI_RATE_LIMIT) {
-    geminiCalls.set(user, recent);
-    return Math.max(1, Math.ceil((GEMINI_RATE_WINDOW_MS - (now - recent[0])) / 1000));
-  }
-  recent.push(now);
-  geminiCalls.set(user, recent);
-  return 0;
-}
-
 async function isAdminToken(env, token) {
   const response = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/is_admin`, {
     method: 'POST',
@@ -381,58 +342,6 @@ async function backupApi(request, env, url) {
     return json({ error: error.message }, 502, noStore);
   }
   return json({ error: 'Нет такого действия.' }, 404, noStore);
-}
-
-async function geminiProxy(request, env) {
-  if (request.method !== 'POST') return json({ error: 'Ожидался POST-запрос.' }, 405);
-
-  const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
-  if (!token) return json({ error: 'Запрос пришёл без входа — войдите в админку заново.' }, 401);
-  if (!env.GEMINI_API_KEY || !env.SUPABASE_URL) {
-    return json({ error: 'Ключ Gemini на сервере не задан: npx wrangler secret put GEMINI_API_KEY.' }, 501);
-  }
-
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: 'Ожидался JSON в теле запроса.' }, 400);
-  }
-  const model = String(body?.model || '');
-  if (!GEMINI_MODEL.test(model) || !body.request || typeof body.request !== 'object') {
-    return json({ error: 'В запросе нужны model (gemini-…) и request.' }, 400);
-  }
-
-  let admin;
-  try {
-    admin = await isAdminToken(env, token);
-  } catch {
-    return json({ error: 'База не ответила на проверку роли — попробуйте ещё раз.' }, 502);
-  }
-  if (!admin) return json({ error: 'Генерация доступна только администратору. Войдите в админку заново.' }, 403);
-
-  const wait = geminiWaitSeconds(tokenSubject(token) || token);
-  if (wait) {
-    return json({ error: `Слишком много запросов к модели — подождите ${wait} с.` }, 429, { 'Retry-After': String(wait) });
-  }
-
-  let upstream;
-  try {
-    upstream = await fetch(`${GEMINI_ENDPOINT}/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify(body.request)
-    });
-  } catch (error) {
-    return json({ error: `Модель не ответила: ${error.message}` }, 504);
-  }
-
-  /* Ответ модели отдаём как есть, с её кодом: повторы при 429 и 5xx и
-     перебор моделей остаются на стороне админки, как были. */
-  const headers = { 'Content-Type': upstream.headers.get('content-type') || 'application/json', 'Cache-Control': 'no-store' };
-  const retryAfter = upstream.headers.get('retry-after');
-  if (retryAfter) headers['Retry-After'] = retryAfter;
-  return new Response(upstream.body, { status: upstream.status, headers });
 }
 
 /* ── Файлы сборки с устаревшим хешем ─────────────────────────────── */
@@ -506,7 +415,6 @@ export {
   renderTaskPreviewHtml,
   sitemap,
   taskPreview,
-  geminiProxy,
   serveAsset,
   assetLinks,
   reportsAndReminders
@@ -548,11 +456,12 @@ export default {
     if (url.pathname === '/sitemap.xml') return sitemap(request, env);
     if (url.pathname === '/.well-known/assetlinks.json') return assetLinks(env);
     if (url.pathname === '/api/push/key') return pushKey(env);
-    if (url.pathname === '/api/gemini') return geminiProxy(request, env);
     if (url.pathname.startsWith('/api/duel/')) return duelApi(request, env);
     if (url.pathname === '/api/contact') return contactApi(request, env);
     if (url.pathname.startsWith('/api/cw/')) return cwApi(request, env);
     if (url.pathname.startsWith('/api/backup/')) return backupApi(request, env, url);
+    // Неизвестный /api/* — JSON 404, а не страница сайта из статики (например, убранный /api/gemini).
+    if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404, { 'Cache-Control': 'no-store' });
     if (url.pathname.startsWith('/assets/')) return serveAsset(request, env);
 
     /* До 27.09.2026 латышская версия жила на /lv/…, теперь она на адресах

@@ -453,17 +453,12 @@ body.dark .admin-row-icon{background:#2a2148;color:#c4a8ff}
 .task-lang-tab{border:0;background:transparent;color:var(--muted);font:700 12px Manrope,sans-serif;padding:6px 12px;border-radius:7px;cursor:pointer;transition:all .15s ease}
 .task-lang-tab:hover{color:var(--ink);background:rgba(255,255,255,.6)}
 .task-lang-tab.active{background:#fff;color:#1764ff;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.ai-translate-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#e0e7ff);color:#4338ca;border-radius:9px;font:700 12px Manrope,sans-serif;cursor:pointer;transition:all .15s ease}
-.ai-translate-btn:hover{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);transform:translateY(-1px);box-shadow:0 3px 10px rgba(67,56,202,.15)}
-.ai-translate-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .task-lang-group{display:contents}
 .task-lang-group[hidden]{display:none}
 body.dark .task-lang-tabs{background:#111c2e;border-color:#1f2839}
 body.dark .task-lang-tab{color:#94a3b8}
 body.dark .task-lang-tab:hover{color:#edf2ff;background:rgba(255,255,255,.06)}
 body.dark .task-lang-tab.active{background:#1a2b47;color:#60a5fa;box-shadow:0 1px 4px rgba(0,0,0,.45)}
-body.dark .ai-translate-btn{background:linear-gradient(135deg,#1e1b4b,#312e81);border-color:#4338ca;color:#c7d2fe}
-body.dark .ai-translate-btn:hover{background:linear-gradient(135deg,#312e81,#3730a3)}
 
 /* Задача теперь карточка, а не узкая строка: сложность нужна и на телефоне
    (в старой раскладке её прятали, чтобы строка помещалась). */
@@ -2017,16 +2012,7 @@ body.dark .admin-feature-title {
   line-height: 1.45;
 }
 
-/* ── AI Генератор задач и помощник тем Skola2030 (v1.8.0) ────────── */
-.ai-generator-section{background:linear-gradient(135deg,rgba(59,130,246,.03) 0%,rgba(147,51,234,.04) 100%), #ffffff;border:1.5px solid rgba(59,130,246,.25);border-radius:16px;padding:26px 30px;margin-bottom:30px;box-shadow:0 4px 20px rgba(0,0,0,.03)}
-body.dark .ai-generator-section{background:linear-gradient(135deg,rgba(59,130,246,.08) 0%,rgba(147,51,234,.08) 100%), #0f1420;border-color:rgba(59,130,246,.35)}
-
-.ai-settings-card{background:rgba(255,255,255,.7);border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;margin-bottom:18px}
-.ai-settings-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.ai-settings-field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#475569}
-
-/* Новая эргономичная компоновка AI Генератора */
-.ai-generator-form{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+/* ── Поля окна «Промпт для ИИ»: класс, тема, подтема, число задач ─── */
 .ai-form-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
 .ai-form-row label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--ink)}
 .ai-form-row label span{font-weight:500;color:var(--muted);font-size:11.5px}
@@ -2034,8 +2020,6 @@ body.dark .ai-generator-section{background:linear-gradient(135deg,rgba(59,130,24
 .ai-form-row .field-grade{flex:0 0 170px}
 .ai-form-row .field-topic{flex:2 1 320px;min-width:260px}
 .ai-form-row .field-subtopic{flex:1.2 1 210px;min-width:180px}
-.ai-form-row .field-difficulty{flex:2 1 320px;min-width:280px}
-.ai-form-row .field-type{flex:1.2 1 200px;min-width:180px}
 .ai-form-row .field-count{flex:0 0 130px;min-width:100px}
 .ai-form-row select,
 .ai-form-row input,
@@ -2068,14 +2052,6 @@ body.dark .math-guide-item code{background:#1c3154;color:#93c5fd}
 body.dark .json-sample-card{background:#1e1430;border-color:#4c1d95}
 body.dark .json-sample-head strong{color:#d8b4fe}
 
-.ai-generator-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.ai-primary-btn{background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;border:none!important;box-shadow:0 4px 14px rgba(37,99,235,.3);transition:all .2s ease}
-.ai-primary-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.4)}
-.ai-primary-btn:disabled{opacity:.6;transform:none;box-shadow:none}
-.ai-gen-status{font-size:13px;font-weight:600;color:#0284c7}
-.ai-gen-status.success{color:#16a34a}
-.ai-gen-status.error{color:#dc2626}
-
 .skola-preset-box{background:linear-gradient(135deg, #f8fafc 0%, #f1f5ff 100%);border:1.5px dashed #b8ccec;border-radius:12px;padding:14px 18px;margin-bottom:18px;transition:border-color .2s ease}
 .skola-preset-box:focus-within{border-color:#93b4f5;border-style:solid}
 .skola-preset-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;font-size:13px}
@@ -2083,21 +2059,12 @@ body.dark .json-sample-head strong{color:#d8b4fe}
 .skola-preset-status{font-size:12px;font-weight:600;margin-top:8px;color:#0369a1}
 .skola-preset-status.success{color:#15803d}
 .skola-preset-status.error{color:#b91c1c}
-
-body.dark .ai-generator-section{background:linear-gradient(135deg,rgba(30,58,138,.15) 0%,rgba(88,28,135,.15) 100%);border-color:rgba(59,130,246,.3)}
-
-body.dark .ai-settings-card{background:rgba(15,23,42,.6);border-color:#334155}
-body.dark .ai-settings-field{color:#cbd5e1}
 body.dark .skola-preset-box{background:linear-gradient(135deg, #0f172a 0%, #131629 100%);border-color:#334155}
 body.dark .skola-preset-box:focus-within{border-color:#5a92ff}
 body.dark .skola-preset-head strong{color:#edf2ff}
 
 /* Принудительное скрытие элементов с атрибутом hidden */
-[hidden],
-.ai-settings-card[hidden],
-.ai-settings-field[hidden],
-#ai-settings-card[hidden],
-#gemini-key-wrap[hidden] {
+[hidden] {
   display: none !important;
 }
 
@@ -2132,38 +2099,18 @@ body.dark .skola-preset-head strong{color:#edf2ff}
 
 /* Смайлик темы в боковом меню — подбирается по названию, своей колонки у тем нет. */
 
-/* ── Генератор задач: приведение к общей системе ──────────────────
-   Блок выбивался из остального интерфейса: сине-фиолетовые градиенты
-   на секции, бейдже и кнопке, подпрыгивание при наведении. Остальная
-   админка плоская и построена на --surface/--line и одном синем акценте.
-   Ниже — те же токены, сетка вместо флексов вразнобой и спокойный акцент. */
-.ai-generator-section{
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:14px;
-  padding:20px 22px;
-  margin-bottom:28px;
-  box-shadow:none;
-}
-
-/* Настройки: тот же светлый лист, что у прочих карточек админки. */
-.ai-settings-card{background:var(--ground);border-color:var(--line);border-radius:11px}
-
 /* Поля раскладываем сеткой: флексы с разными flex-basis давали
    рваные строки на средних ширинах. */
-.ai-generator-form{display:flex;flex-direction:column;gap:14px}
 .ai-form-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:end}
 .ai-form-row .field-grade{grid-column:span 3}
 .ai-form-row .field-topic{grid-column:span 5}
 .ai-form-row .field-subtopic{grid-column:span 4}
-.ai-form-row .field-difficulty{grid-column:span 5}
-.ai-form-row .field-type{grid-column:span 4}
 .ai-form-row .field-count{grid-column:span 3}
 
 .ai-form-row label{min-width:0}
 .ai-form-row select,.ai-form-row input,.ai-form-row textarea{min-width:0}
 
-/* Поле количества задач в генераторе */
+/* Поле количества задач в окне промпта */
 .ai-form-row .field-count input[type="number"]{
   width:100%;
   height:38px;
@@ -2189,313 +2136,9 @@ body.dark .ai-form-row .field-count input[type="number"]{
 body.dark .ai-form-row .field-count input[type="number"]:hover{border-color:#5a92ff}
 body.dark .ai-form-row .field-count input[type="number"]:focus{border-color:#1764ff}
 
-/* ── Стилизованные карточки сюжета и требований AI Генератора ── */
-.ai-custom-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px;
-  background: #f8faff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
-  margin-top: 4px;
-}
-.ai-custom-card:hover {
-  border-color: #bad1fa;
-  box-shadow: 0 3px 12px rgba(23,100,255,0.04);
-}
-.ai-custom-card:focus-within {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
-  background: #fff;
-}
-.ai-custom-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.ai-custom-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.ai-custom-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: #eff6ff;
-  display: grid;
-  place-items: center;
-  font-size: 17px;
-  flex: none;
-  box-shadow: 0 1px 3px rgba(37,99,235,0.1);
-}
-.ai-custom-title {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.25;
-}
-.ai-custom-hint {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--muted);
-  line-height: 1.35;
-  margin-top: 2px;
-}
-.ai-field-clear-btn {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--muted);
-  font: 600 11.5px Manrope, sans-serif;
-  cursor: pointer;
-  padding: 3px 9px;
-  border-radius: 6px;
-  transition: all .15s ease;
-  white-space: nowrap;
-}
-.ai-field-clear-btn:hover {
-  background: #fee2e2;
-  border-color: #fca5a5;
-  color: #dc2626;
-}
-
-/* Поля ввода контекста и промпта */
-.ai-custom-input {
-  width: 100%;
-  padding: 10px 14px;
-  background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 10px;
-  font: 500 13px/1.5 Manrope, sans-serif;
-  color: var(--ink);
-  outline: none;
-  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
-  box-sizing: border-box;
-}
-.ai-custom-input:hover {
-  border-color: #94a3b8;
-}
-.ai-custom-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
-  background: #ffffff;
-}
-.ai-custom-input::placeholder {
-  color: #94a3b8;
-  font-weight: 400;
-}
-.ai-custom-textarea {
-  min-height: 70px;
-  resize: vertical;
-}
-
-/* Облако быстрых чипсов / подсказок */
-.ai-preset-chips-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-.ai-preset-caption {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  flex: none;
-}
-.ai-preset-chips {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.ai-preset-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border: 1px solid #cbd5e1;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #334155;
-  font: 600 11.5px/1.25 Manrope, sans-serif;
-  cursor: pointer;
-  transition: all .15s ease;
-  user-select: none;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-}
-.ai-preset-chip:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #1d4ed8;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(37,99,235,0.12);
-}
-.ai-preset-chip:active {
-  transform: scale(0.96);
-  background: #dbeafe;
-}
-.ai-preset-chip.applied {
-  background: #dcfce7 !important;
-  border-color: #86efac !important;
-  color: #15803d !important;
-  transform: scale(1.04);
-}
-
-/* Тёмная тема для полей AI генератора */
-body.dark .ai-custom-card {
-  background: #0c1019;
-  border-color: #1c2331;
-}
-body.dark .ai-custom-card:hover {
-  border-color: #3b5078;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.25);
-}
-body.dark .ai-custom-card:focus-within {
-  background: #142137;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.18);
-}
-body.dark .ai-custom-icon {
-  background: #1e2e4d;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-}
-body.dark .ai-custom-title {
-  color: #edf2ff;
-}
-body.dark .ai-custom-hint {
-  color: #94a3b8;
-}
-body.dark .ai-custom-input {
-  background: #0b0f18;
-  border-color: #1f2839;
-  color: #edf2ff;
-}
-body.dark .ai-custom-input:hover {
-  border-color: #3b5078;
-}
-body.dark .ai-custom-input:focus {
-  background: #121c2e;
-  border-color: #5a92ff;
-  box-shadow: 0 0 0 3px rgba(90,146,255,0.18);
-}
-body.dark .ai-custom-input::placeholder {
-  color: #64748b;
-}
-body.dark .ai-preset-chip {
-  background: #0f1420;
-  border-color: #1f2839;
-  color: #94a3b8;
-}
-body.dark .ai-preset-chip:hover {
-  background: #1e2e4a;
-  border-color: #3b5078;
-  color: #93c5fd;
-}
-body.dark .ai-preset-chip.applied {
-  background: #064e3b !important;
-  border-color: #059669 !important;
-  color: #6ee7b7 !important;
-}
-body.dark .ai-field-clear-btn {
-  color: #64748b;
-}
-body.dark .ai-field-clear-btn:hover {
-  background: #3a151b;
-  border-color: #7f1d1d;
-  color: #fca5a5;
-}
-
-/* ── Кастомный выпадающий список для длинных двуязычных опций ────── */
-.custom-select-wrap{position:relative;width:100%}
-.custom-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:500 13px Manrope,sans-serif;cursor:pointer;transition:border-color .2s,box-shadow .2s;user-select:none;text-align:left}
-.custom-select-trigger:hover{border-color:#93b4f5}
-.custom-select-trigger.open{border-color:#1764ff;box-shadow:0 0 0 3px rgba(23,100,255,.12);border-radius:8px 8px 0 0}
-.custom-select-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.custom-select-text .cs-sub{color:var(--muted);font-size:11.5px;margin-left:6px}
-.custom-select-arrow{flex:none;width:18px;height:18px;display:grid;place-items:center;color:var(--muted);transition:transform .2s}
-.custom-select-trigger.open .custom-select-arrow{transform:rotate(180deg)}
-.custom-select-dropdown{display:none;position:absolute;left:0;right:0;top:100%;z-index:90;background:#fff;border:1px solid #1764ff;border-top:none;border-radius:0 0 10px 10px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:320px;overflow:hidden;flex-direction:column}
-.custom-select-dropdown.open{display:flex}
-.custom-select-search{margin:8px 10px 6px;padding:7px 10px 7px 30px;border:1px solid var(--line);border-radius:7px;background:#f8faff;font:500 12.5px Manrope,sans-serif;color:var(--ink);outline:none;transition:border-color .15s}
-.custom-select-search:focus{border-color:#1764ff}
-.custom-select-search-wrap{position:relative}
-.custom-select-search-wrap::before{content:'🔍';position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;opacity:.5}
-.custom-select-list{overflow-y:auto;max-height:260px;padding:0 4px 6px;scrollbar-width:thin}
-.custom-select-list::-webkit-scrollbar{width:5px}
-.custom-select-list::-webkit-scrollbar-thumb{background:#c3d2ea;border-radius:4px}
-.custom-select-item{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 12px;margin:2px 0;border-radius:8px;background:transparent;border:1px solid transparent;cursor:pointer;transition:all .15s ease;color:var(--ink)}
-.custom-select-item:hover{background:#f1f5f9}
-.custom-select-item.active{background:#eff6ff;border-color:#bfdbfe}
-.custom-select-item-content{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.custom-select-item-main{font-size:13px;font-weight:600;color:var(--ink);line-height:1.4;word-break:break-word}
-.custom-select-item:hover .custom-select-item-main{color:#0b1935}
-.custom-select-item.active .custom-select-item-main{color:#1d4ed8;font-weight:700}
-.custom-select-item-sub{font-size:11.5px;font-weight:500;color:#64748b;line-height:1.35;word-break:break-word}
-.custom-select-item:hover .custom-select-item-sub{color:#475569}
-.custom-select-item.active .custom-select-item-sub{color:#2563eb}
-.custom-select-check{display:none;font-size:14px;font-weight:800;color:#2563eb;flex-shrink:0;margin-top:1px}
-.custom-select-item.active .custom-select-check{display:inline-block}
-.custom-select-empty{padding:14px;text-align:center;font-size:12.5px;color:var(--muted)}
-
-/* Тёмная тема */
-body.dark .custom-select-trigger{background:#121824;border-color:#28324a;color:#edf2ff}
-body.dark .custom-select-trigger:hover{border-color:#5a92ff}
-body.dark .custom-select-trigger.open{border-color:#1764ff;box-shadow:0 0 0 3px rgba(23,100,255,.2)}
-body.dark .custom-select-dropdown{background:#0f1420;border-color:#1f2839;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-body.dark .custom-select-search{background:#0b0f18;border-color:#1f2839;color:#edf2ff}
-body.dark .custom-select-search:focus{border-color:#5a92ff}
-body.dark .custom-select-item{color:#edf2ff}
-body.dark .custom-select-item:hover{background:#1e2e4a}
-body.dark .custom-select-item.active{background:#172554;border-color:#1e3a8a}
-body.dark .custom-select-item-main{color:#edf2ff}
-body.dark .custom-select-item.active .custom-select-item-main{color:#93c5fd}
-body.dark .custom-select-item-sub{color:#94a3b8}
-body.dark .custom-select-item.active .custom-select-item-sub{color:#60a5fa}
-body.dark .custom-select-check{color:#60a5fa}
-body.dark .custom-select-list::-webkit-scrollbar-thumb{background:#28324a}
-
-/* Действие: обычная акцентная кнопка проекта, без градиента и прыжка. */
-.ai-generator-actions{
-  margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
-  justify-content:space-between;
-}
-.ai-primary-btn{
-  background:#1764ff!important;color:#fff!important;border:0!important;
-  box-shadow:none!important;height:40px;padding:0 20px;font:700 13px Manrope,sans-serif;
-}
-.ai-primary-btn:hover:not(:disabled){background:#1149d6!important;transform:none}
-.ai-primary-btn:disabled{opacity:.55;transform:none}
-.ai-gen-status{color:var(--muted);font-weight:600}
-.ai-gen-status.success{color:#007a49}
-.ai-gen-status.error{color:#cf2544}
-body.dark .ai-gen-status.success{color:#4ad699}
-body.dark .ai-gen-status.error{color:#ff7d92}
-
-/* Кнопки перевода — та же плоская манера, что и остальные. */
-.ai-translate-group{display:flex;gap:8px;flex-wrap:wrap}
-.ai-translate-btn{
-  background:#eef4ff;border-color:#c3d2ea;color:#1764ff;
-  transition:background .15s ease,border-color .15s ease;
-}
-.ai-translate-btn:hover:not(:disabled){background:#dfe9ff;border-color:#9fbdf0;transform:none;box-shadow:none}
-body.dark .ai-translate-btn{background:#1a2a4c;border-color:#1f2839;color:#5a92ff}
-body.dark .ai-translate-btn:hover:not(:disabled){background:#22355e}
-
 @media(max-width:860px){
   .ai-form-row{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .ai-form-row .field-grade,.ai-form-row .field-topic,.ai-form-row .field-subtopic,
-  .ai-form-row .field-difficulty,.ai-form-row .field-type,.ai-form-row .field-count{grid-column:1 / -1}
-  .ai-generator-actions{flex-direction:column;align-items:stretch}
+  .ai-form-row .field-grade,.ai-form-row .field-topic,.ai-form-row .field-subtopic,.ai-form-row .field-count{grid-column:1 / -1}
 }
 
 /* Список задач грузится по кнопке: при сотнях задач полная выборка
@@ -3523,11 +3166,6 @@ body.dark a.task-number:hover{background:rgba(96,165,250,0.25);color:#93c5fd}
 /* Номер в тренажёре держит те же отступы, что и подсвеченный: иначе
    при снятии подсветки строка дёргается на ширину фона. */
 .compact-drill-num{padding:1px 5px;border-radius:6px;text-align:center}
-
-/* Остановить генерацию пачки. Пока идёт работа — это единственный выход,
-   кроме перезагрузки страницы, а перезагрузка теряет всё сделанное. */
-.ai-cancel-btn{font-size:13px;font-weight:600;color:#dc2626}
-.ai-cancel-btn:hover{text-decoration:underline}
 
 /* ── Тренажёр быстрого счёта ────────────────────────────────────── */
 .trainer-page {
@@ -6175,11 +5813,9 @@ body #admin-content:has(.adm-shell){border:0;border-radius:0;padding:0;backgroun
 .adm-backup-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px 16px}
 .adm-backup-line{margin:0;font-size:13px;line-height:1.5;color:var(--adm-ink2);max-width:80ch}
 .adm-backup-line:empty{display:none}
-/* Название задачи в редакторе: поле на каждый язык и кнопка «Предложить название» */
+/* Название задачи в редакторе: поле на каждый язык */
 .adm-title-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
 .adm-title-row .adm-title-field{flex:1 1 280px;min-width:0}
-.adm-title-row .adm-title-suggest{padding:10px 2px;white-space:nowrap}
-.adm-title-row .adm-title-suggest:disabled{opacity:.55;cursor:progress}
 /* Робот над очередью: кучки «без замечаний / с замечаниями» и публикация разом */
 .adm-review-triage{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 14px}
 .adm-review-triage[hidden]{display:none}
@@ -6638,58 +6274,7 @@ body .adm-shell #section-reports{padding:0;border:0;background:none}
   .adm-shell .adm-editor-ready-bar .adm-editor-actions{flex-wrap:wrap;margin-left:0}
 }
 
-/* ── Генератор задач: две колонки (макет «Админка Skola2030») ──
-   Слева настройки, справа «Результат». Прежние стили генератора (градиенты,
-   свои цвета тёмной темы) перекрашены в токены каркаса; у них селекторы
-   body.dark …, поэтому здесь — через #ai-generator-section. */
-.adm-view-body.adm-ai-body{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:16px}
-.adm-ai-body > #ai-generator-section{order:1;flex:1 1 460px;min-width:0}
-.ai-results{order:2;flex:1 1 340px;min-width:300px;display:flex;flex-direction:column;position:sticky;top:calc(var(--adm-top-h, 61px) + 12px);max-height:calc(100vh - var(--adm-top-h, 61px) - 24px);background:var(--adm-panel2)}
-.ai-results .adm-panel-head{background:var(--adm-panel)}
-.ai-results-count{margin-left:auto;font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--adm-dim)}
-.ai-results-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px}
-.ai-results-empty{margin:0;padding:28px 10px;text-align:center;font-size:13px;line-height:1.6;color:var(--adm-mute)}
-.ai-result{padding:13px;border:1px solid var(--adm-line);border-radius:10px;background:var(--adm-panel)}
-.ai-result-path{margin-bottom:6px;font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--adm-dim)}
-.ai-result-cond{font-size:14px;line-height:1.7;color:var(--adm-ink);white-space:pre-wrap;word-break:break-word;overflow-x:auto;overflow-y:hidden}
-.ai-result-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.ai-result-meta .adm-chip:not(.ok):not(.warn):not(.bad){background:var(--adm-accsoft);color:var(--adm-ink2)}
 .adm-chip.bad{background:var(--adm-badbg);color:var(--adm-badfg)}
-.ai-result-actions{display:flex;gap:8px;margin-top:11px}
-.adm-shell .ai-result-actions .adm-btn{padding:6px 11px;font-size:12px}
-.ai-results-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid var(--adm-line);background:var(--adm-panel)}
-.ai-results-foot[hidden]{display:none}
-.ai-results-note{flex:1 1 150px;font-size:12px;color:var(--adm-mute)}
-@media (max-width:860px){.ai-results{position:static;max-height:none}}
-/* Прежний генератор — в токенах каркаса. */
-body .adm-shell #ai-generator-section{margin:0;padding:18px 20px;border:1px solid var(--adm-line);border-radius:12px;background:var(--adm-panel);box-shadow:none}
-.adm-shell #ai-generator-section .ai-settings-card,.adm-shell #ai-generator-section .ai-custom-card{background:var(--adm-panel2);border-color:var(--adm-line)}
-.adm-shell #ai-generator-section .ai-custom-card:hover,.adm-shell #ai-generator-section .ai-custom-card:focus-within{border-color:var(--adm-accbd);box-shadow:none}
-.adm-shell #ai-generator-section .ai-form-row label,.adm-shell #ai-generator-section .ai-settings-field{color:var(--adm-mute);font-weight:500}
-.adm-shell #ai-generator-section .ai-custom-title{color:var(--adm-ink)}
-.adm-shell #ai-generator-section .ai-custom-hint,.adm-shell #ai-generator-section .ai-preset-caption,.adm-shell #ai-generator-section .admin-hint{color:var(--adm-mute)}
-.adm-shell #ai-generator-section .ai-custom-icon{background:var(--adm-accsoft);color:var(--adm-acclink)}
-.adm-shell #ai-generator-section .ai-custom-input,.adm-shell #ai-generator-section input[type="number"],.adm-shell #ai-generator-section input[type="password"],.adm-shell #ai-generator-section select,.adm-shell #ai-generator-section textarea{background:var(--adm-field);border-color:var(--adm-fieldbd);color:var(--adm-ink)}
-.adm-shell #ai-generator-section .ai-custom-input::placeholder,.adm-shell #ai-generator-section textarea::placeholder{color:var(--adm-dim)}
-.adm-shell #ai-generator-section .ai-custom-input:focus,.adm-shell #ai-generator-section textarea:focus,.adm-shell #ai-generator-section input:focus{outline:none;border-color:var(--adm-acc);box-shadow:0 0 0 3px var(--adm-accsoft)}
-.adm-shell #ai-generator-section .ai-field-clear-btn{background:transparent;border-color:var(--adm-line);color:var(--adm-mute)}
-.adm-shell #ai-generator-section .ai-field-clear-btn:hover{color:var(--adm-ink);background:var(--adm-hover)}
-.adm-shell #ai-generator-section .ai-preset-chip{background:var(--adm-accsoft);border-color:var(--adm-accbd);color:var(--adm-acclink)}
-.adm-shell #ai-generator-section .ai-preset-chip:hover,.adm-shell #ai-generator-section .ai-preset-chip.applied{background:var(--adm-acc);border-color:var(--adm-acc);color:#fff}
-.adm-shell #ai-generator-section .custom-select-trigger{background:var(--adm-field);border-color:var(--adm-fieldbd);color:var(--adm-ink)}
-.adm-shell #ai-generator-section .custom-select-trigger:hover,.adm-shell #ai-generator-section .custom-select-trigger.open{border-color:var(--adm-acc)}
-.adm-shell #ai-generator-section .custom-select-dropdown{background:var(--adm-panel);border-color:var(--adm-line);box-shadow:0 14px 34px rgba(0,0,0,.3)}
-.adm-shell #ai-generator-section .custom-select-search{background:var(--adm-field);border-color:var(--adm-fieldbd);color:var(--adm-ink)}
-.adm-shell #ai-generator-section .custom-select-item:hover,.adm-shell #ai-generator-section .custom-select-item.active{background:var(--adm-accsoft)}
-.adm-shell #ai-generator-section .custom-select-item-main{color:var(--adm-ink)}
-.adm-shell #ai-generator-section .custom-select-item-sub,.adm-shell #ai-generator-section .cs-sub,.adm-shell #ai-generator-section .custom-select-empty{color:var(--adm-dim)}
-.adm-shell #ai-generator-section .custom-select-check{color:var(--adm-acclink)}
-.adm-shell #ai-generator-section .ai-primary-btn{background:var(--adm-acc)!important;box-shadow:none;border-radius:8px}
-.adm-shell #ai-generator-section .ai-primary-btn:hover:not(:disabled){filter:brightness(1.07)}
-.adm-shell #ai-generator-section .ai-gen-status{color:var(--adm-mute)}
-.adm-shell #ai-generator-section .ai-gen-status.success{color:var(--adm-okfg)}
-.adm-shell #ai-generator-section .ai-gen-status.error{color:var(--adm-badfg)}
-.adm-shell [data-slot="ai-actions"] #btn-toggle-ai-settings{padding:8px 12px;border:1px solid var(--adm-accbd);border-radius:8px;background:var(--adm-accsoft);color:var(--adm-ink2);font-family:inherit;font-size:13px;font-weight:500;cursor:pointer}
 
 /* ── Окно «Промпт для ИИ» в токенах каркаса. Окно живёт в конце страницы,
    вне .adm-shell, поэтому селекторы — через body.admin-page и id окна

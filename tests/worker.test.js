@@ -525,82 +525,33 @@ describe('Cloudflare Worker: чистые функции', () => {
     });
   });
 
-  describe('/api/gemini', () => {
-    /* Токен входа: воркер читает из него только sub — для лимита частоты.
-       Подпись проверяет база, в тестах её заменяет подставной fetch. */
-    const tokenFor = sub => `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, '')}.s`;
-    const post = (body, token = tokenFor('admin-1')) => new Request('https://mathtasks.lv/api/gemini', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      body
-    });
-    const env = { SUPABASE_URL: 'https://db.example', SUPABASE_KEY: 'anon', GEMINI_API_KEY: 'secret-key' };
-    const request = JSON.stringify({ model: 'gemini-3.6-flash', request: { contents: [{ parts: [{ text: 'hi' }] }] } });
-    const adminCheck = isAdmin => new Response(JSON.stringify(isAdmin));
-
+  describe('неизвестный /api/* (прокси к Gemini убран 15.12.2026)', () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it('отвечает 405 на GET', async () => {
-      const response = await worker.fetch(new Request('https://mathtasks.lv/api/gemini'), env);
-      expect(response.status).toBe(405);
-    });
-
-    it('без входа отвечает 401 и никуда не ходит', async () => {
+    it('/api/gemini и другие неизвестные /api/* — JSON 404, без статики и запросов наружу', async () => {
       const fetchMock = vi.fn();
       vi.stubGlobal('fetch', fetchMock);
-      const response = await worker.fetch(post(request, ''), env);
-      expect(response.status).toBe(401);
+      const env = { SUPABASE_URL: 'https://db.example', SUPABASE_KEY: 'anon', GEMINI_API_KEY: 'secret-key', ASSETS: { fetch: vi.fn() } };
+      const requests = [
+        new Request('https://mathtasks.lv/api/gemini'),
+        new Request('https://mathtasks.lv/api/gemini', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer x.y.z' }, body: '{"model":"gemini-3.6-flash","request":{}}' }),
+        new Request('https://mathtasks.lv/api/nothing-here')
+      ];
+      for (const request of requests) {
+        const response = await worker.fetch(request, env);
+        expect(response.status, request.method + ' ' + request.url).toBe(404);
+        expect(response.headers.get('content-type')).toContain('application/json');
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(await response.json()).toEqual({ error: 'not_found' });
+      }
       expect(fetchMock).not.toHaveBeenCalled();
+      expect(env.ASSETS.fetch).not.toHaveBeenCalled();
     });
 
-    it('без ключа на сервере отвечает 501 и никуда не ходит', async () => {
-      const fetchMock = vi.fn();
-      vi.stubGlobal('fetch', fetchMock);
-      const response = await worker.fetch(post(request), { ...env, GEMINI_API_KEY: undefined });
-      expect(response.status).toBe(501);
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
-
-    it('битый JSON и чужую модель не пропускает', async () => {
-      vi.stubGlobal('fetch', vi.fn());
-      expect((await worker.fetch(post('{oops'), env)).status).toBe(400);
-      expect((await worker.fetch(post(JSON.stringify({ model: '../evil', request: {} })), env)).status).toBe(400);
-    });
-
-    it('не администратору отвечает 403, в Gemini не ходит', async () => {
-      const fetchMock = vi.fn().mockResolvedValueOnce(adminCheck(false));
-      vi.stubGlobal('fetch', fetchMock);
-      const response = await worker.fetch(post(request, tokenFor('visitor-1')), env);
-      expect(response.status).toBe(403);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe('https://db.example/rest/v1/rpc/is_admin');
-      expect(init.headers.Authorization).toBe(`Bearer ${tokenFor('visitor-1')}`);
-    });
-
-    it('администратору пересылает запрос с ключом из секретов и отдаёт ответ модели как есть', async () => {
-      const fetchMock = vi.fn()
-        .mockResolvedValueOnce(adminCheck(true))
-        .mockResolvedValueOnce(new Response('{"candidates":[]}', { status: 429, headers: { 'retry-after': '7' } }));
-      vi.stubGlobal('fetch', fetchMock);
-      const response = await worker.fetch(post(request, tokenFor('admin-2')), env);
-      expect(response.status).toBe(429);
-      expect(response.headers.get('retry-after')).toBe('7');
-      expect(await response.text()).toBe('{"candidates":[]}');
-      const [url, init] = fetchMock.mock.calls[1];
-      expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent');
-      expect(url).not.toContain('secret-key');
-      expect(init.headers['x-goog-api-key']).toBe('secret-key');
-      expect(JSON.parse(init.body)).toEqual({ contents: [{ parts: [{ text: 'hi' }] }] });
-    });
-
-    it('больше 30 запросов в минуту от одного человека — 429 с Retry-After', async () => {
-      vi.stubGlobal('fetch', vi.fn(async url => (String(url).includes('is_admin') ? adminCheck(true) : new Response('{}'))));
-      const token = tokenFor('admin-rate');
-      for (let i = 0; i < 30; i++) expect((await worker.fetch(post(request, token), env)).status).toBe(200);
-      const response = await worker.fetch(post(request, token), env);
-      expect(response.status).toBe(429);
-      expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0);
+    it('воркер больше не экспортирует прокси', async () => {
+      const mod = await import('../worker/index.js');
+      expect(mod.geminiProxy).toBeUndefined();
+      expect(mod.taskPreview).toBeTypeOf('function');
     });
   });
 

@@ -22,7 +22,7 @@
  *   - загрузить файл в хранилище чертежей;
  *   - вызвать служебные функции дуэлей и duel_hide;
  *   - выдать себе роль администратора, в том числе через данные входа;
- *   - попросить воркер о генерации (/api/gemini).
+ *   - получить список копий базы у воркера (/api/backup/list).
  * Анонимный пользователь, созданный для проверки, удаляется в конце.
  *
  * Запуск:  npm run verify:access           (сайт — https://mathtasks.lv)
@@ -232,10 +232,9 @@ async function checkVisitor(who, token, userId) {
     else fail(who, `вызов ${fn} не отклонён по правам`, `${result.status} ${JSON.stringify(result.data).slice(0, 120)}`);
   }
 
-  // Воркер: генерация — только администратору.
-  const gemini = await request('POST', `${SITE}/api/gemini`, token ? { Authorization: `Bearer ${token}` } : {},
-    { model: 'gemini-2.0-flash', request: { contents: [{ parts: [{ text: 'ping' }] }] } }, null);
-  [401, 403].includes(gemini.status) ? pass(who, `/api/gemini отказал (${gemini.status})`) : fail(who, '/api/gemini ответил', `${gemini.status} ${JSON.stringify(gemini.data).slice(0, 120)}`);
+  // Воркер: копии базы — только администратору (роль спрашивает у базы, rpc/is_admin).
+  const backup = await request('GET', `${SITE}/api/backup/list`, token ? { Authorization: `Bearer ${token}` } : {}, undefined, null);
+  [401, 403].includes(backup.status) ? pass(who, `/api/backup/list отказал (${backup.status})`) : fail(who, '/api/backup/list ответил', `${backup.status} ${JSON.stringify(backup.data).slice(0, 120)}`);
 }
 
 /* ── Профиль ученика: своё — можно, чужое — нет ───────────────────── */

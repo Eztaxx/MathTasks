@@ -61,7 +61,6 @@
   const btnExportTasks = document.querySelector('#btn-export-tasks');
   const btnImportTasks = document.querySelector('#btn-import-tasks');
   const bulkDialogAiPromptBtn = document.querySelector('#bulk-dialog-ai-prompt-btn');
-  const aiGenCount = document.querySelector('#ai-gen-count');
   const btnRenumberTasks = document.querySelector('#btn-renumber-tasks');
   const btnRenumberTopics = document.querySelector('#btn-renumber-topics');
   const btnRenumberSubtopics = document.querySelector('#btn-renumber-subtopics');
@@ -115,7 +114,6 @@
      поэтому сам список можно не грузить, пока его не попросят. */
   let taskIndex = [];
   let tasksLoaded = false;
-  let aiGenCancelled = false;
   /* Темы всё равно нужны в памяти — из них собираются выпадающие списки
      в формах. Откладываем не загрузку, а отрисовку: на трёх сотнях тем
      построение разметки заметно дороже самого запроса. */
@@ -1473,267 +1471,19 @@
     });
   });
 
-  // Встроенный математический глоссарий для надежного перевода терминов
-  const MATH_GLOSSARY = {
-    lv: [
-      [/^Решите уравнение/i, 'Atrisiniet vienādojumu'],
-      [/^Решить уравнение/i, 'Atrisināt vienādojumu'],
-      [/^Вычислите значение/i, 'Aprēķiniet izteiksmes vērtību'],
-      [/^Вычислите/i, 'Aprēķiniet'],
-      [/^Вычислить/i, 'Aprēķināt'],
-      [/^Упростите выражение/i, 'Vienkāršojiet izteiksmi'],
-      [/^Упростить выражение/i, 'Vienkāršot izteiksmi'],
-      [/^Упростите/i, 'Vienkāršojiet'],
-      [/^Найдите корни уравнения/i, 'Atrodiet vienādojuma saknes'],
-      [/^Найдите корень/i, 'Atrodiet sakni'],
-      [/^Найдите/i, 'Atrodiet'],
-      [/^Найти/i, 'Atrast'],
-      [/Раскроем скобки в левой части уравнения/i, 'Atveriet iekavas vienādojuma kreisajā pusē'],
-      [/Раскроем скобки/i, 'Atveriet iekavas'],
-      [/Перенесём слагаемые/i, 'Pārnesiet saskaitāmos'],
-      [/Проверка/i, 'Pārbaude'],
-      [/Дискриминант/i, 'Diskriminants'],
-      [/значит/i, 'tātad'],
-      [/Следовательно/i, 'Tātad'],
-      [/Равенство верное/i, 'Vienādība ir patiesa'],
-      [/Ответ/i, 'Atbilde'],
-      [/Решение/i, 'Atrisinājums']
-    ],
-    ru: [
-      [/^Atrisiniet vienādojumu/i, 'Решите уравнение'],
-      [/^Atrisināt vienādojumu/i, 'Решить уравнение'],
-      [/^Aprēķiniet izteiksmes vērtību/i, 'Вычислите значение выражения'],
-      [/^Aprēķiniet/i, 'Вычислите'],
-      [/^Aprēķināt/i, 'Вычислить'],
-      [/^Vienkāršojiet izteiksmi/i, 'Упростите выражение'],
-      [/^Vienkāršojiet/i, 'Упростите'],
-      [/^Atrodiet vienādojuma saknes/i, 'Найдите корни уравнения'],
-      [/^Atrodiet sakni/i, 'Найдите корень'],
-      [/^Atrodiet/i, 'Найдите'],
-      [/^Atrast/i, 'Найти'],
-      [/Atveriet iekavas/i, 'Раскроем скобки'],
-      [/Pārnesiet saskaitāmos/i, 'Перенесём слагаемые'],
-      [/Pārbaude/i, 'Проверка'],
-      [/Diskriminants/i, 'Дискриминант'],
-      [/Vienādība ir patiesa/i, 'Равенство верное'],
-      [/tātad/i, 'значит'],
-      [/Atbilde/i, 'Ответ'],
-      [/Atrisinājums/i, 'Решение']
-    ]
-  };
-
-  /* Перевод работает в обе стороны: раньше пара языков была зашита как ru|lv,
-     и заполнить русские поля по латышским было нечем. */
-  async function translateTextWithLatex(text, targetLang = 'lv') {
-    if (!text || !text.trim()) return '';
-    const sourceLang = targetLang === 'ru' ? 'lv' : 'ru';
-    const { maskedText, tokens } = window.MathTasksLib.maskLatexForTranslation(text);
-    if (!maskedText.trim()) return '';
-
-    let translated = '';
-    try {
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(maskedText)}&langpair=${sourceLang}|${targetLang}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.responseData?.translatedText && !json.responseData.translatedText.startsWith('MYMEMORY WARNING')) {
-          translated = json.responseData.translatedText;
-        }
-      }
-    } catch (e) {
-      console.warn('Translate API fetch failed, using fallback glossary:', e);
-    }
-
-    if (!translated) {
-      translated = maskedText;
-      const rules = MATH_GLOSSARY[targetLang] || [];
-      for (const [pattern, replacement] of rules) {
-        translated = translated.replace(pattern, replacement);
-      }
-    }
-
-    return window.MathTasksLib.unmaskLatexAfterTranslation(translated, tokens);
-  }
-
-  function translateWithGlossaryFast(text, targetLang = 'lv') {
-    if (!text || !String(text).trim()) return null;
-    const { maskedText, tokens } = window.MathTasksLib.maskLatexForTranslation(String(text));
-    if (!maskedText.trim()) return null;
-    let translated = maskedText;
-    const rules = MATH_GLOSSARY[targetLang] || [];
-    let modified = false;
-    for (const [pattern, replacement] of rules) {
-      if (pattern.test(translated)) {
-        translated = translated.replace(pattern, replacement);
-        modified = true;
-      }
-    }
-    return modified ? window.MathTasksLib.unmaskLatexAfterTranslation(translated, tokens) : null;
-  }
-
-  function extractCleanJson(raw) {
-    if (!raw) return '';
-    let str = String(raw).trim();
-
-    const fenceMatch = str.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-    if (fenceMatch && fenceMatch[1]) {
-      str = fenceMatch[1].trim();
-    }
-
-    const firstBrace = str.indexOf('{');
-    const firstBracket = str.indexOf('[');
-    let startIdx = -1;
-    let endChar = '';
-
-    if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
-      startIdx = firstBrace;
-      endChar = '}';
-    } else if (firstBracket !== -1) {
-      startIdx = firstBracket;
-      endChar = ']';
-    }
-
-    if (startIdx !== -1) {
-      const lastEnd = str.lastIndexOf(endChar);
-      if (lastEnd > startIdx) {
-        str = str.slice(startIdx, lastEnd + 1);
-      }
-    }
-
-    return str;
-  }
-
-  function safeParseJson(raw) {
-    if (window.MathTasksLib?.safeParseJson) {
-      return window.MathTasksLib.safeParseJson(raw);
-    }
-    const clean = extractCleanJson(raw);
-    try {
-      return JSON.parse(clean);
-    } catch (initialErr) {
-      try {
-        let sanitized = clean.replace(/\\([bfrtn])([a-zA-Z]{2,})/g, '\\\\$1$2');
-        sanitized = sanitized.replace(/\\(?!["\\/bfnrtu]|u[0-9a-fA-F]{4})/g, '\\\\');
-        return JSON.parse(sanitized);
-      } catch (secondErr) {
-        try {
-          let sanitized2 = clean.replace(/\\([^"\\])/g, '\\\\$1');
-          return JSON.parse(sanitized2);
-        } catch (thirdErr) {
-          throw initialErr;
-        }
-      }
-    }
-  }
-
-  /* Запрос к Gemini через воркер (/api/gemini, вход администратора) с
-     ответом JSON. accept решает, годится ли разобранный ответ; нет —
-     пробуем следующую модель. Без входа, прав или ключа на сервере
-     (401/403/501) другие модели не помогут — сразу ошибка. */
-  const GEMINI_TEXT_MODELS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
-  async function askGeminiJson(prompt, { temperature = 0.2, accept = parsed => parsed != null } = {}) {
-    const generator = window.MathTasks.aiGenerator;
-    if (!generator?.geminiRequest) throw new Error('Модуль ai-generator.js не загружен');
-    const requestBody = JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature }
-    });
-    let lastError = null;
-    for (const model of GEMINI_TEXT_MODELS) {
-      try {
-        const r = await generator.geminiRequest(model, requestBody);
-        if ([401, 403, 501].includes(r.status)) {
-          let reason = '';
-          try { reason = (await r.json())?.error || ''; } catch {}
-          throw Object.assign(new Error(reason || `Gemini недоступен (${r.status})`), { fatal: true });
-        }
-        if (!r.ok) { lastError = new Error(`Gemini ответил ${r.status}`); continue; }
-        const data = await r.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!text) continue;
-        const parsed = (window.MathTasksLib?.safeParseJson || safeParseJson)(text);
-        if (accept(parsed)) return parsed;
-        lastError = new Error('Ответ модели не подошёл');
-      } catch (e) {
-        if (e.fatal) throw e;
-        lastError = e;
-      }
-    }
-    throw lastError || new Error('Gemini не ответил');
-  }
-
-  async function translateWithGemini(texts, direction) {
-    const toLv = direction === 'ru2lv';
-    const prompt = `Ты эксперт по латвийской школьной математике и стандартам Skola2030.
-Переведи массив текстов задачи ${toLv ? 'с русского на латышский язык' : 'с латышского на русский язык'}.
-
-ПРАВИЛА:
-1. Используй официальную латвийскую терминологию Skola2030 (например: vienādojums, atrisināt vienādojumu, aprēķināt, saknes, trijstūris, laukums, perimetrs, taisnleņķa, riņķa līnija).
-2. СТРОГО СОХРАНЯЙ все формулы LaTeX / KaTeX внутри $...$ и $$...$$ БЕЗ ИЗМЕНЕНИЙ.
-3. Верни ТОЛЬКО валидный JSON-массив строк той же длины [${texts.map(() => '""').join(', ')}], без markdown-блоков и без \`\`\`json.
-
-Тексты:
-${JSON.stringify(texts)}`;
-
-    /* Без входа, прав или ключа askGeminiJson сразу бросает ошибку —
-       вызывающий переходит к запасному переводчику. */
-    return askGeminiJson(prompt, {
-      temperature: 0.1,
-      accept: parsed => Array.isArray(parsed) && parsed.length === texts.length
-    });
-  }
-
-  /* «Предложить название» — короткое название на двух языках по условию.
-     Промпт и проверка ответа — в lib.js (buildTitlePrompt,
-     parseTitleSuggestion): ответ без названия, с номером или заглушкой
-     «Задача №N» не подставляется. */
-  const btnSuggestTitle = document.querySelector('#btn-suggest-title');
-  btnSuggestTitle?.addEventListener('click', async () => {
-    const condition = conditionInput?.value.trim() || '';
-    const conditionLv = conditionInputLv?.value.trim() || '';
-    if (!condition && !conditionLv) {
-      taskSuccess.textContent = 'Сначала впишите условие — название подбирается по нему.';
-      conditionInput?.focus();
-      return;
-    }
-    const topic = topics.find(item => String(item.id) === topicSelect?.value);
-    const gradeValue = parseFormGrade(taskGradeSelect?.value ?? topic?.grade);
-    const label = btnSuggestTitle.textContent;
-    btnSuggestTitle.disabled = true;
-    btnSuggestTitle.textContent = '✨ Gemini подбирает…';
-    try {
-      const titleLib = window.MathTasksLib;
-      const prompt = titleLib.buildTitlePrompt({
-        condition, conditionLv, topicTitle: topic?.title || '', gradeLabel: gradeValue ? gradeText(gradeValue) : ''
-      });
-      const suggestion = titleLib.parseTitleSuggestion(await askGeminiJson(prompt, { accept: parsed => Boolean(titleLib.parseTitleSuggestion(parsed)) }));
-      if (!suggestion) throw new Error('модель не дала подходящего названия');
-      if (titleInput) titleInput.value = suggestion.title;
-      if (titleInputLv) titleInputLv.value = suggestion.title_lv;
-      updateReadyBar();
-      taskSuccess.textContent = 'Название предложено — проверьте оба языка перед сохранением.';
-    } catch (error) {
-      taskSuccess.textContent = `Не удалось предложить название: ${String(error.message).replace(/\.+$/, '')}. Впишите его вручную.`;
-    } finally {
-      btnSuggestTitle.disabled = false;
-      btnSuggestTitle.textContent = label;
-    }
-  });
-
   /* «Предложить подпись к ответу» (А5): «$48\text{ см}$» → «$\text{Периметр}
-     = 48\text{ см}$», и ученик видит над полем «Периметр =». Сначала
+     = 48\text{ см}$», и ученик видит над полем «Периметр =». Подпись даёт
      правило по условию (lib.answerLabelPlan — то же, что у
-     scripts/suggest-answer-labels.mjs), где оно не справилось — Gemini.
-     Ответ модели подставляется, только если прошёл ту же проверку:
-     значения те же, прежний ответ засчитывается, робот доволен. */
+     scripts/suggest-answer-labels.mjs); где оно не справилось, подпись
+     вписывают вручную (обращение к Gemini убрано 15.12.2026). */
   const LABEL_SKIP_TEXT = {
     естьПодпись: 'У поля ответа уже есть подпись — или её даёт выражение в условии, или ответ пишется целиком (неравенство, набор точек).',
     несверяемые: 'Ответ не сверяется автоматически — подписи у него не будет. Впишите варианты для проверки.',
     сложныйОтвет: 'Ответ — утверждение или с пояснением в скобках: подпись к нему не нужна.'
   };
-  const LABEL_TO_MODEL = new Set(['неНашлиИмя', 'подписьНеПрижилась', 'несколькоПолей']);
+  const LABEL_MANUAL = new Set(['неНашлиИмя', 'подписьНеПрижилась', 'несколькоПолей']);
   const btnSuggestLabel = document.querySelector('#btn-suggest-label');
-  btnSuggestLabel?.addEventListener('click', async () => {
+  btnSuggestLabel?.addEventListener('click', () => {
     const labelLib = window.MathTasksLib;
     const task = {
       condition_latex: conditionInput?.value.trim() || '',
@@ -1749,120 +1499,23 @@ ${JSON.stringify(texts)}`;
       taskSuccess.textContent = 'Сначала впишите ответ — подпись ставится к нему.';
       return;
     }
-    const hasLv = Boolean(task.answer_latex_lv);
-    const sides = [['ru', answerInput, task.answer_latex, task.answer_check, task.condition_latex]];
-    if (hasLv) sides.push(['lv', answerInputLv, task.answer_latex_lv, task.answer_check_lv || task.answer_check, task.condition_latex_lv]);
+    const sides = [['ru', answerInput]];
+    if (task.answer_latex_lv) sides.push(['lv', answerInputLv]);
     const plans = sides.map(([lang]) => labelLib.answerLabelPlan(task, lang));
-
-    const label = btnSuggestLabel.textContent;
     const done = [];
-    try {
-      // Правило справилось — подставляем сразу.
-      plans.forEach((plan, i) => {
-        if (plan.next) { sides[i][1].value = plan.next; done.push(sides[i][0].toUpperCase()); }
-      });
-      const needModel = plans.some(plan => LABEL_TO_MODEL.has(plan.skip));
-      if (needModel) {
-        btnSuggestLabel.disabled = true;
-        btnSuggestLabel.textContent = '✨ Gemini подбирает подпись…';
-        const suggestion = labelLib.parseAnswerLabelSuggestion(await askGeminiJson(labelLib.buildAnswerLabelPrompt(task), {
-          accept: parsed => Boolean(labelLib.parseAnswerLabelSuggestion(parsed))
-        }));
-        plans.forEach((plan, i) => {
-          if (!LABEL_TO_MODEL.has(plan.skip)) return;
-          const [lang, input, answer, variants, condition] = sides[i];
-          const next = lang === 'lv' ? suggestion?.answer_lv : suggestion?.answer;
-          if (next && labelLib.answerLabelOk(answer, next, variants, condition)) {
-            input.value = next;
-            done.push(lang.toUpperCase());
-          }
-        });
-      }
-      if (done.length) {
-        taskSuccess.textContent = `Подпись к ответу поставлена (${done.join(' и ')}) — проверьте, что имя величины верное.`;
-      } else if (needModel) {
-        taskSuccess.textContent = 'Модель не подобрала подпись, которая прошла бы проверку. Впишите вручную: $\\text{Имя} = значение$.';
-      } else {
-        taskSuccess.textContent = LABEL_SKIP_TEXT[plans[0].skip] || 'Подпись не нужна.';
-      }
-    } catch (error) {
-      taskSuccess.textContent = `${done.length ? `Подпись поставлена (${done.join(' и ')}), но для остального не удалось спросить Gemini` : 'Не удалось спросить Gemini'}: ${String(error.message).replace(/\.+$/, '')}. Впишите подпись вручную: $\\text{Имя} = значение$.`;
-    } finally {
-      btnSuggestLabel.disabled = false;
-      btnSuggestLabel.textContent = label;
-      updatePreviews();
-      updateReadyBar();
+    plans.forEach((plan, i) => {
+      if (plan.next) { sides[i][1].value = plan.next; done.push(sides[i][0].toUpperCase()); }
+    });
+    if (done.length) {
+      taskSuccess.textContent = `Подпись к ответу поставлена (${done.join(' и ')}) — проверьте, что имя величины верное.`;
+    } else if (plans.some(plan => LABEL_MANUAL.has(plan.skip))) {
+      taskSuccess.textContent = 'Правило не подобрало подпись по условию. Впишите вручную: $\\text{Имя} = значение$.';
+    } else {
+      taskSuccess.textContent = LABEL_SKIP_TEXT[plans[0].skip] || 'Подпись не нужна.';
     }
+    updatePreviews();
+    updateReadyBar();
   });
-
-  /* Одна процедура на оба направления: раньше перевод был только RU → LV,
-     и заполнить русские поля по латышским было нечем. */
-  async function runTranslation(button, direction) {
-    const toLv = direction === 'ru2lv';
-    const fields = (toLv
-      ? [[taskForm.elements.title, taskForm.elements.title_lv],
-         [conditionInput, conditionInputLv],
-         [solutionInput, solutionInputLv],
-         [answerInput, answerInputLv],
-         [hintInput, hintInputLv]]
-      : [[taskForm.elements.title_lv, taskForm.elements.title],
-         [conditionInputLv, conditionInput],
-         [solutionInputLv, solutionInput],
-         [answerInputLv, answerInput],
-         [hintInputLv, hintInput]]
-    ).filter(([src, dst]) => src || dst);
-
-    const conditionField = toLv ? conditionInput : conditionInputLv;
-    const titleField = toLv ? taskForm.elements.title : taskForm.elements.title_lv;
-    if (!conditionField?.value.trim() && !titleField?.value.trim()) {
-      taskSuccess.textContent = toLv
-        ? 'Сначала заполните условие на русском.'
-        : 'Сначала заполните условие на латышском.';
-      return;
-    }
-
-    const label = button.innerHTML;
-    button.disabled = true;
-
-    try {
-      if (window.MathTasks.aiGenerator?.geminiRequest) {
-        button.innerHTML = '<span class="ai-icon">✨</span> Gemini AI переводит…';
-        try {
-          const sourceTexts = fields.map(([from]) => from?.value?.trim() || '');
-          const results = await translateWithGemini(sourceTexts, direction);
-          fields.forEach(([, to], i) => { if (to && results[i]) to.value = results[i]; });
-          updatePreviews();
-          taskSuccess.textContent = toLv
-            ? '✨ Качественный перевод через Google Gemini AI готов — проверьте вкладку LV.'
-            : '✨ Качественный перевод через Google Gemini AI готов — проверьте вкладку RU.';
-          setTimeout(() => { if (taskSuccess.textContent.startsWith('✨')) taskSuccess.textContent = ''; }, 6000);
-          return;
-        } catch (geminiErr) {
-          console.warn('Gemini translation failed, falling back to MyMemory:', geminiErr);
-        }
-      }
-
-      button.innerHTML = '<span class="ai-icon">⏳</span> Переводим…';
-      const target = toLv ? 'lv' : 'ru';
-      const results = await Promise.all(fields.map(([from]) => translateTextWithLatex(from?.value.trim() || '', target)));
-      fields.forEach(([, to], i) => { if (to) to.value = results[i]; });
-      updatePreviews();
-      taskSuccess.textContent = toLv
-        ? '✨ Перевод на латышский готов — проверьте вкладку LV.'
-        : '✨ Перевод на русский готов — проверьте вкладку RU.';
-      setTimeout(() => { if (taskSuccess.textContent.startsWith('✨')) taskSuccess.textContent = ''; }, 6000);
-    } catch (err) {
-      taskSuccess.textContent = 'Ошибка при переводе: ' + err.message;
-    } finally {
-      button.disabled = false;
-      button.innerHTML = label;
-    }
-  }
-
-  document.querySelector('#btn-ai-translate')
-    ?.addEventListener('click', event => runTranslation(event.currentTarget, 'ru2lv'));
-  document.querySelector('#btn-ai-translate-back')
-    ?.addEventListener('click', event => runTranslation(event.currentTarget, 'lv2ru'));
 
   /* ── Чертежи ──────────────────────────────────────────────────────
      Файл уходит в хранилище сразу при выборе, чтобы админ увидел его до
@@ -1888,7 +1541,7 @@ ${JSON.stringify(texts)}`;
     if (error) console.warn('Не удалось удалить файл из хранилища:', path, error.message);
   };
 
-  /* Чертёж разметкой — из импорта или от генератора — ложится в хранилище
+  /* Чертёж разметкой — из импорта — ложится в хранилище
      тем же путём, что и загруженный файл. Перед загрузкой вычищаем и
      проверяем разбором: SVG с одной неэкранированной «&» в подписи браузер
      не покажет вовсе, и узнать об этом лучше при импорте, чем на сайте. */
@@ -2261,7 +1914,7 @@ ${JSON.stringify(texts)}`;
   /* ── Место задачи: класс → тема → подтема ─────────────────────────
      Три обычных списка в цепочке над формой. Они — поля самой формы
      (атрибут form="task-form"), поэтому сохранение, «Клонировать» и
-     генератор читают их как раньше. Класс сужает темы, тема — подтемы;
+     импорт читают их как раньше. Класс сужает темы, тема — подтемы;
      без класса видны темы всех классов, сгруппированные по классам.
      В скобках — сколько задач уже лежит в этом месте. */
   const PLACE_GRADES = [
@@ -2641,7 +2294,7 @@ ${JSON.stringify(texts)}`;
     const titleRu = titleInput?.value.trim() || '';
     const titleLv = titleInputLv?.value.trim() || '';
     if (!titleRu) {
-      chips.push({ level: 'bad', text: 'Нет названия', action: 'focus-title', title: 'Впишите короткое название или нажмите «Предложить название»' });
+      chips.push({ level: 'bad', text: 'Нет названия', action: 'focus-title', title: 'Впишите короткое название на обоих языках' });
     } else if (window.MathTasksLib?.isGenericTaskTitle?.(titleRu)) {
       chips.push({ level: 'warn', text: 'Название-заглушка «Задача №N»', action: 'focus-title' });
     }
@@ -3036,7 +2689,7 @@ ${JSON.stringify(texts)}`;
      Кнопка в цепочке открывает окно: номер темы или подтемы отдельно,
      название целиком, справа — сколько задач уже лежит; классы и темы
      сгруппированы, есть поиск по номеру и названию. Значения по-прежнему
-     в скрытых <select> — это поля формы, и сохранение, клон и генератор
+     в скрытых <select> — это поля формы, и сохранение и клон
      работают с ними как раньше. Выбрали класс — сразу открываются темы,
      выбрали тему — подтемы. */
   const PLACE_KINDS = ['grade', 'topic', 'subtopic'];
@@ -3968,7 +3621,7 @@ ${JSON.stringify(texts)}`;
     if (!title) {
       ensureLangVisible('ru');
       titleInput?.focus();
-      taskSuccess.textContent = 'У задачи нет названия — впишите его или нажмите «✨ Предложить название».';
+      taskSuccess.textContent = 'У задачи нет названия — впишите короткое название на обоих языках.';
       return;
     }
     const taskPos = nextPosition(topicId, form.get('position'));
@@ -5466,17 +5119,10 @@ ${JSON.stringify(texts)}`;
     await refreshTasks();
   });
 
-  /* ── Skola2030 Помощник тем и AI Генератор задач ────────────────── */
+  /* ── Skola2030: образец темы ────────────────────────────────────── */
   const btnApplySkolaSample = document.querySelector('#btn-apply-skola-sample');
   const skolaPresetStatus = document.querySelector('#skola-preset-status');
 
-  const aiGenGrade = document.querySelector('#ai-gen-grade');
-  const aiGenTopic = document.querySelector('#ai-gen-topic');
-  const aiGenSubtopic = document.querySelector('#ai-gen-subtopic');
-  const aiGenDifficulty = document.querySelector('#ai-gen-difficulty');
-  const aiGenType = document.querySelector('#ai-gen-type');
-  const aiGenContext = document.querySelector('#ai-gen-context');
-  const aiGenPrompt = document.querySelector('#ai-gen-prompt');
   const topicListDefer = document.querySelector('#topic-list-defer');
   function setTopicsShown(shown) {
     topicsShown = shown;
@@ -5498,61 +5144,9 @@ ${JSON.stringify(texts)}`;
 
   btnLoadTasks?.addEventListener('click', () => ensureTasksLoaded());
 
-  const btnRunAiGenerator = document.querySelector('#btn-run-ai-generator');
-  const btnCancelAiGenerator = document.querySelector('#btn-cancel-ai-generator');
-  const aiGenStatus = document.querySelector('#ai-gen-status');
-  const btnToggleAiSettings = document.querySelector('#btn-toggle-ai-settings');
-  const aiSettingsCard = document.querySelector('#ai-settings-card');
-  const aiEngineSelect = document.querySelector('#ai-engine-select');
-
-  function updateAiFieldsVisibility() {
-    const isGemini = aiEngineSelect?.value === 'gemini';
-    const keyHint = document.querySelector('#ai-key-hint');
-    if (keyHint) {
-      keyHint.textContent = isGemini
-        ? 'Gemini работает через сервер сайта: ключ хранится там, вводить его не нужно — достаточно входа администратора.'
-        : 'Встроенный генератор создаёт задачи Skola2030 сам, без сети. Переключитесь на Google Gemini, чтобы генерировать нейросетью.';
-    }
-    // Show/hide Gemini-only fields (context, custom prompt, subtopic, task type)
-    document.querySelectorAll('.ai-custom-card').forEach(card => {
-      card.style.display = isGemini ? '' : 'none';
-    });
-    const subtopicField = document.querySelector('#ai-gen-subtopic');
-    if (subtopicField) {
-      const subtopicLabel = subtopicField.closest('label') || subtopicField.parentElement;
-      if (subtopicLabel) subtopicLabel.style.display = isGemini ? '' : 'none';
-    }
-    const typeField = document.querySelector('#ai-gen-type');
-    if (typeField) {
-      const typeLabel = typeField.closest('label') || typeField.parentElement;
-      if (typeLabel) typeLabel.style.display = isGemini ? '' : 'none';
-    }
-  }
-
-  function initAiSettings() {
-    /* Ключ Gemini теперь в секретах воркера. Сохранённый раньше в браузере
-       больше не нужен и лежал бы там открыто — стираем. Кто им пользовался,
-       тот работал с Gemini: этот режим и оставляем выбранным. */
-    const hadBrowserKey = Boolean(localStorage.getItem('math_tasks_gemini_api_key'));
-    localStorage.removeItem('math_tasks_gemini_api_key');
-    const savedEngine = localStorage.getItem('math_tasks_ai_engine') || (hadBrowserKey ? 'gemini' : 'builtin');
-    if (aiEngineSelect) {
-      aiEngineSelect.value = savedEngine;
-      aiEngineSelect.addEventListener('change', () => {
-        localStorage.setItem('math_tasks_ai_engine', aiEngineSelect.value);
-        updateAiFieldsVisibility();
-      });
-    }
-
-    btnToggleAiSettings?.addEventListener('click', () => {
-      if (!aiSettingsCard) return;
-      aiSettingsCard.hidden = !aiSettingsCard.hidden;
-    });
-
-    updateAiFieldsVisibility();
-  }
-
-  initAiSettings();
+  // Генератор задач убран 15.12.2026: стираем его старые настройки из браузера.
+  localStorage.removeItem('math_tasks_gemini_api_key');
+  localStorage.removeItem('math_tasks_ai_engine');
 
   let skola2030Catalog = [];
 
@@ -5566,171 +5160,6 @@ ${JSON.stringify(texts)}`;
       console.warn('Не удалось загрузить skola2030_topics.json:', e);
     }
     setupSkolaPresetControls();
-    setupAiGeneratorControls();
-  }
-
-  /* ── Кастомный rich-dropdown поверх нативного <select> ─────────── */
-  function createRichSelect(nativeSelect, opts = {}) {
-    if (!nativeSelect) return null;
-    const { searchable = false, placeholder = 'Выберите...', renderItem, onSelect } = opts;
-    if (nativeSelect._richSelect) {
-      nativeSelect._richSelect.destroy();
-    }
-
-    nativeSelect.style.display = 'none';
-    const wrap = document.createElement('div');
-    wrap.className = 'custom-select-wrap';
-    nativeSelect.parentNode.insertBefore(wrap, nativeSelect);
-    wrap.appendChild(nativeSelect);
-
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'custom-select-trigger';
-    trigger.innerHTML = '<span class="custom-select-text">—</span><span class="custom-select-arrow">▾</span>';
-    wrap.insertBefore(trigger, nativeSelect);
-
-    const dropdown = document.createElement('div');
-    dropdown.className = 'custom-select-dropdown';
-    let searchInput = null;
-    if (searchable) {
-      const searchWrap = document.createElement('div');
-      searchWrap.className = 'custom-select-search-wrap';
-      searchInput = document.createElement('input');
-      searchInput.type = 'search';
-      searchInput.className = 'custom-select-search';
-      searchInput.placeholder = 'Поиск по списку…';
-      searchInput.autocomplete = 'off';
-      searchWrap.appendChild(searchInput);
-      dropdown.appendChild(searchWrap);
-    }
-    const list = document.createElement('div');
-    list.className = 'custom-select-list';
-    dropdown.appendChild(list);
-    wrap.appendChild(dropdown);
-
-    let isOpen = false;
-    let items = [];
-
-    function setTriggerText(value) {
-      const textEl = trigger.querySelector('.custom-select-text');
-      const opt = items.find(i => String(i.value) === String(value));
-      if (opt) {
-        textEl.innerHTML = opt.triggerHtml || escapeHtml(opt.main);
-      } else {
-        const selOpt = nativeSelect.selectedOptions?.[0];
-        textEl.textContent = selOpt ? selOpt.textContent : placeholder;
-      }
-    }
-
-    function buildItems() {
-      items = [];
-      for (const option of nativeSelect.options) {
-        const raw = option.textContent;
-        let main = raw, sub = '';
-        if (renderItem) {
-          const r = renderItem(option.value, raw);
-          main = r.main;
-          sub = r.sub || '';
-          items.push({ value: option.value, main, sub, text: raw, triggerHtml: r.triggerHtml });
-        } else {
-          items.push({ value: option.value, main, sub, text: raw });
-        }
-      }
-      renderList('');
-      setTriggerText(nativeSelect.value);
-    }
-
-    function renderList(query) {
-      const q = (query || '').toLowerCase().trim();
-      const filtered = q
-        ? items.filter(i => (i.text && i.text.toLowerCase().includes(q)) || (i.main && i.main.toLowerCase().includes(q)) || (i.sub && i.sub.toLowerCase().includes(q)))
-        : items;
-      if (!filtered.length) {
-        list.innerHTML = '<div class="custom-select-empty">Ничего не найдено</div>';
-        return;
-      }
-      list.innerHTML = filtered.map(i => {
-        const activeClass = String(i.value) === String(nativeSelect.value) ? ' active' : '';
-        const subHtml = i.sub ? `<span class="custom-select-item-sub">${escapeHtml(i.sub)}</span>` : '';
-        return `
-          <div class="custom-select-item${activeClass}" data-value="${escapeHtml(String(i.value))}">
-            <div class="custom-select-item-content">
-              <span class="custom-select-item-main">${escapeHtml(i.main)}</span>
-              ${subHtml}
-            </div>
-            <span class="custom-select-check">✓</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function open() {
-      if (isOpen) return;
-      document.querySelectorAll('.custom-select-trigger.open').forEach(t => t.classList.remove('open'));
-      document.querySelectorAll('.custom-select-dropdown.open').forEach(d => d.classList.remove('open'));
-      isOpen = true;
-      trigger.classList.add('open');
-      dropdown.classList.add('open');
-      if (searchInput) {
-        searchInput.value = '';
-        renderList('');
-        setTimeout(() => searchInput.focus(), 20);
-      }
-      const activeEl = list.querySelector('.active');
-      if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
-    }
-
-    function close() {
-      if (!isOpen) return;
-      isOpen = false;
-      trigger.classList.remove('open');
-      dropdown.classList.remove('open');
-    }
-
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      isOpen ? close() : open();
-    });
-
-    if (searchInput) {
-      searchInput.addEventListener('input', () => renderList(searchInput.value));
-      searchInput.addEventListener('click', e => e.stopPropagation());
-    }
-
-    list.addEventListener('click', (e) => {
-      const el = e.target.closest('.custom-select-item');
-      if (!el) return;
-      const val = el.dataset.value;
-      nativeSelect.value = val;
-      setTriggerText(val);
-      close();
-      nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
-      if (onSelect) onSelect(val);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (isOpen && !wrap.contains(e.target)) close();
-    });
-
-    const api = {
-      refresh() { buildItems(); },
-      setValue(val) {
-        nativeSelect.value = val;
-        setTriggerText(val);
-        renderList(searchInput?.value || '');
-      },
-      destroy() {
-        nativeSelect.style.display = '';
-        if (wrap.parentNode) {
-          wrap.parentNode.insertBefore(nativeSelect, wrap);
-          wrap.remove();
-        }
-        nativeSelect._richSelect = null;
-      }
-    };
-    nativeSelect._richSelect = api;
-    buildItems();
-    return api;
   }
 
   function setupSkolaPresetControls() {
@@ -5770,585 +5199,6 @@ ${JSON.stringify(texts)}`;
       topicForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
   }
-
-  function setupAiGeneratorControls() {
-    if (!aiGenGrade || !aiGenTopic) return;
-    fillGradeSelect(aiGenGrade, '7 класс', { numeric: true });
-    aiGenGrade.value = '7';
-
-    createRichSelect(aiGenGrade, {
-      searchable: false,
-      renderItem(val, text) {
-        const g = parseFormGrade(val);
-        let main = text;
-        let sub = '';
-        if (g !== null && g <= 9) {
-          main = `${g}. klase (${g} класс)`;
-          sub = g === 9 ? '🎯 Valsts eksāmens (Госэкзамен)' : (g === 3 || g === 6 ? '📋 Diagnostikas darbs' : 'Pamatskola');
-        } else if (g === 10) {
-          main = 'Vispārīgais līmenis';
-          sub = '10. klase / Общий школьный курс';
-        } else if (g === 11) {
-          main = 'Matemātika I (Optimālais)';
-          sub = '11. klase / Оптимальный уровень экзамена';
-        } else if (g === 12) {
-          main = 'Matemātika II (Augstākais)';
-          sub = '12. klase / Высший уровень экзамена';
-        }
-        return { main, sub, triggerHtml: escapeHtml(main) };
-      }
-    });
-
-    createRichSelect(aiGenDifficulty, {
-      searchable: false,
-      renderItem(value) {
-        if (value === 'mix') return { main: 'Сбалансированный микс', sub: '45% лёгкий, 35% средний, 20% сложный' };
-        if (value === 'Лёгкий') return { main: 'Лёгкий уровень', sub: 'pamata līmenis (базовые понятия и алгоритмы)' };
-        if (value === 'Средний') return { main: 'Средний уровень', sub: 'optimālais līmenis (стандартная программа)' };
-        if (value === 'Сложный') return { main: 'Сложный уровень', sub: 'padziļinātais līmenis (олимпиадные и комплексные)' };
-        return { main: value, sub: '' };
-      }
-    });
-
-    createRichSelect(aiGenType, {
-      searchable: false,
-      renderItem(value) {
-        if (value === 'Уравнение или пример') return { main: 'Уравнение или пример', sub: 'Алгебра, формулы, тождества и вычисления' };
-        if (value === 'Текстовая прикладная задача') return { main: 'Текстовая прикладная задача', sub: 'Жизненный сюжет, движение, проценты, работа' };
-        if (value === 'Геометрическая задача') return { main: 'Геометрическая задача', sub: 'Фигуры, углы, площади, стереометрия' };
-        return { main: value, sub: '' };
-      }
-    });
-
-    function refreshAiTopics() {
-      const g = parseFormGrade(aiGenGrade.value);
-      const catalogTopics = g !== null ? skola2030Catalog.filter(t => t.grade === g) : skola2030Catalog;
-      if (catalogTopics.length) {
-        aiGenTopic.innerHTML = `<option value="__ALL__">🌐 Все темы класса (Skola2030, равномерно)</option>` +
-          catalogTopics.map(t => `<option value="${t.slug}">${escapeHtml(t.title_ru)} (${escapeHtml(t.title_lv)})</option>`).join('');
-      } else {
-        const dbTopics = g !== null ? topics.filter(t => t.grade === g) : topics;
-        aiGenTopic.innerHTML = dbTopics.length
-          ? (dbTopics.length > 1 ? `<option value="__ALL__">🌐 Все темы класса (равномерно)</option>` : '') +
-            dbTopics.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('')
-          : '<option value="">Нет тем</option>';
-      }
-
-      createRichSelect(aiGenTopic, {
-        searchable: true,
-        renderItem(value, text) {
-          if (value === '__ALL__') {
-            const countTopics = catalogTopics.length || (g !== null ? topics.filter(t => t.grade === g).length : 0);
-            return {
-              main: '🌐 Все темы класса (Skola2030)',
-              sub: `Равномерно распределить по всем ${countTopics} темам`,
-              triggerHtml: '<strong>🌐 Все темы класса (Skola2030)</strong>'
-            };
-          }
-          const t = skola2030Catalog.find(c => c.slug === value);
-          if (t) {
-            return {
-              main: t.title_ru,
-              sub: t.title_lv,
-              triggerHtml: `${escapeHtml(t.title_ru)} <span class="cs-sub">${escapeHtml(t.title_lv)}</span>`
-            };
-          }
-          const dbT = topics.find(t => String(t.id) === value);
-          if (dbT) {
-            return { main: dbT.title, sub: dbT.title_lv || '', triggerHtml: escapeHtml(dbT.title) };
-          }
-          return { main: text, sub: '' };
-        }
-      });
-
-      refreshAiSubtopics();
-    }
-
-    function refreshAiSubtopics() {
-      if (!aiGenSubtopic) return;
-      const slugOrId = aiGenTopic.value;
-      if (slugOrId === '__ALL__') {
-        aiGenSubtopic.innerHTML = '<option value="">Все темы и навыки класса</option>';
-        createRichSelect(aiGenSubtopic, { searchable: false });
-        return;
-      }
-      const topicItem = skola2030Catalog.find(t => t.slug === slugOrId) || topics.find(t => String(t.id) === slugOrId);
-      /* Значением делаем номер «7.5.2», а не название: по номеру задача
-         потом ложится в нужную подтему базы, как бы модель ни перевела
-         текст. Название остаётся видимым и уходит в промпт. */
-      const catalogSubs = topicItem?.subtopics || [];
-      if (catalogSubs.length) {
-        aiGenSubtopic.innerHTML = '<option value="">Все навыки темы</option>' +
-          catalogSubs.map(s => `<option value="${escapeHtml(s.num || s.ru)}">${escapeHtml(`${s.num ? s.num + '. ' : ''}${s.ru}`)}</option>`).join('');
-      } else {
-        aiGenSubtopic.innerHTML = '<option value="">Все навыки темы</option>';
-      }
-
-      createRichSelect(aiGenSubtopic, {
-        searchable: catalogSubs.length > 4,
-        renderItem(value, text) {
-          if (!value) return { main: 'Все навыки темы', sub: 'Случайный выбор из программы Skola2030' };
-          const s = catalogSubs.find(st => (st.num || st.ru) === value);
-          if (s && s.lv) {
-            return {
-              main: s.ru || text,
-              sub: s.lv,
-              triggerHtml: `${escapeHtml(s.ru || text)} <span class="cs-sub">${escapeHtml(s.lv)}</span>`
-            };
-          }
-          return { main: text, sub: '' };
-        }
-      });
-    }
-
-    aiGenGrade.addEventListener('change', refreshAiTopics);
-    aiGenTopic.addEventListener('change', refreshAiSubtopics);
-    refreshAiTopics();
-
-    // Быстрые сюжеты и требования к формулам
-    document.querySelectorAll('.ai-preset-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const targetId = chip.closest('.ai-preset-chips')?.dataset.target;
-        const targetInput = targetId ? document.getElementById(targetId) : null;
-        if (!targetInput) return;
-        const textToInsert = chip.dataset.text || chip.textContent.trim();
-        const currentVal = targetInput.value.trim();
-        if (!currentVal) {
-          targetInput.value = textToInsert;
-        } else if (!currentVal.includes(textToInsert)) {
-          targetInput.value = currentVal + '; ' + textToInsert;
-        }
-        targetInput.focus();
-        chip.classList.add('applied');
-        setTimeout(() => chip.classList.remove('applied'), 600);
-      });
-    });
-
-    document.querySelectorAll('.ai-field-clear-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.dataset.target;
-        const targetInput = targetId ? document.getElementById(targetId) : null;
-        if (targetInput) {
-          targetInput.value = '';
-          targetInput.focus();
-        }
-      });
-    });
-
-
-    function getDifficultyForTask(selectedDifficulty, taskIndex, totalCount) {
-      if (selectedDifficulty !== 'mix') {
-        return selectedDifficulty;
-      }
-      if (totalCount <= 1) {
-        const r = Math.random();
-        if (r < 0.45) return 'Лёгкий';
-        if (r < 0.80) return 'Средний';
-        return 'Сложный';
-      }
-      // 45% лёгкий, 35% средний, 20% сложный
-      const easyCount = Math.max(1, Math.round(totalCount * 0.45));
-      const medCount = Math.max(1, Math.round(totalCount * 0.35));
-      if (taskIndex < easyCount) return 'Лёгкий';
-      if (taskIndex < easyCount + medCount) return 'Средний';
-      return 'Сложный';
-    }
-
-    /* Отмену держим снаружи обработчика: кнопка «Остановить» живёт
-       в другом обработчике и должна дотянуться до идущего цикла. */
-    btnCancelAiGenerator?.addEventListener('click', () => {
-      aiGenCancelled = true;
-      btnCancelAiGenerator.hidden = true;
-      aiGenStatus.className = 'ai-gen-status';
-      aiGenStatus.innerHTML = '⏹ Останавливаем после текущей задачи…';
-    });
-
-    btnRunAiGenerator?.addEventListener('click', async () => {
-      const g = parseFormGrade(aiGenGrade.value) || 7;
-      const topicSlugOrId = aiGenTopic.value;
-      const isAllTopics = topicSlugOrId === '__ALL__';
-      const gradeCatalogTopics = skola2030Catalog.filter(t => t.grade === g);
-      const gradeDbTopics = topics.filter(t => t.grade === g);
-
-      const topicItem = !isAllTopics
-        ? (skola2030Catalog.find(t => t.slug === topicSlugOrId) || topics.find(t => String(t.id) === topicSlugOrId))
-        : null;
-
-      const topicTitle = isAllTopics
-        ? `Все темы ${g} класса`
-        : (topicItem ? (topicItem.title_ru || topicItem.title) : 'Математика');
-
-      const allTopicTitles = isAllTopics
-        ? (gradeCatalogTopics.length ? gradeCatalogTopics.map(t => t.title_ru) : gradeDbTopics.map(t => t.title))
-        : [topicTitle];
-
-      /* В списке лежит номер подтемы, а модели нужен текст навыка. Номер
-         несём отдельно: по нему готовые задачи лягут в нужную подтему. */
-      const subtopicCode = isAllTopics ? '' : (aiGenSubtopic?.value || '');
-      const subtopicItem = subtopicCode
-        ? (topicItem?.subtopics || []).find(s => (s.num || s.ru) === subtopicCode)
-        : null;
-      const subtopic = subtopicItem ? subtopicItem.ru : (isAllTopics ? '' : subtopicCode);
-      const selectedDifficulty = aiGenDifficulty?.value || 'mix';
-      const taskType = aiGenType?.value || 'Уравнение';
-      const context = (aiGenContext?.value || '').trim();
-      const customPrompt = (aiGenPrompt?.value || '').trim();
-      const engine = aiEngineSelect?.value || 'builtin';
-      const rawCount = Number(aiGenCount?.value) || 1;
-      const count = Math.min(Math.max(1, rawCount), 100);
-
-      btnRunAiGenerator.disabled = true;
-      aiGenStatus.className = 'ai-gen-status';
-      aiGenStatus.innerHTML = `<span>⏳</span> Генерация ${count === 1 ? 'задачи' : `задач (${count} шт.)`}…`;
-
-      const generatedResults = [];
-      const failures = [];
-      let easyCount = 0;
-      let medCount = 0;
-      let hardCount = 0;
-
-      try {
-        const generator = window.MathTasks.aiGenerator;
-        if (!generator) throw new Error('Модуль ai-generator.js не загружен');
-
-        const usingGemini = engine === 'gemini';
-        const PACE_MS = usingGemini ? 1500 : 0;
-        const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-        aiGenCancelled = false;
-        if (btnCancelAiGenerator) btnCancelAiGenerator.hidden = false;
-
-        /* 30 задач за запрос: в потолок ответа модели (65 536 токенов) их
-           помещается около 60, а запросов втрое меньше, чем по 10, — реже
-           упираемся в минутный лимит бесплатного тарифа. */
-        const BATCH_SIZE = usingGemini ? 30 : 10;
-        const totalBatches = Math.ceil(count / BATCH_SIZE);
-
-        for (let batchIdx = 0; batchIdx < totalBatches; batchIdx++) {
-          if (aiGenCancelled) break;
-
-          const batchCount = Math.min(BATCH_SIZE, count - generatedResults.length);
-          if (batchCount <= 0) break;
-
-          // Подбираем темы для этого пакета (если выбраны «Все темы»)
-          let batchTopics = allTopicTitles;
-          if (isAllTopics && allTopicTitles.length > 2) {
-            const startIdx = (batchIdx * 2) % allTopicTitles.length;
-            batchTopics = [
-              allTopicTitles[startIdx],
-              allTopicTitles[(startIdx + 1) % allTopicTitles.length]
-            ];
-          }
-
-          aiGenStatus.className = 'ai-gen-status';
-          aiGenStatus.innerHTML = `<span>⏳</span> Пакет ${batchIdx + 1} из ${totalBatches}: генерация ${generatedResults.length + 1}–${generatedResults.length + batchCount} из ${count} задач…`;
-
-          try {
-            const batchTasks = await generator.generateTasksBatch({
-              grade: g,
-              topicTitle: batchTopics[0] || topicTitle,
-              topicsList: batchTopics,
-              count: batchCount,
-              subtopic,
-              subtopicCode,
-              difficulty: selectedDifficulty,
-              taskType,
-              context,
-              customPrompt,
-              useGemini: usingGemini,
-              onRetry: ({ status, attempt, waitMs }) => {
-                aiGenStatus.innerHTML = `<span>⏳</span> Пакет ${batchIdx + 1}: модель занята${status ? ` (${status})` : ''}, ждём ${Math.round(waitMs / 1000)} с — попытка ${attempt + 1}…`;
-              }
-            });
-
-            for (const task of batchTasks) {
-              const diff = task.difficulty || 'Средний';
-              generatedResults.push({ result: task, difficulty: diff });
-              if (diff === 'Лёгкий') easyCount++;
-              else if (diff === 'Средний') medCount++;
-              else hardCount++;
-            }
-            /* Недостача без ошибки — обычное дело: модель решила, что
-               хватит. Молчать нельзя, иначе «50 из 50» окажется неправдой. */
-            for (let k = batchTasks.length; k < batchCount; k++) {
-              failures.push({ index: generatedResults.length + k + 1, message: 'модель вернула меньше задач, чем просили' });
-            }
-          } catch (batchErr) {
-            console.warn(`Ошибка в пакете ${batchIdx + 1}:`, batchErr);
-            /* Большая пачка, оборванная по длине или по времени, делится
-               пополам и запрашивается заново: иначе один сбой терял бы все
-               30 задач разом. */
-            if (batchCount > 10 && /оборван|не ответила/.test(String(batchErr?.message))) {
-              let recovered = 0;
-              for (const part of [Math.ceil(batchCount / 2), Math.floor(batchCount / 2)]) {
-                if (aiGenCancelled) break;
-                try {
-                  aiGenStatus.innerHTML = `<span>⏳</span> Пакет ${batchIdx + 1} оборвался — запрашиваем по ${part} задач…`;
-                  const partTasks = await generator.generateTasksBatch({
-                    grade: g, topicTitle: batchTopics[0] || topicTitle, topicsList: batchTopics, count: part,
-                    subtopic, subtopicCode, difficulty: selectedDifficulty, taskType, context, customPrompt,
-                    useGemini: usingGemini
-                  });
-                  for (const task of partTasks) {
-                    const diff = task.difficulty || 'Средний';
-                    generatedResults.push({ result: task, difficulty: diff });
-                    if (diff === 'Лёгкий') easyCount++;
-                    else if (diff === 'Средний') medCount++;
-                    else hardCount++;
-                    recovered++;
-                  }
-                } catch (partErr) {
-                  console.warn(`Половина пакета ${batchIdx + 1} не удалась:`, partErr);
-                }
-              }
-              for (let k = 0; k < batchCount - recovered; k++) {
-                failures.push({ index: generatedResults.length + k + 1, message: batchErr.message });
-              }
-              continue;
-            }
-            /* Считаем потерянные задачи, а не пачки: иначе сорванный
-               пакет из десяти показывался как «не вышло: 1», и итог
-               «40 из 50» выглядел необъяснимо. */
-            for (let k = 0; k < batchCount; k++) {
-              failures.push({ index: generatedResults.length + k + 1, message: batchErr.message });
-            }
-          }
-
-          if (PACE_MS && batchIdx < totalBatches - 1 && !aiGenCancelled) {
-            await sleep(PACE_MS);
-          }
-        }
-
-        if (btnCancelAiGenerator) btnCancelAiGenerator.hidden = true;
-
-        if (!generatedResults.length) {
-          const why = failures.length ? failures[failures.length - 1].message : 'генерация остановлена';
-          throw new Error(why);
-        }
-
-        // Всё сгенерированное — в колонку «Результат»: там «Редактировать» или «В очередь проверки».
-        showAiResults(generatedResults, { g, topicTitle, topicItem, subtopicCode, count, failures, easyCount, medCount, hardCount });
-      } catch (err) {
-        // Часть задач уже готова — показываем их, а не теряем вместе с ошибкой.
-        if (generatedResults.length) {
-          showAiResults(generatedResults, { g, topicTitle, topicItem, subtopicCode, count, failures, easyCount, medCount, hardCount, error: err.message });
-        } else {
-          aiGenStatus.className = 'ai-gen-status error';
-          aiGenStatus.textContent = 'Ошибка генерации: ' + err.message;
-        }
-      } finally {
-        btnRunAiGenerator.disabled = false;
-        if (btnCancelAiGenerator) btnCancelAiGenerator.hidden = true;
-        aiGenCancelled = false;
-      }
-    });
-  }
-
-  /* ── Генератор: колонка «Результат» (макет «Админка Skola2030») ─────
-     Сгенерированное сначала показывается здесь, а не уходит сразу в форму
-     или в окно импорта. «Редактировать» открывает задачу в редакторе (вместе
-     с чертежом), «В очередь проверки» сохраняет оставшиеся черновиками —
-     той же функцией, что и мастер импорта. */
-  let aiResultItems = [];
-  let aiLastSaved = null;
-
-  // Задача генератора → строка импорта. Тему и подтему ищем именно в базе.
-  function aiResultToItem(r, difficulty, idx, ctx) {
-    const { g, topicTitle, topicItem, subtopicCode } = ctx;
-    const clean = s => String(s || '').replace(/^\s*\d+(\.\d+)*\.?\s*/, '').trim().toLowerCase();
-    const taskTopicTitle = r.topic_title || topicTitle;
-    const catalogHit = skola2030Catalog.find(t => t.title_ru === taskTopicTitle || t.slug === r.topic_slug);
-    const selectedTopic = topics.find(t => t.grade === g && (
-      (t.slug && topicItem?.slug && t.slug === topicItem.slug) || clean(t.title) === clean(topicTitle)
-    )) || (topicItem?.position ? topics.find(t => t.grade === g && t.position === topicItem.position) : null);
-    const dbHit = topics.find(t => t.grade === g && clean(t.title) === clean(taskTopicTitle))
-      || (catalogHit ? topics.find(t => t.grade === catalogHit.grade && t.position === catalogHit.position) : null)
-      || selectedTopic || null;
-    const subCode = r.subtopic_code || subtopicCode || null;
-    const subHit = subCode && dbHit
-      ? subtopics.find(s => s.topic_id === dbHit.id && String(s.code || '') === String(subCode))
-      : null;
-    return {
-      key: `${Date.now()}-${idx}`,
-      subtopic_id: subHit?.id || null,
-      subtopic_code: subCode,
-      title: r.title_ru || r.title || `${taskTopicTitle} #${idx + 1}`,
-      title_lv: r.title_lv || null,
-      condition_latex: r.condition_latex_ru || r.condition_latex || '',
-      condition_latex_lv: r.condition_latex_lv || null,
-      answer_latex: r.answer_latex || null,
-      answer_latex_lv: r.answer_latex_lv || null,
-      answer_check: r.answer_check || null,
-      answer_check_lv: r.answer_check_lv || null,
-      solution_latex: r.solution_latex_ru || r.solution_latex || null,
-      solution_latex_lv: r.solution_latex_lv || null,
-      hint_latex: r.hint_latex_ru || r.hint_latex || null,
-      hint_latex_lv: r.hint_latex_lv || null,
-      condition_svg: r.condition_svg || null,
-      solution_svg: r.solution_svg || null,
-      difficulty: difficulty || 'Средний',
-      grade: g,
-      topic_id: dbHit?.id || null,
-      topic_title: taskTopicTitle,
-      is_published: false
-    };
-  }
-
-  function showAiResults(results, ctx) {
-    aiLastSaved = null;
-    aiResultItems = results.map(({ result, difficulty }, idx) => aiResultToItem(result, difficulty, idx, ctx));
-    renderAiResults();
-    const { count, failures = [], easyCount, medCount, hardCount, error } = ctx;
-    const made = aiResultItems.length;
-    const failLine = failures.length
-      ? ` Не удалось получить ${failures.length}: ${failures.slice(0, 3).map(f => `#${f.index} — ${String(f.message).slice(0, 80)}`).join('; ')}${failures.length > 3 ? '…' : ''}`
-      : '';
-    aiGenStatus.className = `ai-gen-status${error ? ' error' : (failures.length ? '' : ' success')}`;
-    aiGenStatus.textContent = error
-      ? `Генерация прервалась: ${error}. Готово ${made} из ${count} — они справа.`
-      : `Готово: ${made} из ${count} (лёгких ${easyCount}, средних ${medCount}, сложных ${hardCount}) — результат справа.${failLine}`;
-  }
-
-  function renderAiResults() {
-    const list = byId('ai-results-list');
-    if (!list) return;
-    const n = aiResultItems.length;
-    const countEl = byId('ai-results-count');
-    if (countEl) countEl.textContent = n ? String(n) : '';
-    const foot = byId('ai-results-foot');
-    if (foot) foot.hidden = !n;
-    const queueBtn = byId('ai-results-queue');
-    if (queueBtn) queueBtn.textContent = `В очередь проверки (${n})`;
-    if (!n) {
-      list.innerHTML = aiLastSaved
-        ? `<p class="ai-results-empty">Сохранено черновиками: ${aiLastSaved.saved}.<br /><a href="#review">Открыть «Проверку»</a></p>`
-        : '<p class="ai-results-empty">Пока ничего не сгенерировано.<br />Заполните настройки слева и нажмите «Сгенерировать».</p>';
-      return;
-    }
-    const codes = topicCodeMap();
-    const diffTone = { 'Лёгкий': 'ok', 'Сложный': 'bad' };
-    list.innerHTML = aiResultItems.map(item => {
-      const topic = topics.find(t => t.id === item.topic_id);
-      const sub = item.subtopic_id ? subtopics.find(s => s.id === item.subtopic_id) : null;
-      const path = ['черновик', `${item.grade}. klase`, topic ? topicOptionText(topic, codes) : '', sub?.code || ''].filter(Boolean).join(' · ');
-      const hasLv = Boolean(String(item.condition_latex_lv || '').trim());
-      return `<article class="ai-result" data-ai-key="${item.key}">
-        <div class="ai-result-path">${escapeHtml(path)}</div>
-        <div class="ai-result-cond multiline"></div>
-        <div class="ai-result-meta">
-          <span class="adm-chip ${diffTone[item.difficulty] || 'warn'}">${escapeHtml(item.difficulty)}</span>
-          <span class="adm-chip ${hasLv ? 'ok' : 'warn'}">${hasLv ? 'RU + LV' : 'только RU'}</span>
-          ${item.condition_svg ? '<span class="adm-chip">чертёж</span>' : ''}
-          ${topic ? '' : '<span class="adm-chip bad" title="Задача ляжет без темы — поправьте её в редакторе">тема не найдена</span>'}
-        </div>
-        <div class="ai-result-actions">
-          <button type="button" class="adm-btn soft" data-ai-edit="${item.key}">Редактировать</button>
-          <button type="button" class="adm-btn text" data-ai-drop="${item.key}" title="Убрать из результата — задача нигде не сохранится">Убрать</button>
-        </div>
-      </article>`;
-    }).join('');
-    // Условие — через KaTeX, как увидит посетитель.
-    list.querySelectorAll('.ai-result').forEach(card => {
-      const item = aiResultItems.find(i => i.key === card.dataset.aiKey);
-      renderMath(card.querySelector('.ai-result-cond'), item?.condition_latex || '');
-    });
-  }
-
-  // «Редактировать»: задача генератора — в форму редактора, чертёж — в поле рисунка.
-  async function openAiItemInEditor(item) {
-    await discardPendingImages();
-    taskForm.reset();
-    setTaskMode(null);
-    if (taskForm.elements.title) taskForm.elements.title.value = item.title || '';
-    if (taskForm.elements.title_lv) taskForm.elements.title_lv.value = item.title_lv || '';
-    if (taskGradeSelect) taskGradeSelect.value = toAdminGradeVal(item.grade);
-    updateTaskGradeDropdown();
-    updateTaskTopicDropdown(item.topic_id ?? '');
-    updateSubtopicDropdown(item.subtopic_id ?? '');
-    if (taskForm.elements.difficulty) taskForm.elements.difficulty.value = item.difficulty || 'Средний';
-    conditionInput.value = item.condition_latex || '';
-    if (conditionInputLv) conditionInputLv.value = item.condition_latex_lv || '';
-    answerInput.value = item.answer_latex || '';
-    if (answerInputLv) answerInputLv.value = item.answer_latex_lv || '';
-    if (answerCheckInput) answerCheckInput.value = item.answer_check || '';
-    if (answerCheckInputLv) answerCheckInputLv.value = item.answer_check_lv || '';
-    solutionInput.value = item.solution_latex || '';
-    if (solutionInputLv) solutionInputLv.value = item.solution_latex_lv || '';
-    if (hintInput) hintInput.value = item.hint_latex || '';
-    if (hintInputLv) hintInputLv.value = item.hint_latex_lv || '';
-    if (taskForm.elements.is_published) taskForm.elements.is_published.checked = false;
-    updatePreviews();
-    updateEditorCrumbs();
-    taskSuccess.textContent = '✨ Задача из генератора открыта в редакторе — сохраните её черновиком или опубликуйте.';
-    showView('new');
-    for (const kind of ['condition', 'solution']) {
-      const markup = item[`${kind}_svg`];
-      if (!markup) continue;
-      const errorElement = document.querySelector(`#${kind}-image-error`);
-      const uploaded = await uploadSvgMarkup(kind, markup);
-      if (!uploaded.path) {
-        if (errorElement) errorElement.textContent = 'Чертёж от генератора не подошёл: ' + uploaded.error;
-        continue;
-      }
-      const previous = images[kind].current;
-      images[kind].current = uploaded.path;
-      if (previous && previous !== images[kind].saved) await removeFile(previous);
-      if (errorElement) errorElement.textContent = '';
-      paintImage(kind);
-      loadSvgCode(kind, uploaded.path);
-    }
-  }
-
-  byId('ai-results-list')?.addEventListener('click', async event => {
-    const editKey = event.target.closest('[data-ai-edit]')?.dataset.aiEdit;
-    const dropKey = event.target.closest('[data-ai-drop]')?.dataset.aiDrop;
-    const key = editKey || dropKey;
-    if (!key) return;
-    const item = aiResultItems.find(i => i.key === key);
-    // Открытая в редакторе задача уходит из списка — иначе её легко сохранить дважды.
-    aiResultItems = aiResultItems.filter(i => i.key !== key);
-    renderAiResults();
-    if (editKey && item) await openAiItemInEditor(item);
-  });
-
-  byId('ai-results-clear')?.addEventListener('click', () => {
-    if (!aiResultItems.length) return;
-    if (!confirm(`Убрать все задачи из результата (${aiResultItems.length})? Они нигде не сохранены.`)) return;
-    aiResultItems = [];
-    aiLastSaved = null;
-    renderAiResults();
-  });
-
-  byId('ai-results-queue')?.addEventListener('click', async () => {
-    if (!aiResultItems.length) return;
-    const btn = byId('ai-results-queue');
-    const items = aiResultItems.map(({ key, ...rest }) => rest);
-    btn.disabled = true;
-    let res;
-    try {
-      res = await importParsedItems({
-        items,
-        publishNow: false,
-        labelOf: i => `Задача ${i + 1}`,
-        onProgress: (i, total) => { btn.textContent = `Сохраняем… ${i} из ${total}`; }
-      });
-    } catch (err) {
-      res = { successCount: 0, errors: [err.message], warnings: [] };
-    } finally {
-      btn.disabled = false;
-    }
-    const problems = [...(res.errors || []), ...(res.warnings || [])];
-    if (res.successCount) {
-      aiResultItems = [];
-      aiLastSaved = { saved: res.successCount };
-    }
-    renderAiResults();
-    aiGenStatus.className = `ai-gen-status${res.errors?.length ? ' error' : ' success'}`;
-    aiGenStatus.textContent = res.successCount
-      ? `Сохранено черновиками: ${res.successCount} из ${items.length} — они ждут в «Проверке».${problems.length ? ` Замечания: ${problems.slice(0, 3).join('; ')}${problems.length > 3 ? '…' : ''}` : ''}`
-      : `Не сохранено: ${problems.slice(0, 3).join('; ') || 'неизвестная ошибка'}`;
-    if (res.successCount) await refreshTasks();
-  });
 
   /* ── Загрузка ─────────────────────────────────────────────────────── */
 
@@ -6752,9 +5602,6 @@ ${JSON.stringify(texts)}`;
     moveInto(viewBody('catalog'), byId('section-subjects'), byId('section-topics'), byId('section-subtopics'));
     // Перенумерация — в шапку экрана: старые панели фильтров под колонками скрыты.
     moveInto(slot('catalog-actions'), byId('btn-renumber-topics'), byId('btn-renumber-subtopics'));
-    moveInto(viewBody('ai'), byId('ai-generator-section'));
-    // «Настройки AI» жили в шапке раздела, а она на этом экране скрыта — кнопку в шапку экрана.
-    moveInto(slot('ai-actions'), byId('btn-toggle-ai-settings'));
     moveInto(viewBody('new'), byId('section-task-form'));
     moveInto(viewBody('reports'), byId('section-reports'));
     moveInto(viewBody('tasks'), byId('section-tasks-database'));
@@ -8100,7 +6947,7 @@ ${JSON.stringify(texts)}`;
     const view = el?.closest?.('.adm-view')?.dataset.view;
     if (view && view !== (VIEW_ALIASES[currentView] || currentView)) showView(view);
   }
-  /* Код, который открывает задачу в форме (генератор, «Клонировать»,
+  /* Код, который открывает задачу в форме («Клонировать»,
      «Открыть задачу»), прокручивает к ней страницу. Элемент на скрытом
      экране сначала показываем — иначе прокрутка вела в пустоту. */
   const nativeScrollIntoView = Element.prototype.scrollIntoView;
@@ -8896,7 +7743,7 @@ ${JSON.stringify(texts)}`;
          «с замечаниями» — очередь не разобрана, пусто только в этой кучке. */
       const inScope = reviewAll.filter(task => reviewInScope(task));
       const [title, text] = !inScope.length || reviewState === 'all'
-        ? ['Очередь разобрана', 'Новые задачи появятся здесь после генератора или импорта.']
+        ? ['Очередь разобрана', 'Новые задачи появятся здесь после импорта.']
         : reviewState === 'clean'
           ? ['Задач без замечаний здесь нет', inScope.some(task => reviewVerdict(task) === 'pending')
             ? 'Робот ещё читает чертежи — через пару секунд список обновится.'
