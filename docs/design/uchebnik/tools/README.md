@@ -26,7 +26,9 @@ node docs/design/uchebnik/tools/dead.mjs . <out.json> nachala.css,style.css
 
 ## 2. `styles.mjs` + `styles-diff.mjs` — стили каждого элемента до и после
 
-Стенд `vite-dev` (localhost:5173). Порядок:
+Стенд `vite-dev` (localhost:5173) — или два стенда из двух копий (ветка «до» и «после», например
+`node node_modules/vite/bin/vite.js --port 5182 --strictPort`): порт localhost в ключ записи не входит, поэтому
+`net.json` один на оба. Запись, сделанная до 15.12.2026 (с портом в ключе), не подойдёт — записать заново. Порядок:
 
 ```
 node docs/design/uchebnik/tools/styles.mjs http://localhost:5173 <tmp>/before <tmp>/net.json record

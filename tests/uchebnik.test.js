@@ -701,7 +701,7 @@ describe('«Учебник», этап 8.2: старого вида нет', () 
     expect(html).not.toContain('uc-mark');
     expect(html).not.toContain('id="grade-actions"');
     expect(nachala).not.toContain('uc-mark');
-    // В uchebnik.css — только переходное правило до 8.3 (старая страница из кэша с новыми стилями).
+    // В uchebnik.css — только переходное правило (старая страница из кэша с новыми стилями), снять не раньше 15.01.2027.
     expect(css.match(/uc-mark/g)).toHaveLength(2);
     expect(css).toContain('html.uc .nb-logo .uc-mark { display: none; }');
     // Знак в шапке, подвале и окне выбора класса — один SVG фигур.
@@ -740,14 +740,35 @@ describe('«Учебник», этап 8.2: старого вида нет', () 
 describe('«Учебник», этап 8.3: из nachala.css убраны правила старого вида', () => {
   it('нет правил первого экрана, «Продолжить», старой шапки темы, чипов подтем и сегментов', () => {
     const text = nachala.replace(/\/\*[\s\S]*?\*\//g, '');
+    // По префиксу: .nb-hero ловит и .nb-hero-copy, .subtopic-pill — и .subtopic-pills-grid.
     for (const cls of ['.nb-hero', '.home-continue', '.home-side', '.nb-tbar', '.topic-header-progress', '.subtopic-pill',
-      '.nb-seg', '.nb-chip', '.nb-bars', '.home-daily-foot', '.formulas-fab']) {
-      expect(text, cls).not.toMatch(new RegExp(cls.replace('.', '\\.') + '(?![\\w-])'));
+      '.subtopic-menu', '.nb-seg', '.nb-chip', '.nb-bars', '.home-daily-foot', '.home-daily-meta', '.home-daily-other',
+      '.home-card-head', '.formulas-fab', '.nb-round', '.nb-grade', '.nb-btn-lg', '.skola-chip', '.cw-ready-pill',
+      '.mock-status-pill', '#plotter-input', '.plotter-dialog-header']) {
+      expect(text, cls).not.toMatch(new RegExp(cls.replace(/[.#]/, (m) => '\\' + m) + '(?![\\w])'));
     }
   });
 
   it('админские правила не тронуты, даже если сейчас не срабатывают', () => {
     expect(nachala).toContain('.adm-result-answers');
     expect(nachala).toMatch(/\.ai-translate-back/);
+  });
+});
+
+describe('«Учебник», этап 8.4: из style.css убраны правила старого вида', () => {
+  const style = readFileSync(new URL('../style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  it('нет старой шапки темы, чипов и меню подтем, «Продолжить» и мёртвых анимаций', () => {
+    // .topic-header-progress / -cw-btn остались только в правиле печати (@media print) — печать по плану не трогаем.
+    for (const cls of ['.subtopic-pill', '.subtopic-menu', '.skola-chip', '.home-continue', '.home-daily-foot',
+      '.home-daily-meta', '.home-daily-other', '.home-card-head', '.home-side', '.duel-search-pulse', '.duel-start-row',
+      '.duel-random-note', '.duel-board-chips', '.progress-heatmap', '.progress-week', '.cw-ready-pill', '.mock-status-pill',
+      '.trainer-school-chip', '.track-subgroup-label', '.nav-link', '.topic-header-meta-row']) {
+      expect(style, cls).not.toMatch(new RegExp(cls.replace('.', '\\.') + '(?![\\w])'));
+    }
+    expect(style).not.toMatch(/@keyframes (pulse-cw|duel-pulse)\b/);
+  });
+  it('админские правила на месте', () => {
+    expect(style).toMatch(/\.admin-badge/);
+    expect(style).toMatch(/#gemini-key-wrap/);
   });
 });

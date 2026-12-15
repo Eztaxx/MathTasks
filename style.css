@@ -6,7 +6,7 @@ html.i18n-pending [data-i18n-title],
 html.i18n-pending [data-i18n-aria] {
   visibility: hidden;
 }
-.sidebar{position:fixed;top:0;left:0;width:232px;height:100vh;padding:22px 14px 27px;background:#fbfcff;border-right:1px solid #e8edf6;display:flex;flex-direction:column;overflow:auto}.brand{height:52px;display:flex;align-items:center;gap:13px;text-decoration:none;color:#101828;font-size:23px;font-weight:800;margin-bottom:18px}.brand-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#edf3ff,#e5ebff);color:#1260ff;font-size:28px;line-height:1;transform:rotate(-6deg)}.brand-mark sup{font-size:10px}.nav-link,.group-title{width:100%;height:50px;border:0;background:none;color:#536383;text-decoration:none;display:flex;align-items:center;gap:13px;padding:0 12px;font:600 13px Manrope;text-align:left;cursor:pointer}.nav-icon{width:25px;color:#1764ff;font-size:26px;text-align:center}.nav-icon.purple{border-radius:7px;background:#eee4ff;color:#7029e9;font-size:18px;padding:3px}.nav-icon.blue{border-radius:7px;background:#e6efff;color:#1764ff;font-size:21px;padding:1px}.group-title{margin-top:22px;color:#6730df}.chevron{margin-left:auto;font-size:19px;font-weight:400}.subnav{padding:7px 0 0 34px}.subnav a{position:relative;display:block;padding:9px 0 9px 20px;color:#596986;text-decoration:none;font-size:13px}.subnav a:before{content:'';position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:#ad7bfa}.about{border-top:1px solid var(--line);margin:17px 8px 0;padding-top:28px;color:#566681;text-decoration:none;font-size:14px;display:flex;gap:15px;align-items:center}.about:first-letter{font-size:21px}main{margin-left:232px;padding:20px 28px 28px;max-width:1600px}.topbar{display:flex;align-items:center;gap:35px;margin-bottom:21px}.search{height:46px;border:1px solid #dfe6f1;border-radius:9px;display:flex;align-items:center;flex:1;padding:0 15px;color:#5a6c8c;font-size:28px}.search input{font:500 14px Manrope;border:0;outline:0;width:100%;margin-left:11px;color:var(--ink)}.search input::placeholder{color:#7786a4}.theme-toggle{border:0;background:transparent;white-space:nowrap;color:#455471;font:500 13px Manrope;cursor:pointer}.theme-toggle span{font-size:26px;vertical-align:middle;margin-right:7px}.hero{min-height:269px;position:relative;overflow:hidden;border-radius:13px;background:radial-gradient(circle at 50% 35%,#fff 0%,#f7f8ff 47%,#edf1ff 100%);display:flex;justify-content:center;text-align:center}.hero-copy{position:relative;z-index:1;padding-top:24px}.hero h1{margin:0;color:#07142d;font-size:51px;line-height:1.03;letter-spacing:-2px;font-weight:800}.hero p{margin:13px 0 24px;font-size:15px}.formula{position:absolute;color:#adc2ff;opacity:.78}.triangle{right:45px;top:48px;width:170px;height:125px;border-bottom:1px solid #a9c0ff;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.triangle:before,.triangle:after{content:'';position:absolute;bottom:0;width:1px;height:122px;background:#a9c0ff;transform-origin:bottom}.triangle:before{left:0;transform:rotate(-55deg)}.triangle:after{right:0;transform:rotate(55deg)}.triangle i{position:absolute;left:84px;bottom:0;height:93px;border-left:1px solid #b2c5fc}.triangle span{position:absolute;top:-21px;left:82px;font-size:19px}.triangle b{position:absolute;bottom:-20px;left:-13px;font-size:19px;font-weight:400}.triangle u{position:absolute;bottom:-20px;right:-13px;font-size:19px;text-decoration:none}.triangle em{position:absolute;bottom:-69px;left:29px;font:22px serif;white-space:nowrap}.topics{margin-top:25px}h2{font-size:17px;margin:0 0 12px}.topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.sidebar{position:fixed;top:0;left:0;width:232px;height:100vh;padding:22px 14px 27px;background:#fbfcff;border-right:1px solid #e8edf6;display:flex;flex-direction:column;overflow:auto}.brand{height:52px;display:flex;align-items:center;gap:13px;text-decoration:none;color:#101828;font-size:23px;font-weight:800;margin-bottom:18px}.brand-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#edf3ff,#e5ebff);color:#1260ff;font-size:28px;line-height:1;transform:rotate(-6deg)}.brand-mark sup{font-size:10px}.group-title{width:100%;height:50px;border:0;background:none;color:#536383;text-decoration:none;display:flex;align-items:center;gap:13px;padding:0 12px;font:600 13px Manrope;text-align:left;cursor:pointer}.nav-icon{width:25px;color:#1764ff;font-size:26px;text-align:center}.nav-icon.purple{border-radius:7px;background:#eee4ff;color:#7029e9;font-size:18px;padding:3px}.nav-icon.blue{border-radius:7px;background:#e6efff;color:#1764ff;font-size:21px;padding:1px}.group-title{margin-top:22px;color:#6730df}.chevron{margin-left:auto;font-size:19px;font-weight:400}.subnav{padding:7px 0 0 34px}.subnav a{position:relative;display:block;padding:9px 0 9px 20px;color:#596986;text-decoration:none;font-size:13px}.subnav a:before{content:'';position:absolute;left:0;top:15px;width:6px;height:6px;border-radius:50%;background:#ad7bfa}.about{border-top:1px solid var(--line);margin:17px 8px 0;padding-top:28px;color:#566681;text-decoration:none;font-size:14px;display:flex;gap:15px;align-items:center}.about:first-letter{font-size:21px}main{margin-left:232px;padding:20px 28px 28px;max-width:1600px}.topbar{display:flex;align-items:center;gap:35px;margin-bottom:21px}.search{height:46px;border:1px solid #dfe6f1;border-radius:9px;display:flex;align-items:center;flex:1;padding:0 15px;color:#5a6c8c;font-size:28px}.search input{font:500 14px Manrope;border:0;outline:0;width:100%;margin-left:11px;color:var(--ink)}.search input::placeholder{color:#7786a4}.theme-toggle{border:0;background:transparent;white-space:nowrap;color:#455471;font:500 13px Manrope;cursor:pointer}.theme-toggle span{font-size:26px;vertical-align:middle;margin-right:7px}.hero{min-height:269px;position:relative;overflow:hidden;border-radius:13px;background:radial-gradient(circle at 50% 35%,#fff 0%,#f7f8ff 47%,#edf1ff 100%);display:flex;justify-content:center;text-align:center}.hero-copy{position:relative;z-index:1;padding-top:24px}.hero h1{margin:0;color:#07142d;font-size:51px;line-height:1.03;letter-spacing:-2px;font-weight:800}.hero p{margin:13px 0 24px;font-size:15px}.formula{position:absolute;color:#adc2ff;opacity:.78}.triangle{right:45px;top:48px;width:170px;height:125px;border-bottom:1px solid #a9c0ff;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.triangle:before,.triangle:after{content:'';position:absolute;bottom:0;width:1px;height:122px;background:#a9c0ff;transform-origin:bottom}.triangle:before{left:0;transform:rotate(-55deg)}.triangle:after{right:0;transform:rotate(55deg)}.triangle i{position:absolute;left:84px;bottom:0;height:93px;border-left:1px solid #b2c5fc}.triangle span{position:absolute;top:-21px;left:82px;font-size:19px}.triangle b{position:absolute;bottom:-20px;left:-13px;font-size:19px;font-weight:400}.triangle u{position:absolute;bottom:-20px;right:-13px;font-size:19px;text-decoration:none}.triangle em{position:absolute;bottom:-69px;left:29px;font:22px serif;white-space:nowrap}.topics{margin-top:25px}h2{font-size:17px;margin:0 0 12px}.topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
 /* Колонка сжимается вместе с содержимым: при развёрнутом меню сетка
    иначе распирала страницу и внизу появлялась горизонтальная полоса. */
 .topic-card,.tc-title,.tc-foot{min-width:0}
@@ -131,7 +131,7 @@ body.sidebar-collapsed .sidebar{width:74px;padding-left:9px;padding-right:9px;ov
 body.sidebar-collapsed main{margin-left:74px}
 body.sidebar-collapsed .sidebar .label,body.sidebar-collapsed .chevron,body.sidebar-collapsed .subnav{display:none}
 body.sidebar-collapsed .brand{gap:0;justify-content:center;margin-bottom:14px}
-body.sidebar-collapsed .nav-link,body.sidebar-collapsed .group-title{gap:0;padding:0;justify-content:center;border-radius:9px}
+body.sidebar-collapsed .group-title{gap:0;padding:0;justify-content:center;border-radius:9px}
 body.sidebar-collapsed .about{gap:0;justify-content:center;margin-left:0;margin-right:0}
 
 @media(max-width:720px){
@@ -145,8 +145,8 @@ body.sidebar-collapsed .about{gap:0;justify-content:center;margin-left:0;margin-
   body.sidebar-collapsed .sidebar .label{display:inline}
   body.sidebar-collapsed .chevron{display:block}
   body.sidebar-collapsed .nav-group.open .subnav{display:block}
-  body.sidebar-collapsed .brand,body.sidebar-collapsed .nav-link,body.sidebar-collapsed .group-title,body.sidebar-collapsed .about{gap:13px;justify-content:flex-start}
-  body.sidebar-collapsed .nav-link,body.sidebar-collapsed .group-title{padding:0 12px}
+  body.sidebar-collapsed .brand,body.sidebar-collapsed .group-title,body.sidebar-collapsed .about{gap:13px;justify-content:flex-start}
+  body.sidebar-collapsed .group-title{padding:0 12px}
   body:not(.sidebar-collapsed) .sidebar-scrim{display:block;position:fixed;inset:0;background:#07142d66;z-index:30}
   .theme-toggle [data-theme-icon]{font-size:22px}
 }
@@ -543,14 +543,11 @@ body.sidebar-collapsed .sidebar-footer .about{display:none}
   .sidebar-grade{padding-top:4px;padding-bottom:4px}
 }
 
-/* ── Главная: задача дня, «Продолжить», серия ─────────────────────── */
+/* ── Главная: задача дня, серия ───────────────────────────────────── */
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;margin:-1px;padding:0!important;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0!important}
-/* Задача дня уже, «Продолжить» и «Серия» шире: раньше колонка справа
-   была 300 px, а задача дня занимала полэкрана. */
-/* Колонки одной высоты: задача дня и столбец «Продолжить» + «Серия»
-   кончаются по одной линии, какой бы из них ни оказался выше. */
+/* Задача дня уже, «Серия» шире: раньше колонка справа была 300 px, а задача дня занимала полэкрана.
+   Колонки одной высоты: кончаются по одной линии, какая бы ни оказалась выше. */
 .home-today{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:14px;align-items:stretch;margin:0 0 22px}
-.home-side > .home-card:last-child{flex:1}
 .home-today[hidden]{display:none}
 .home-today.no-daily{grid-template-columns:1fr}
 .home-daily,.home-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 16px}
@@ -574,36 +571,13 @@ body.dark .home-daily .task-self-check,body.dark .sv-card .task-self-check{backg
 .home-daily .solution-toggle.is-locked{display:none}
 .home-daily-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .home-daily-badge{font:800 10.5px Manrope,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#b45309;background:#fff4dc;border:1px solid #fcd9a0;border-radius:6px;padding:3px 8px}
-.home-daily-meta{flex:1;min-width:0;font-size:12px;color:var(--muted)}
-.home-daily-other{margin-left:auto;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:600 12px Manrope,sans-serif;padding:5px 11px;cursor:pointer;transition:border-color .15s,color .15s}
-.home-daily-other:hover{border-color:#bad1fa;color:#1764ff}
 .home-daily .task{border:0;background:none;box-shadow:none;padding:0;margin:0}
 .home-daily .task-meta,.home-daily .quick-math-bar,.home-daily .task-tags-row{display:none}
 .home-daily .task-condition{font-size:15.5px;line-height:1.5}
-.home-daily-foot{display:flex;gap:18px;flex-wrap:wrap;margin-top:auto;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
-.home-daily-foot:empty{display:none}
-.home-daily-foot a{color:#1764ff;text-decoration:none}
-.home-daily-foot a:hover{text-decoration:underline}
-.home-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .home-card{display:flex;flex-direction:column;gap:4px;color:var(--ink);text-decoration:none}
-.home-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .home-card-label{font:800 10.5px Manrope,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.home-continue-go{font-size:12.5px;font-weight:700;color:#1764ff;text-decoration:none;white-space:nowrap}
-.home-continue-go:hover{text-decoration:underline}
-.home-continue-title{font-size:14px;font-weight:800;line-height:1.3;color:var(--ink);text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.home-continue-title:hover{color:#1764ff}
-.home-continue-where{font-size:12px;color:var(--muted)}
-.home-continue .progress-bar{margin-top:4px}
-.home-continue-count{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
-.home-continue-count b{color:#1764ff;font-variant-numeric:tabular-nums}
-.home-continue.is-empty p{margin:0;font-size:13px;color:var(--muted)}
 body.dark .home-daily,body.dark .home-card{background:#0f141f;border-color:#1d2534}
 body.dark .home-daily-badge{background:#3a2908;border-color:#5c4312;color:#ffce6b}
-body.dark .home-daily-other{border-color:#1f2839;color:#dbe4f5}
-body.dark .home-daily-other:hover{border-color:#5a92ff;color:#93c5fd}
-body.dark .home-daily-foot{border-top-color:#1d2534}
-body.dark .home-daily-foot a,body.dark .home-continue-count b{color:#6a9bff}
-body.dark .home-continue-go{color:#6a9bff}
 @media(max-width:900px){.home-today{grid-template-columns:1fr}}
 
 /* ── Главная: слабые места, контрольные, экзамен ─────────────────── */
@@ -699,64 +673,7 @@ body.dark #list-actions .list-tool-btn:hover,body.dark #list-actions .tasks-sort
 body.dark #list-actions .list-tool-btn.active{border-color:#5a92ff;color:#93b8ff}
 body.dark #list-actions .tasks-sort-select option{background:#0f141f;color:#e9eefb}
 
-#list-meta .topic-header-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0}
-#list-meta .topic-header-progress{display:inline-flex;align-items:center;gap:12px;padding:0;border:0;border-radius:0;background:none;color:var(--muted);font:600 13px Manrope,sans-serif}
-#list-meta .topic-header-progress-bar{display:block;width:180px;height:6px;border-radius:99px;background:#e6ebf3;overflow:hidden}
-#list-meta .topic-header-progress-fill{display:block;height:100%;border-radius:inherit;background:#22a06b}
-#list-meta .topic-header-progress.done{color:#15803d}
-#list-meta .topic-header-cw-btn{height:24px;padding:0 10px;border-radius:7px;box-shadow:none;font-size:11.5px}
-.skola-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:800 10px Manrope,sans-serif;letter-spacing:.09em;text-transform:uppercase}
-body.dark #list-meta .topic-header-progress{background:none;color:var(--muted)}
-body.dark #list-meta .topic-header-progress-bar{background:#1c2331}
-body.dark #list-meta .topic-header-progress.done{color:#4ade80}
-body.dark #list-meta .topic-header-cw-btn{background:transparent}
-body.dark .skola-chip{border-color:#1c2331}
-
 #list-subtopics.subtopic-nav{margin:4px 0 18px}
-/* Подтемы переносятся на новые строки: при прокрутке вбок хвост ряда не видно */
-#list-subtopics .subtopic-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
-#list-subtopics .subtopic-pill{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;max-width:100%;box-sizing:border-box;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);font:600 12.5px Manrope,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:none;transform:none}
-#list-subtopics .subtopic-pill:hover{border-color:#b9c6dc;background:transparent}
-#list-subtopics .subtopic-pill-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
-#list-subtopics .subtopic-pill-code,#list-subtopics .subtopic-pill-count{min-width:0;padding:0;border:0;background:none;color:var(--muted);font-size:12px}
-#list-subtopics .subtopic-pill-code{font-weight:800}
-#list-subtopics .subtopic-pill-count{font-weight:600}
-#list-subtopics .subtopic-pill.empty{opacity:.5}
-body.dark #list-subtopics .subtopic-pill{border-color:#1c2331;background:transparent;color:#c9d2e3}
-body.dark #list-subtopics .subtopic-pill:hover{border-color:#2c3547}
-#list-subtopics .subtopic-pill.active{background:#111827;border-color:#111827;color:#fff}
-body.dark #list-subtopics .subtopic-pill.active{background:#e9eefb;border-color:#e9eefb;color:#0a0d14}
-#list-subtopics .subtopic-pill.active .subtopic-pill-code,#list-subtopics .subtopic-pill.active .subtopic-pill-count{background:none;color:inherit;opacity:.65}
-
-/* Много подтем (от 7): сетка ровных карточек вместо чипов в несколько рядов.
-   Сворачивается до строки с текущей подтемой, чтобы задачи не уезжали вниз. */
-#list-subtopics .subtopic-menu-summary{display:flex;align-items:center;gap:10px;min-height:42px;box-sizing:border-box;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font:700 12.5px Manrope,sans-serif;cursor:pointer;list-style:none;user-select:none}
-#list-subtopics .subtopic-menu-summary::-webkit-details-marker{display:none}
-#list-subtopics .subtopic-menu-summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 3px 0 auto;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);opacity:.7;transform:rotate(45deg);transition:transform .15s}
-#list-subtopics .subtopic-menu[open] > .subtopic-menu-summary::after{margin-top:4px;transform:rotate(-135deg)}
-#list-subtopics .subtopic-menu-summary:hover{border-color:#b9c6dc}
-#list-subtopics .subtopic-menu-summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#list-subtopics .subtopic-menu-label{color:var(--ink);text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:800}
-#list-subtopics .subtopic-menu-total{font-variant-numeric:tabular-nums}
-#list-subtopics .subtopic-menu-current{display:flex;align-items:baseline;gap:8px;min-width:0;margin-left:6px;color:var(--ink);font-weight:600}
-#list-subtopics .subtopic-menu-current .subtopic-pill-code{color:var(--muted);font-weight:800}
-#list-subtopics .subtopic-menu-current-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list-subtopics .subtopic-menu[open] > .subtopic-menu-summary{padding-left:0;border-color:transparent}
-#list-subtopics .subtopic-menu[open] .subtopic-menu-current{display:none}
-body.dark #list-subtopics .subtopic-menu-summary{border-color:#1c2331}
-body.dark #list-subtopics .subtopic-menu-summary:hover{border-color:#2c3547}
-body.dark #list-subtopics .subtopic-menu[open] > .subtopic-menu-summary{border-color:transparent}
-#list-subtopics .subtopic-pills-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin-top:6px}
-#list-subtopics .subtopic-pills-grid .subtopic-pill{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;height:auto;min-height:48px;padding:8px 14px;border-radius:10px;white-space:normal;font-size:13px;line-height:1.3}
-#list-subtopics .subtopic-pills-grid .subtopic-pill-code{min-width:2.7em;font-variant-numeric:tabular-nums}
-#list-subtopics .subtopic-pills-grid .subtopic-pill-title{overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
-#list-subtopics .subtopic-pills-grid .subtopic-pill-count{min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
-#list-subtopics .subtopic-pills-grid .subtopic-pill-all{grid-template-columns:minmax(0,1fr) auto;font-weight:800}
-@media(max-width:720px){
-  #list-subtopics .subtopic-pills-grid{grid-template-columns:1fr}
-  #list-subtopics .subtopic-pills-grid .subtopic-pill{min-height:44px}
-}
-
 #list-tasks.task-list{display:flex;flex-direction:column;gap:14px;border:0;border-radius:0;overflow:visible;background:none}
 #list-tasks > .task{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:0;padding:18px 22px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px}
 body.dark #list-tasks > .task{background:#0e1219;border-color:#1c2331}
@@ -824,7 +741,7 @@ body.dark .task .solution-toggle.is-locked{background:transparent!important;colo
 #list-tasks > .task .task-actions-bar:not(:has(.solution-toggle:not([hidden]))){display:none}
 @media print{#list-tasks.task-list{gap:0}#list-tasks > .task{border:0;border-bottom:1px solid #ccc;border-radius:0;padding:10px 0;background:none}.task .task-actions,.task .task-actions-bar{display:none!important}}
 @media(max-width:1100px){.list-header:has(> .list-actions:not([hidden])){display:flex}#list-actions.list-actions{justify-content:flex-start}}
-@media(max-width:640px){#list-tasks > .task{padding:14px 14px 12px}#list-tasks > .task .task-condition{font-size:16.5px}#list-meta .topic-header-progress-bar{width:110px}}
+@media(max-width:640px){#list-tasks > .task{padding:14px 14px 12px}#list-tasks > .task .task-condition{font-size:16.5px}}
 
 /* ── Вид «по одной» по образцу ── */
 .sv-card{padding:26px 30px 20px;border:1px solid var(--line);border-radius:16px;background:#fff}
@@ -1048,9 +965,6 @@ body.dark .adm-paper-row,body.dark .adm-paper-found,body.dark .adm-paper-item{bo
 .sv-legend .is-solved::before{background:#22a06b}
 .sv-legend .is-wrong::before{background:#dc2626}
 @media(max-width:640px){.sv-card{padding:16px}.sv-card .task-condition{font-size:17px}.sv-nav{width:100%;margin-left:0}.sv-nav-btn{flex:1}.sv-sub{display:none}}
-/* На телефоне тема задачи дня — своей строкой под меткой и «Другая»,
-   иначе она сжималась в узкий столбец между ними. */
-@media(max-width:640px){.home-daily-meta{order:3;flex-basis:100%}}
 #view-about .hero{margin-bottom:22px}
 
 
@@ -1158,184 +1072,6 @@ body.dark a.task-title:hover{color:#5a92ff}
 .subtopic-nav[hidden]{display:none}
 .subtopic-nav{margin:0 0 20px;display:block}
 
-.subtopic-pills{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  align-items:stretch;
-}
-
-.subtopic-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  min-height:38px;
-  padding:6px 12px;
-  border-radius:10px;
-  border:1.5px solid #d8e2ee;
-  background:#ffffff;
-  color:var(--ink);
-  text-decoration:none;
-  font:600 13px/1.3 Manrope,sans-serif;
-  transition:all .15s cubic-bezier(0.2,0,0,1);
-  cursor:pointer;
-  position:relative;
-}
-
-.subtopic-pill:hover{
-  border-color:#93c5fd;
-  background:#f4f8ff;
-  color:#1764ff;
-  transform:translateY(-1px);
-  box-shadow:0 3px 10px rgba(23,100,255,0.08);
-}
-
-.subtopic-pill.active{
-  border-color:#1764ff;
-  background:#edf4ff;
-  color:#1764ff;
-  font-weight:700;
-  box-shadow:0 3px 10px rgba(23,100,255,0.16);
-}
-
-.subtopic-pill.subtopic-pill-all{
-  font-weight:700;
-  border-color:#cbd5e1;
-}
-
-.subtopic-pill.subtopic-pill-all.active{
-  background:linear-gradient(135deg,#1764ff 0%,#0d52df 100%);
-  color:#ffffff;
-  border-color:#1764ff;
-  box-shadow:0 3px 12px rgba(23,100,255,0.28);
-}
-
-.subtopic-pill.subtopic-pill-all.active .subtopic-pill-count{
-  background:rgba(255,255,255,0.25);
-  color:#ffffff;
-}
-
-.subtopic-pill-code{
-  display:inline-flex;
-  align-items:center;
-  padding:2px 6px;
-  border-radius:6px;
-  font-size:11.5px;
-  font-weight:800;
-  font-family:Manrope,monospace,sans-serif;
-  background:#eef4ff;
-  color:#1d4ed8;
-  border:1px solid #dbeafe;
-  letter-spacing:.02em;
-  flex-shrink:0;
-}
-
-.subtopic-pill.active .subtopic-pill-code{
-  background:#1764ff;
-  color:#ffffff;
-  border-color:#1764ff;
-}
-
-.subtopic-pill-title{
-  color:inherit;
-  line-height:1.3;
-}
-
-.subtopic-pill-count{
-  min-width:20px;
-  height:20px;
-  padding:0 6px;
-  border-radius:10px;
-  font-size:11px;
-  font-weight:700;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  background:#f1f5f9;
-  color:var(--muted);
-  flex-shrink:0;
-}
-
-.subtopic-pill.active .subtopic-pill-count{
-  background:#1764ff;
-  color:#ffffff;
-}
-
-.subtopic-pill.empty{
-  opacity:0.62;
-  background:#fcfdfe;
-  border-color:#e2e8f0;
-}
-
-.subtopic-pill.empty:hover{
-  opacity:1;
-  border-color:#94a3b8;
-}
-
-/* ── Тёмная тема для панели подтем ──────────────────────────────── */
-
-body.dark .subtopic-pill{
-  background:#0f1420;
-  border-color:#233452;
-  color:#e2e8f0;
-}
-
-body.dark .subtopic-pill:hover{
-  background:#1b2b46;
-  border-color:#3b82f6;
-  color:#93c5fd;
-  box-shadow:0 3px 12px rgba(0,0,0,0.3);
-}
-
-body.dark .subtopic-pill.active{
-  background:#182a4c;
-  border-color:#3b82f6;
-  color:#93c5fd;
-  box-shadow:0 3px 12px rgba(59,130,246,0.22);
-}
-
-body.dark .subtopic-pill.subtopic-pill-all.active{
-  background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);
-  color:#ffffff;
-  border-color:#3b82f6;
-  box-shadow:0 3px 14px rgba(37,99,235,0.35);
-}
-
-body.dark .subtopic-pill-code{
-  background:#1e293b;
-  color:#60a5fa;
-  border-color:#334155;
-}
-
-body.dark .subtopic-pill.active .subtopic-pill-code{
-  background:#2563eb;
-  color:#ffffff;
-  border-color:#2563eb;
-}
-
-body.dark .subtopic-pill-count{
-  background:#1c2840;
-  color:#94a3b8;
-}
-
-body.dark .subtopic-pill.active .subtopic-pill-count{
-  background:#2563eb;
-  color:#ffffff;
-}
-
-body.dark .subtopic-pill.empty{
-  background:#101828;
-  border-color:#1c273c;
-  opacity:0.55;
-}
-
-@media(max-width:720px){
-  
-  .subtopic-pill{font-size:12.5px;padding:5px 10px;min-height:36px}
-}
-
-/* Fallback для старых элементов */
-
 /* ── Проход всего класса ──────────────────────────────────────────── */
 /* Ссылка живёт в строке заголовка «Темы», рядом с ним: отдельной плашкой
    между фильтром классов и темами она висела ни к чему не привязанной. */
@@ -1441,7 +1177,7 @@ body.dark .topic-banner-title{color:#edf2ff}
 body.dark .focus-count{background:#23324d;color:#a9b4ca}
 
 body.sidebar-collapsed .sidebar-track-card{justify-content:center;padding:7px 0}
-body.sidebar-collapsed .track-card-body,body.sidebar-collapsed .sidebar-track-header,body.sidebar-collapsed .track-subgroup-label,body.sidebar-collapsed .sidebar-topic-banner,body.sidebar-collapsed .sidebar-focus-heading{display:none}
+body.sidebar-collapsed .track-card-body,body.sidebar-collapsed .sidebar-track-header,body.sidebar-collapsed .sidebar-topic-banner,body.sidebar-collapsed .sidebar-focus-heading{display:none}
 
 /* ── Сайдбар: Интерактивные инструменты (Формулы, Случайная задача, Закладки) */
 .sidebar-action-card{width:100%;border:1px solid transparent;border-radius:9px;padding:5px 8px;background:transparent;color:var(--ink);display:flex;align-items:center;gap:9px;cursor:pointer;font-family:inherit;text-decoration:none;text-align:left;transition:background .15s,border-color .15s,transform .15s}
@@ -1619,8 +1355,6 @@ body.dark .self-assess-no{background:#2a1b05;color:#fcd34d;border-color:#854d0e}
 .progress-empty a{color:var(--blue);font-weight:700;text-decoration:none}
 .progress-block h2{display:flex;align-items:baseline;gap:8px;font-size:16px;margin:0 0 10px;text-wrap:balance}
 .progress-block h2 small{font-size:12px;font-weight:600;color:var(--muted)}
-.progress-heatmap{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
-.progress-week{display:grid;grid-template-rows:repeat(7,14px);gap:4px}
 .progress-day{display:inline-block;width:14px;height:14px;border-radius:3px;background:#edf1f8}
 
 .progress-day.is-future{background:transparent}
@@ -2141,29 +1875,6 @@ body.dark .print-chip.is-active{border-color:#e9eefb;background:#e9eefb;color:#0
 
 /* ── Прогресс решения тем (Gamification) ─────────────────────────── */
 .topic-card{position:relative;display:flex;flex-direction:row;align-items:flex-start}
-
-.topic-header-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
-.topic-header-meta-row>*{margin:0!important}
-.topic-header-progress{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:99px;font-size:12px;font-weight:600;color:var(--ink);line-height:1.4}
-.topic-header-progress.done{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
-.topic-header-progress-bar{width:70px;height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden}
-.topic-header-progress-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#10b981);border-radius:99px;transition:width .4s ease}
-.topic-header-progress.done .topic-header-progress-fill{background:#16a34a}
-body.dark .topic-header-progress{background:#111c2e;border-color:#1f2839;color:#edf2ff}
-body.dark .topic-header-progress.done{background:#064e3b33;border-color:#065f46;color:#6ee7b7}
-body.dark .topic-header-progress-bar{background:#1e293b}
-
-.topic-header-cw-btn{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;background:#ffffff;border:1px solid #cbd5e1;border-radius:99px;font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.4;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.04);transition:all .2s ease}
-.topic-header-cw-btn:hover{background:#f1f5f9;border-color:#94a3b8;transform:translateY(-1px);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,0.08)}
-.topic-header-cw-btn:active{transform:translateY(0)}
-.topic-header-cw-btn .cw-btn-icon{font-size:13px;line-height:1}
-.topic-header-cw-btn.highlighted{background:linear-gradient(135deg,#1764ff 0%,#004bd6 100%);border-color:#1764ff;color:#ffffff;box-shadow:0 0 16px rgba(23,100,255,0.45);animation:pulse-cw 2.5s infinite}
-.topic-header-cw-btn.highlighted:hover{background:linear-gradient(135deg,#2772ff 0%,#0b5bf0 100%);border-color:#2772ff;box-shadow:0 0 20px rgba(23,100,255,0.6);color:#ffffff}
-.cw-ready-pill{display:inline-flex;align-items:center;padding:1px 7px;background:rgba(255,255,255,0.25);border:1px solid rgba(255,255,255,0.35);border-radius:99px;font-size:10px;font-weight:800;letter-spacing:0.03em;color:#ffffff;line-height:1.2}
-@keyframes pulse-cw{0%,100%{box-shadow:0 0 12px rgba(23,100,255,0.35)}50%{box-shadow:0 0 22px rgba(23,100,255,0.65)}}
-body.dark .topic-header-cw-btn{background:#141f32;border-color:#1f2839;color:#edf2ff}
-body.dark .topic-header-cw-btn:hover{background:#1a2942;border-color:#3b507d;color:#ffffff}
-body.dark .topic-header-cw-btn.highlighted{background:linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%);border-color:#3b82f6;color:#ffffff;box-shadow:0 0 16px rgba(37,99,235,0.5)}
 
 /* ── Модульные карточки фичей админ-панели ────────────────────────── */
 .admin-section {
@@ -3928,7 +3639,7 @@ body.dark .trainer-panel {
   border-color: #253554;
 }
 
-.trainer-section-row, .trainer-school-row, .trainer-categories-row, .trainer-diff-row, .trainer-mode-row {
+.trainer-school-row, .trainer-categories-row, .trainer-diff-row, .trainer-mode-row {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -3948,7 +3659,7 @@ body.dark .trainer-panel {
   gap: 8px;
 }
 
-.trainer-section-chip, .trainer-school-chip, .trainer-cat-chip, .trainer-mode-chip, .trainer-diff-chip, .sheet-count-chip {
+.trainer-section-chip, .trainer-cat-chip, .trainer-mode-chip, .trainer-diff-chip, .sheet-count-chip {
   border: 1.5px solid var(--line, #e2e8f0);
   background: #f8fafc;
   color: var(--ink);
@@ -3958,27 +3669,27 @@ body.dark .trainer-panel {
   cursor: pointer;
   transition: all 0.18s ease;
 }
-.trainer-section-chip:hover, .trainer-school-chip:hover, .trainer-cat-chip:hover, .trainer-mode-chip:hover, .trainer-diff-chip:hover, .sheet-count-chip:hover {
+.trainer-section-chip:hover, .trainer-cat-chip:hover, .trainer-mode-chip:hover, .trainer-diff-chip:hover, .sheet-count-chip:hover {
   border-color: #93c5fd;
   background: #eff6ff;
   transform: translateY(-1px);
 }
-.trainer-section-chip.active, .trainer-school-chip.active, .trainer-cat-chip.active, .trainer-mode-chip.active, .trainer-diff-chip.active, .sheet-count-chip.active {
+.trainer-section-chip.active, .trainer-cat-chip.active, .trainer-mode-chip.active, .trainer-diff-chip.active, .sheet-count-chip.active {
   background: #1764ff;
   border-color: #1764ff;
   color: #fff;
   box-shadow: 0 3px 12px rgba(23, 100, 255, 0.25);
 }
-body.dark .trainer-section-chip, body.dark .trainer-school-chip, body.dark .trainer-cat-chip, body.dark .trainer-mode-chip, body.dark .trainer-diff-chip, body.dark .sheet-count-chip {
+body.dark .trainer-section-chip, body.dark .trainer-cat-chip, body.dark .trainer-mode-chip, body.dark .trainer-diff-chip, body.dark .sheet-count-chip {
   background: #131a27;
   border-color: #222c42;
   color: #e2e8f0;
 }
-body.dark .trainer-section-chip:hover, body.dark .trainer-school-chip:hover, body.dark .trainer-cat-chip:hover, body.dark .trainer-mode-chip:hover, body.dark .trainer-diff-chip:hover, body.dark .sheet-count-chip:hover {
+body.dark .trainer-section-chip:hover, body.dark .trainer-cat-chip:hover, body.dark .trainer-mode-chip:hover, body.dark .trainer-diff-chip:hover, body.dark .sheet-count-chip:hover {
   background: #18213a;
   border-color: #3b82f6;
 }
-body.dark .trainer-section-chip.active, body.dark .trainer-school-chip.active, body.dark .trainer-cat-chip.active, body.dark .trainer-mode-chip.active, body.dark .trainer-diff-chip.active, body.dark .sheet-count-chip.active {
+body.dark .trainer-section-chip.active, body.dark .trainer-cat-chip.active, body.dark .trainer-mode-chip.active, body.dark .trainer-diff-chip.active, body.dark .sheet-count-chip.active {
   background: #2563eb;
   border-color: #2563eb;
   color: #fff;
@@ -4707,7 +4418,6 @@ body.dark .trainer-sheet-grid .compact-drill-status.error {
 
 /* Тренажёр быстрого счёта: шрифт «Современный гротеск» (Manrope) */
 .trainer-page .trainer-sheet-grid .compact-drill-expr,
-.trainer-page .trainer-card .trainer-expr-box,
 .trainer-page .katex,
 .trainer-page .katex .mathnormal,
 .trainer-page .katex .mathrm,
@@ -5301,20 +5011,6 @@ body.dark .mock-exam-card {
   font-size: 12.5px;
   color: var(--muted);
   font-weight: 600;
-}
-.mock-status-pill {
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 6px;
-  border: 1px solid #cbd5e1;
-}
-body.dark .mock-status-pill {
-  background: #1e293b;
-  color: #94a3b8;
-  border-color: #334155;
 }
 
 .mock-exam-card h3 {
@@ -7347,22 +7043,15 @@ body.dark .profile-name,body.dark .profile-code{color:#c4b5fd}
 body.dark .profile-status{color:#86efac}
 
 /* Дуэль: случайный соперник. */
-.duel-start-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.duel-start-row .duel-start{margin-top:0}
-.duel-random-note{margin:8px 0 0;font-size:12.5px;color:var(--muted)}
-.duel-random-note[hidden],.duel-bar-opp[hidden],#duel-nobody[hidden],#duel-search-waiting[hidden]{display:none}
+.duel-bar-opp[hidden],#duel-nobody[hidden],#duel-search-waiting[hidden]{display:none}
 .duel-search{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;text-align:center}
 .duel-search h2{margin:6px 0 0;font-size:22px}
 .duel-search p{margin:0;max-width:440px;color:var(--muted);font-size:14px}
 .duel-search-time{font:800 40px/1 Manrope,sans-serif;color:#6d28d9;font-variant-numeric:tabular-nums}
-.duel-search-pulse{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#ede9fe;font-size:32px;animation:duel-pulse 1.4s ease-in-out infinite}
-@keyframes duel-pulse{0%,100%{box-shadow:0 0 0 0 #7c3aed55}50%{box-shadow:0 0 0 16px #7c3aed00}}
-@media(prefers-reduced-motion:reduce){.duel-search-pulse{animation:none}}
 .duel-search-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
 .duel-bar-opp{color:#6d28d9}
 .duel-bar-opp strong{color:#6d28d9}
 .duel-ghost-note{margin:12px 0 0;font-size:13px;color:var(--muted)}
-body.dark .duel-search-pulse{background:#241a44}
 body.dark .duel-search-time,body.dark .duel-bar-opp,body.dark .duel-bar-opp strong{color:#b69cff}
 
 /* Дуэль на главной — своя полоса между «Сегодня» и темами. */
@@ -7388,9 +7077,7 @@ body.dark .home-duel-icon{background:#241a44}
 .duel-board-period{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:10px;gap:2px}
 .duel-board-period button{border:0;border-radius:7px;background:transparent;color:var(--muted);font:600 12.5px Manrope,sans-serif;padding:5px 11px;cursor:pointer}
 .duel-board-period button.active{background:#ede9fe;color:#5b21b6}
-.duel-board-period button:focus-visible,.duel-board-chips button:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
-.duel-board-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.duel-board-chips .trainer-cat-chip{font-size:12px;padding:5px 10px}
+.duel-board-period button:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
 .duel-board-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:none}
 .duel-board-list li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 12px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}
 .duel-board-list li.is-mine{border-color:#c4b5fd;background:#f5f3ff}

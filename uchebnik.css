@@ -118,8 +118,8 @@ html.uc ::selection { background: var(--uc-select); color: #171A21; }
 
 /* Знак — фигуры, как у «Начал» (решение владельца 11.12.2026; книжка удалена на этапе 8.2). */
 html.uc .nb-logo > svg { display: block; flex: none; }
-/* Переходное, до этапа 8.3: старая страница из кэша (ещё с тремя svg.uc-mark) может получить новые стили —
-   книжка не должна вылезти рядом со знаком. */
+/* Переходное (этап 8, PLAN-8): старая страница из кэша (ещё с тремя svg.uc-mark) может получить новые стили —
+   книжка не должна вылезти рядом со знаком. Снять вместе с двумя такими же ниже не раньше 15.01.2027. */
 html.uc .nb-logo .uc-mark { display: none; }
 
 /* ── 04 Шапка ─────────────────────────────────────────────────────────── */
@@ -278,7 +278,7 @@ html.uc main#home > #view-home {
   border-radius: 6px 0 6px 6px; box-shadow: var(--uc-shadow);
   font-variant-numeric: tabular-nums;
 }
-html.uc #view-home > .nb-hero { display: none; }
+html.uc #view-home > .nb-hero { display: none; } /* переходное, см. раздел 03 */
 
 html.uc .uc-grade-tabs { display: block; position: absolute; top: 0; bottom: 0; left: 100%; width: 76px; }
 html.uc .uc-tabs-inner {
@@ -424,7 +424,7 @@ html.uc .uc-all-grades[hidden] { display: none; }
 html.uc #view-home > .home-today:not([hidden]) {
   display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 0; padding: 0; border: 0;
 }
-html.uc #view-home > .home-today .home-side { display: none; }
+html.uc #view-home > .home-today .home-side { display: none; } /* переходное, см. раздел 03 */
 html.uc #view-home > .home-today .home-daily { padding: 0; border: 0; background: none; }
 html.uc .uc-daily-title { margin: 0 0 14px; font-size: 22px; font-weight: 800; }
 html.uc .uc-board {

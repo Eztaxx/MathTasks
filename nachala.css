@@ -176,8 +176,7 @@ body, body.dark {
 body *, body *::before, body *::after { font-family: inherit; }
 code, pre, kbd, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-/* Плоско и прямоугольно: без скруглений и теней. Круглыми остаются только
-   то, что круглое по смыслу (ниже — .nb-round). */
+/* Плоско и прямоугольно: без скруглений и теней. */
 body *, body *::before, body *::after { border-radius: 0; box-shadow: none; }
 
 :focus-visible { outline: 3px solid var(--nb-blue); outline-offset: 3px; }
@@ -564,7 +563,7 @@ main#home > .nb-footer { margin-top: 96px; }
 }
 
 
-/* Широкий экран: задача дня, «Продолжить» и серия — колонкой справа от списка тем (28.11.2026).
+/* Широкий экран: задача дня и серия — колонкой справа от списка тем (28.11.2026).
    Колонки заданы заранее, поэтому, когда блок появляется после загрузки, список тем не сужается. */
 @media (min-width: 1100px) {
   /* align-content: start — у раздела min-height на экран, и пока тем нет, свободное место растягивало
@@ -592,7 +591,7 @@ main#home > .nb-footer { margin-top: 96px; }
   #view-home > .home-today .home-daily .self-check-tips { display: none; }
   #view-home > .home-today .home-daily .self-check-lock { margin-top: 8px; font-size: 14px; }
   #view-home > .home-today .home-daily .task-actions-bar { margin-top: 10px; }
-  /* Ещё плотнее (28.11.2026): строка ответа, «Продолжить» и серия тоже мельче. Не мельче 14 px —
+  /* Ещё плотнее (28.11.2026): строка ответа и серия тоже мельче. Не мельче 14 px —
      при масштабе 0,8 мельче уже не читается. */
   #view-home > .home-today:not([hidden]) { row-gap: 14px; }
   #view-home > .home-today .home-daily .self-check-form :is(.self-check-input, .math-kb-toggle, .self-check-btn) { height: 40px; }
@@ -2743,7 +2742,7 @@ body.nb-start-open { overflow: hidden; }
 .exams-main .mock-part { border-radius: 10px; }
 .exams-main .column-header { border-radius: 8px; }
 .exams-main .exam-badge { border-radius: 6px; }
-.exams-main :is(.mock-time, .mock-points, .mock-status-pill) { border-radius: 14px; }
+.exams-main :is(.mock-time, .mock-points) { border-radius: 14px; }
 .exams-main .part-calc-badge { border-radius: 12px; }
 .exams-main .plan-step-num { border-radius: 50%; }
 .exams-main :is(.callout-links a, .downloads-buttons a, .download-pill) { border-radius: 8px; }
@@ -2770,7 +2769,7 @@ body.nb-start-open { overflow: hidden; }
 
 /* Графопостроитель */
 .plot-main .plot-stage { border-radius: 14px; }
-.plot-main :is(.plot-expr, #plotter-input, .plotter-chip, .plot-zoom button, .plotter-zoom button) { border-radius: 8px; }
+.plot-main :is(.plot-expr, .plotter-chip, .plot-zoom button, .plotter-zoom button) { border-radius: 8px; }
 
 /* Полный экран графика: настоящий (Fullscreen API) и запасной класс для браузеров без него. */
 .plot-main:fullscreen { max-width: none; margin: 0; padding: 14px clamp(12px, 3vw, 26px) 16px; background: var(--paper); overflow: auto; }
