@@ -736,3 +736,18 @@ describe('«Учебник», этап 8.2: старого вида нет', () 
     for (const page of ['index', ...pages]) expect(read(`../${page}.html`), page).not.toContain('#14213D');
   });
 });
+
+describe('«Учебник», этап 8.3: из nachala.css убраны правила старого вида', () => {
+  it('нет правил первого экрана, «Продолжить», старой шапки темы, чипов подтем и сегментов', () => {
+    const text = nachala.replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const cls of ['.nb-hero', '.home-continue', '.home-side', '.nb-tbar', '.topic-header-progress', '.subtopic-pill',
+      '.nb-seg', '.nb-chip', '.nb-bars', '.home-daily-foot', '.formulas-fab']) {
+      expect(text, cls).not.toMatch(new RegExp(cls.replace('.', '\\.') + '(?![\\w-])'));
+    }
+  });
+
+  it('админские правила не тронуты, даже если сейчас не срабатывают', () => {
+    expect(nachala).toContain('.adm-result-answers');
+    expect(nachala).toMatch(/\.ai-translate-back/);
+  });
+});

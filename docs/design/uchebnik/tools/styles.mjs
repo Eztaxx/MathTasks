@@ -22,7 +22,8 @@ const ROUTES = [['home', '/ru/'], ['home-lv', '/'], ['chapter', '/ru' + CH], ['t
 const routes = ONLY ? ROUTES.filter(([n]) => ONLY.split(',').includes(n)) : ROUTES;
 const net = MODE === 'record' ? {} : JSON.parse(fs.readFileSync(NET, 'utf8'));
 const isData = u => /\.supabase\.co\/(rest|auth|functions)\//.test(u) || /^https?:\/\/[^/]+\/api\//.test(u);
-const keyOf = req => req.method() + ' ' + req.url() + (req.postData() ? ' #' + crypto.createHash('sha1').update(req.postData()).digest('hex').slice(0, 12) : '');
+// Порт localhost в ключ не входит: «до» и «после» снимаются на разных стендах (5182/5183), а /api — тот же.
+const keyOf = req => req.method() + ' ' + req.url().replace(/^(https?:\/\/localhost):\d+/, '$1') + (req.postData() ? ' #' + crypto.createHash('sha1').update(req.postData()).digest('hex').slice(0, 12) : '');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new' });
 const misses = new Set();
@@ -43,7 +44,10 @@ for (const theme of ['light', 'dark']) for (const [w, h] of [[1440, 900], [390, 
       'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'access-control-allow-headers': '*', 'access-control-max-age': '600' } });
     const hit = net[k];
     if (!hit) { misses.add(k); return req.respond({ status: 503, contentType: 'application/json', body: '{"replay":"miss"}' }); }
-    req.respond({ status: hit.status, headers: hit.headers, body: Buffer.from(hit.body, 'base64') });
+    // Записано на другом порту: разрешение CORS — для origin этого запроса.
+    const headers = { ...hit.headers };
+    if (headers['access-control-allow-origin'] && headers['access-control-allow-origin'] !== '*') headers['access-control-allow-origin'] = req.headers().origin || '*';
+    req.respond({ status: hit.status, headers, body: Buffer.from(hit.body, 'base64') });
   });
   if (MODE === 'record') p.on('response', async res => {
     const req = res.request(); if (!isData(req.url()) || req.method() === 'OPTIONS') return;

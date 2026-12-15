@@ -179,7 +179,6 @@ code, pre, kbd, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 /* Плоско и прямоугольно: без скруглений и теней. Круглыми остаются только
    то, что круглое по смыслу (ниже — .nb-round). */
 body *, body *::before, body *::after { border-radius: 0; box-shadow: none; }
-.nb-round { border-radius: 50%; }
 
 :focus-visible { outline: 3px solid var(--nb-blue); outline-offset: 3px; }
 ::selection { background: var(--yellow); color: var(--on-yellow); }
@@ -191,7 +190,7 @@ body *, body *::before, body *::after { border-radius: 0; box-shadow: none; }
 }
 .nb-wrap { width: 100%; max-width: var(--nb-page); margin: 0 auto; padding: 0 var(--nb-pad); }
 .nb-serif { font-family: var(--f-serif); }
-.visually-hidden, .nb-vh {
+.visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
@@ -214,7 +213,6 @@ body *, body *::before, body *::after { border-radius: 0; box-shadow: none; }
 .nb-btn-blue:hover, .primary-button:hover {
   background: var(--ink-1); border-color: var(--ink-1); color: var(--paper);
 }
-.nb-btn-lg { min-height: 52px; padding: 0 24px; font-size: 17px; }
 .primary-button:disabled, .secondary-button:disabled, .nb-btn:disabled {
   border-style: dashed; border-color: var(--rule-2); background: transparent;
   color: var(--ink-3); cursor: not-allowed;
@@ -228,25 +226,6 @@ body *, body *::before, body *::after { border-radius: 0; box-shadow: none; }
 }
 .nb-icon-btn:hover { background: var(--ink-1); color: var(--paper); }
 .nb-icon-btn svg { display: block; }
-
-/* Переключатель-сегменты: режим — тёмная заливка */
-.nb-seg {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 44px; padding: 0 14px; border: 2px solid var(--ink-1);
-  background: transparent; color: var(--ink-1);
-  font-size: 15px; font-weight: 700; cursor: pointer;
-}
-.nb-seg + .nb-seg { margin-left: -2px; }
-.nb-seg.is-on, .nb-seg[aria-pressed="true"], .nb-seg.active { background: var(--ink-1); color: var(--paper); }
-
-/* Чипы: выбор из набора — жёлтая заливка */
-.nb-chip {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
-  border: 2px solid var(--ink-1); background: transparent; color: var(--ink-1);
-  font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer;
-}
-.nb-chip:hover { background: var(--yellow-tint); }
-.nb-chip.is-on, .nb-chip[aria-pressed="true"] { background: var(--yellow); color: var(--on-yellow); }
 
 /* Клетка задачи: не решали · текущая · решена */
 .nb-cell {
@@ -273,11 +252,6 @@ select {
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
 }
-
-/* ── 05 Сложность — столбики ──────────────────────────────────────────── */
-.nb-bars { display: inline-block; vertical-align: middle; }
-.nb-bars .on { fill: currentColor; }
-.nb-bars .off { fill: var(--rule-2); }
 
 /* ── 06 Окна ──────────────────────────────────────────────────────────── */
 dialog { border: 2px solid var(--ink-1); background: var(--sheet); color: var(--ink-1); }
@@ -546,50 +520,6 @@ html.boot-sub main#home > .nb-footer { margin-top: calc(100vh / var(--nb-zoom));
 /* Прямая ссылка на тему, задачу, прогресс: пока грузится каталог, главную не показываем (класс ставит theme-init.js). */
 html.boot-sub #view-home { display: none; }
 
-/* ── 10 Первый экран главной ──────────────────────────────────────────── */
-.nb-hero {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px;
-  padding: 56px 0 72px;
-}
-.nb-hero-copy { flex: 3 1 560px; min-width: 0; }
-.nb-hero h1 {
-  margin: 16px 0 0; color: var(--ink-1);
-  font-size: clamp(44px, 6.4vw, 88px); line-height: .98; font-weight: 700; letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.nb-hero-lead { margin: 24px 0 0; max-width: 30ch; font-size: 22px; line-height: 1.4; color: var(--ink-2); }
-.nb-grade { margin-top: 40px; }
-.nb-grade-cells { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-.nb-grade-cells .nb-cell { width: 56px; height: 56px; }
-.nb-grade-levels { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
-.nb-hero .grade-actions { display: block; margin-top: 32px; }
-.nb-hero .grade-actions[hidden] { display: none; }
-.nb-hero .grade-action {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 28px;
-  border: 2px solid var(--nb-blue); background: var(--nb-blue); color: var(--on-blue);
-  font-size: 19px; font-weight: 600; text-decoration: none;
-}
-.nb-hero .grade-action:hover { background: var(--ink-1); border-color: var(--ink-1); color: var(--paper); }
-.nb-hero-figure { flex: 2 1 320px; min-width: 0; display: block; width: min(100%, 480px); max-width: 480px; height: auto; margin: 0 auto; }
-.nb-hero-figure text { font-family: var(--f-serif); font-style: italic; font-size: 11px; }
-/* Средняя ширина: фигура остаётся справа от текста и не крупнее 300 px —
-   иначе она падала под текст и растягивалась на всю колонку. */
-@media (min-width: 721px) and (max-width: 1100px) {
-  .nb-hero { flex-wrap: nowrap; gap: 32px; }
-  .nb-hero-copy { flex: 3 1 400px; }
-  .nb-hero-figure { flex: 1 1 220px; max-width: 300px; }
-}
-@media (max-width: 720px) {
-  .nb-hero { padding: 24px 0 32px; gap: 24px; }
-  .nb-hero h1 { font-size: 40px; line-height: 1; }
-  .nb-hero-lead { font-size: 18px; margin-top: 16px; }
-  .nb-grade { margin-top: 28px; }
-  .nb-grade-cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .nb-grade-cells .nb-cell { width: auto; height: 52px; }
-  .nb-hero .grade-action { display: flex; justify-content: center; width: 100%; font-size: 18px; }
-  .nb-hero-figure { display: none; }
-}
-
 /* ── 11 Подвал ────────────────────────────────────────────────────────── */
 .nb-footer { margin-top: auto; border-top: 4px solid var(--yellow); }
 main#home > .nb-footer { margin-top: 96px; }
@@ -606,7 +536,7 @@ main#home > .nb-footer { margin-top: 96px; }
 .nb-footer-bottom { border-top: 1px solid var(--rule); }
 .nb-footer-bottom .nb-wrap { padding-top: 18px; padding-bottom: 28px; font-size: 16px; color: var(--ink-2); }
 
-/* ── 12 Главная: задача дня, «Продолжить», серия ──────────────────────── */
+/* ── 12 Главная: задача дня, серия ────────────────────────────────────── */
 .home-today:not([hidden]) {
   display: grid; gap: 24px; margin: 0; padding: 56px 0 0;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
@@ -616,7 +546,6 @@ main#home > .nb-footer { margin-top: 96px; }
 }
 .home-today.no-daily { grid-template-areas: "side streak"; grid-template-columns: 1fr 1fr; }
 .home-today .home-daily { grid-area: daily; }
-.home-today .home-side { grid-area: side; display: flex; flex-direction: column; gap: 24px; }
 .home-today .home-streak-row { grid-area: streak; }
 /* Пока грузится каталог, блок спрятан, и «Дуэль» стоит сразу под темами, а потом уезжает вниз
    (28.11.2026). Держим место отступом у «Дуэли». 420px — чуть меньше самого короткого блока с задачей
@@ -645,7 +574,6 @@ main#home > .nb-footer { margin-top: 96px; }
     grid-template-columns: minmax(0, 1fr) clamp(420px, 38%, 820px);
     grid-template-areas: "hero hero" "topics today" "duel duel" "insights insights";
   }
-  #view-home > .nb-hero { grid-area: hero; }
   #view-home > .topics { grid-area: topics; }
   #view-home > .home-duel { grid-area: duel; margin-top: 40px; }
   #view-home > .home-insights { grid-area: insights; }
@@ -657,8 +585,6 @@ main#home > .nb-footer { margin-top: 96px; }
      про клавиатуру и Enter (кнопка клавиатуры остаётся в строке ответа). */
   #view-home > .home-today .home-daily { padding: 20px 24px; }
   #view-home > .home-today .home-daily-badge { height: 26px; padding: 0 10px; font-size: 13px; }
-  #view-home > .home-today .home-daily-meta { font-size: 14px; line-height: 1.35; }
-  #view-home > .home-today .home-daily-other { height: 34px; font-size: 15px; }
   #view-home > .home-today .home-daily article.task { margin-top: 12px; }
   #view-home > .home-today .home-daily .task-condition-wrap { margin-top: 0; }
   #view-home > .home-today .home-daily .task-condition { font-size: 18px; line-height: 1.4; }
@@ -666,12 +592,9 @@ main#home > .nb-footer { margin-top: 96px; }
   #view-home > .home-today .home-daily .self-check-tips { display: none; }
   #view-home > .home-today .home-daily .self-check-lock { margin-top: 8px; font-size: 14px; }
   #view-home > .home-today .home-daily .task-actions-bar { margin-top: 10px; }
-  #view-home > .home-today .home-daily-foot { margin-top: 12px; padding-top: 10px; font-size: 14px; }
-  #view-home > .home-today .home-daily-foot > span:first-child:not(:has(a)) { display: none; }
   /* Ещё плотнее (28.11.2026): строка ответа, «Продолжить» и серия тоже мельче. Не мельче 14 px —
      при масштабе 0,8 мельче уже не читается. */
   #view-home > .home-today:not([hidden]) { row-gap: 14px; }
-  #view-home > .home-today .home-side { gap: 14px; }
   #view-home > .home-today .home-daily .self-check-form :is(.self-check-input, .math-kb-toggle, .self-check-btn) { height: 40px; }
   #view-home > .home-today .home-daily .self-check-input { font-size: 17px; }
   #view-home > .home-today .home-daily .self-check-btn { padding: 0 16px; font-size: 15px; }
@@ -679,11 +602,6 @@ main#home > .nb-footer { margin-top: 96px; }
   #view-home > .home-today .home-daily .solution-toggle { min-height: 32px; padding: 0 12px; font-size: 14px; }
   #view-home > .home-today .home-card { padding: 16px 20px; }
   #view-home > .home-today .home-card-label { font-size: 13px; }
-  #view-home > .home-today .home-continue-title { margin-top: 10px; font-size: 20px; }
-  #view-home > .home-today :is(.home-continue-where, .home-continue.is-empty p) { margin-top: 6px; font-size: 14px; }
-  #view-home > .home-today .home-continue-go { font-size: 15px; }
-  #view-home > .home-today .home-continue .progress-bar { height: 10px; margin-top: 12px; }
-  #view-home > .home-today .home-continue-count { margin-top: 8px; font-size: 15px; }
   #view-home > .home-today .home-streak-value strong { font-size: 44px; }
   #view-home > .home-today .home-streak-value b { font-size: 17px; }
   #view-home > .home-today .home-streak-empty { font-size: 17px; }
@@ -704,44 +622,14 @@ main#home > .nb-footer { margin-top: 96px; }
   background: var(--yellow); color: var(--on-yellow);
   font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
 }
-.home-daily-meta { flex: 1 1 200px; min-width: 0; font-size: 16px; color: var(--ink-2); }
-.home-daily-other {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; margin-left: auto;
-  border: 2px solid var(--ink-1); background: transparent; color: var(--ink-1);
-  font-size: 16px; font-weight: 600; cursor: pointer;
-}
-.home-daily-other:hover { background: var(--ink-1); color: var(--paper); }
 /* Задача дня — та же карточка задачи, но без своей рамки: рамку даёт блок */
 .home-daily article.task { margin: 20px 0 0; padding: 0; border: 0; background: transparent; }
 .home-daily .task-meta { display: none; }
-.home-daily-foot {
-  display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 24px;
-  font-size: 15px; color: var(--ink-2);
-}
-.home-daily-foot a { color: var(--ink-1); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .home-daily-empty { margin: 24px 0 8px; font-size: 18px; color: var(--ink-2); }
 .home-daily-empty-go { font-weight: 700; color: var(--ink-1); text-decoration: underline; text-underline-offset: 4px; }
 
 .home-card { padding: 28px; border: 0; background: var(--sheet); color: var(--ink-1); }
 .home-card-label { font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: inherit; }
-.home-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-
-/* «Продолжить» — тёмно-синий блок */
-.home-continue { background: var(--nb-blue); color: var(--on-blue); }
-.home-continue.is-empty { background: var(--sheet); color: var(--ink-1); border: 2px solid var(--ink-1); }
-.home-continue.is-empty p { margin: 12px 0 0; color: var(--ink-2); font-size: 16px; }
-.home-continue-go { color: inherit; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.home-continue-title {
-  display: block; margin-top: 16px; color: inherit; text-decoration: none;
-  font-size: 26px; line-height: 1.2; font-weight: 700;
-}
-.home-continue-where { display: block; margin-top: 8px; font-size: 16px; color: inherit; opacity: .9; }
-.home-continue .progress-bar, .home-continue [class*="progress-bar"] {
-  height: 14px; margin-top: 20px; background: transparent; border: 2px solid var(--on-blue);
-}
-.home-continue .progress-bar > *, .home-continue [class*="progress-bar"] > * { background: var(--on-blue); }
-.home-continue-count { display: flex; justify-content: space-between; margin-top: 12px; font-size: 17px; color: inherit; }
-.home-continue-count *, .home-continue .home-card-label { color: inherit; }
 
 /* Серия — жёлтый блок, дни недели клетками */
 .home-streak { background: var(--yellow); color: var(--on-yellow); display: block; }
@@ -783,7 +671,7 @@ main#home > .nb-footer { margin-top: 96px; }
 /* Старая тема красила это в тёмно-синий напрямую, мимо токенов — в «Графите» берём токены */
 html.dark :is(.formulas-drawer) { background: var(--paper); border-color: var(--rule); }
 html.dark :is(.formula-card, .formulas-drawer-tab) { background: var(--sheet); border-color: var(--rule); }
-html.dark :is(.formulas-drawer-cat, .formulas-drawer-foot, .home-daily-foot, .tasks-sort-wrap, .topic-control-work-card, .sidebar-home-icon) { border-color: var(--rule); }
+html.dark :is(.formulas-drawer-cat, .formulas-drawer-foot, .tasks-sort-wrap, .topic-control-work-card, .sidebar-home-icon) { border-color: var(--rule); }
 /* Остальные подписи старой темы 12–14 px: профиль, экзамены, шапка с таймером. */
 .profile-card > p, .profile-consent span, .profile-nick > span, .profile-actions .text-button,
 .progress-block h2 small, .callout-body p, .formula-guide-banner p, .timer-topbar-digits { font-size: 15px; }
@@ -825,17 +713,6 @@ html.dark :is(.formulas-drawer-cat, .formulas-drawer-foot, .home-daily-foot, .ta
 /* ── 13 Темы: строки вместо плиток ────────────────────────────────────── */
 .topics { margin: 0; padding-top: 88px; }
 .topics .section-heading { display: block; margin: 0 0 40px; }
-/* На главной темы стоят сразу под выбором класса: первая строка списка должна попасть на первый
-   экран ноутбука (1820×790 видимой области) — поэтому отступы между ними меньше (28.11.2026). */
-@media (min-width: 721px) {
-  .nb-hero:has(+ .topics) { padding: 40px 0 32px; }
-  .nb-hero + .topics { padding-top: 40px; }
-  .nb-hero + .topics .section-heading { margin-bottom: 24px; }
-  .nb-hero:has(+ .topics) h1 { font-size: clamp(44px, 6vw, 80px); }
-  .nb-hero:has(+ .topics) .nb-hero-lead { max-width: 44ch; }
-  .nb-hero:has(+ .topics) .nb-grade { margin-top: 28px; }
-  .nb-hero:has(+ .topics) .grade-actions { margin-top: 24px; }
-}
 #topics-heading, .topics h2 {
   margin: 0; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: var(--ink-1);
 }
@@ -1168,10 +1045,6 @@ input.self-check-input.is-wrong, input.self-check-input.error { border-color: va
 #view-list[data-nb-page="task"] .list-header { align-items: flex-end; padding: 24px 0 28px; }
 #view-list[data-nb-page="task"] .list-header h1 { flex: 0 1 auto; }
 #view-list[data-nb-page="task"] .list-meta { flex: 1 1 420px; max-width: none; order: 0; }
-.nb-tbar { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.nb-tbar-title { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--ink-1); text-decoration: none; }
-.nb-tbar-title:hover { text-decoration: underline; text-underline-offset: 4px; }
-.nb-tbar-progress { font-size: 15px; color: var(--ink-2); }
 
 /* Список темы: все задачи, кроме текущей (на доске), — строки: номер,
    сложность и условие; у решённой — «Решено», у нерешённой — «Решать →»,
@@ -1240,52 +1113,6 @@ input.self-check-input.is-wrong, input.self-check-input.error { border-color: va
 /* На странице задачи заголовок «Задача №N» короче и меньше */
 #view-list[data-nb-page="task"] .list-header { padding: 24px 0 24px; }
 #view-list[data-nb-page="task"] .list-header h1 { font-size: 24px; line-height: 1.25; letter-spacing: 0; }
-
-.topic-header-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.topic-header-progress {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; width: 100%;
-  padding: 0; border: 0; background: none;
-}
-.nb-topic-percent {
-  font-size: 112px; line-height: .85; font-weight: 700; letter-spacing: -0.05em; color: var(--ink-1);
-}
-.nb-topic-percent small { font-size: .5em; letter-spacing: 0; }
-.topic-header-progress-bar { display: none; }
-.topic-header-progress-text { font-size: 18px; color: var(--ink-2); }
-.topic-header-progress.done .nb-topic-percent { color: var(--progress); }
-.skola-chip {
-  display: inline-flex; align-items: center; height: 30px; padding: 0 10px;
-  border: 1.5px solid var(--ink-2); background: none; color: var(--ink-2);
-  font-size: 14px; font-weight: 600; letter-spacing: .08em;
-}
-.topic-header-cw-btn {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px;
-  border: 2px solid var(--ink-1); background: transparent; color: var(--ink-1);
-  font-size: 16px; font-weight: 600; text-decoration: none; transform: none;
-}
-.topic-header-cw-btn:hover { background: var(--ink-1); color: var(--paper); }
-.topic-header-cw-btn.highlighted { background: var(--yellow); color: var(--on-yellow); }
-.topic-header-cw-btn .cw-btn-icon { display: none; }
-.cw-ready-pill { padding: 0 8px; background: var(--ink-1); color: var(--paper); font-size: 15px; font-weight: 700; }
-
-/* Подтемы — чипы */
-.subtopic-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; }
-.subtopic-pill {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px;
-  border: 2px solid var(--ink-1); background: transparent; color: var(--ink-1);
-  font-size: 15px; font-weight: 600; text-decoration: none; transform: none;
-}
-.subtopic-pill:hover { background: var(--yellow-tint); }
-.subtopic-pill.active { background: var(--yellow); color: var(--on-yellow); }
-.subtopic-pill.empty { border-style: dashed; border-color: var(--rule-2); color: var(--ink-3); }
-.subtopic-pill-code { color: var(--ink-3); font-weight: 700; background: none; padding: 0; }
-.subtopic-pill.active .subtopic-pill-code { color: var(--on-yellow); }
-.subtopic-pill-count { color: var(--ink-3); font-weight: 500; background: none; padding: 0; }
-.subtopic-pill-code, .subtopic-pill-count { font-size: 14px; }
-.subtopic-pills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.subtopic-menu { margin: 0 0 24px; border: 2px solid var(--ink-1); background: var(--sheet); }
-.subtopic-menu-summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; cursor: pointer; font-weight: 600; }
-.subtopic-menu .subtopic-pills { padding: 0 16px 16px; margin: 0; }
 
 /* Режимы, фильтр, сортировка — полоса между двумя линиями */
 .list-actions:not([hidden]) {
@@ -1714,7 +1541,7 @@ input.trainer-input {
 /* ── 20 Пробные экзамены ──────────────────────────────────────────────── */
 .mock-cards-stack { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
 .mock-meta { display: flex; flex-wrap: wrap; gap: 8px; }
-.mock-time, .mock-points, .mock-status-pill {
+.mock-time, .mock-points {
   display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 0;
   background: var(--blue-tint); color: var(--ink-1); font-size: 15px; font-weight: 600; white-space: nowrap;
 }
@@ -1837,7 +1664,7 @@ input.trainer-input {
 }
 .progress-stat:nth-child(2) { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
 .progress-stat:nth-child(2) .progress-stat-label, .progress-stat:nth-child(2) .progress-stat-sub { color: var(--on-yellow); }
-.progress-stat strong, .progress-stat b, .progress-stat-value { font-size: 46px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: inherit; }
+.progress-stat strong, .progress-stat b { font-size: 46px; line-height: 1.05; font-weight: 700; letter-spacing: -0.03em; color: inherit; }
 .progress-stat-label { font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .progress-stat-sub { font-size: 15px; color: var(--ink-2); }
 .progress-block-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 14px; }
@@ -2015,7 +1842,6 @@ input.cw-answer-input {
 .cw-lock-card { text-align: center; }
 .cw-lock-icon { display: none; }
 .cw-lock-time { font-family: var(--f-serif); font-size: 48px; color: var(--ink-1); }
-.cw-result-card .cw-grade, .cw-result-card .cw-score-big { font-size: 72px; line-height: .9; font-weight: 700; }
 
 /* Пробный экзамен в формате VISC: части, баллы, перерыв, итог в баллах */
 .exam-intro { background: var(--sheet); border: 2px solid var(--ink-1); border-radius: 0; }
@@ -2234,7 +2060,7 @@ input.cw-answer-input {
   border: 0; background: none; box-shadow: none;
 }
 .plotter-prefix { font-family: var(--f-serif); font-size: 26px; font-style: italic; color: var(--ink-1); }
-.plot-expr, #plotter-input {
+.plot-expr {
   flex: 1 1 320px; min-width: 0; height: 60px; padding: 0 16px;
   border: 2px solid var(--ink-1); border-radius: 0; background: var(--sheet); color: var(--ink-1);
   font-family: var(--f-serif); font-size: 24px;
@@ -2265,7 +2091,7 @@ input.cw-answer-input {
 .formulas-dialog, .print-dialog, .plotter-dialog, .drill-hint-dialog, .account-dialog, .trainer-modal {
   border: 2px solid var(--ink-1); border-radius: 0; background: var(--sheet); color: var(--ink-1); box-shadow: none;
 }
-.formulas-dialog-header, .plotter-dialog-header { display: flex; align-items: flex-start; gap: 16px; border: 0; background: none; }
+.formulas-dialog-header { display: flex; align-items: flex-start; gap: 16px; border: 0; background: none; }
 .formulas-dialog h2, .print-dialog h2, .plotter-dialog h2, .drill-hint-dialog h2, .trainer-modal h2 {
   margin: 0; font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; color: var(--ink-1);
 }
@@ -2353,11 +2179,6 @@ input.cw-answer-input {
   background: transparent; color: var(--ink-1); font-weight: 600;
 }
 .print-toggle-btn.active, .print-set-btn.active { background: var(--yellow); color: var(--on-yellow); }
-/* Плавающая кнопка «Формулы» */
-.formulas-fab, .floating-formulas-btn, #formulas-fab {
-  border: 2px solid var(--ink-1); border-radius: 0; background: var(--sheet); color: var(--ink-1); box-shadow: none;
-}
-
 /* ── 28 Админка ───────────────────────────────────────────────────────── */
 /* Старые стили админки построены на переменных --adm-*: перенаправляем
    их на токены «Начал», и большая часть экранов перекрашивается сама. */
@@ -2777,9 +2598,6 @@ body.nb-start-open { overflow: hidden; }
   font-size: 18px; font-weight: 700;
 }
 .nb-set-done a { margin-left: 8px; color: inherit; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
-.nb-hero .grade-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.nb-hero .grade-action.nb-set-link { background: transparent; color: var(--ink-1); border-color: var(--ink-1); }
-.nb-hero .grade-action.nb-set-link:hover { background: var(--ink-1); color: var(--paper); }
 @media (max-width: 720px) {
   .nb-set-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .nb-set-cell { align-items: center; padding: 10px 4px; }
