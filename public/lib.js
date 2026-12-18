@@ -122,6 +122,11 @@
     s = s.replace(/\$+/g, ' ').trim();
     // Типографский минус «−» из скопированного текста — тот же знак, что дефис.
     s = s.replace(/\u2212/g, '-');
+    /* «+5» и «.5» — то же, что 5 и 0,5: знак плюс перед числом и ноль
+       перед точкой ученик пишет или нет — как привык. */
+    s = s.replace(/^\+\s*(?=\d|\.\d)/, '');
+    // После буквы точка — сокращение («1ч.30мин»), а не десятичная.
+    s = s.replace(/(^|[^\d.,}a-zа-яёāčēģīķļņšūž])\.(\d)/gi, '$10.$2');
     s = s.replace(/\\left|\\right/g, '');
     /* Смешанное число: 2\frac{4}{7} в эталоне и «2 4/7» у ученика — это 18/7,
        а не 24/7, как выходило при простом снятии \frac. */
@@ -225,8 +230,30 @@
      «4 gadi»: от четырёх латинских букв это слово. */
   const COUNTING_WORD = /(?<=\d)\s*(?:[а-яё]{2,}|[a-zāčēģīķļņšūž]*[āčēģīķļņšūž][a-zāčēģīķļņšūž]*|[a-z]{4,})\.?$/i;
 
-  const stripUnits = str => String(str)
-    .replace(UNIT_WORDS, '')
+  /* Однобуквенная латиница — m, l, g, t, h, s — бывает и единицей, и
+     переменной: «5\text{ t}» — пять тонн, «5t» — одночлен. В базе единицу
+     пишут в \text{} (339 ответов), а голая буква в формуле — всегда
+     переменная. Снимать её как единицу можно только тогда, когда в эталоне
+     она в \text{}; иначе «5» засчитывалось за «5t», а «2+3» — за «2m+3t». */
+  const LETTER_UNITS = new Set(['m', 'l', 'g', 't', 'h', 's']);
+  const UNIT_WORDS_NO_LETTERS = new RegExp(
+    `(?<![a-zа-яёāčēģīķļņšūž])(?:${COMPOSITE_UNITS})(?![a-zа-яёāčēģīķļņšūž])`
+    + `|(?<![a-zа-яёāčēģīķļņšūž])(?:${SIMPLE_UNITS.split('|').filter(unit => !LETTER_UNITS.has(unit)).join('|')})(?:\\^\\d)?(?![a-zа-яёāčēģīķļņšūž])`
+    + '|(?:€|%|°c?)(?:\\^\\d)?',
+    'gi'
+  );
+  /* Эталон без формул и команд, где буква отделена от числа пробелом
+     («5 m» в варианте проверки), — тоже единица. Части составного ответа
+     приходят уже без «$», поэтому «5t» без пробела — переменная. */
+  const unitWordsFor = correctRaw => {
+    const raw = String(correctRaw ?? '');
+    const letterUnit = /\\(?:text|mathrm)\{\s*[mlgths]\s*\}/.test(raw)
+      || (!/[$\\]/.test(raw) && /\d\s+[mlgths](?![a-zа-яёāčēģīķļņšūž])/i.test(raw));
+    return letterUnit ? UNIT_WORDS : UNIT_WORDS_NO_LETTERS;
+  };
+
+  const stripUnits = (str, unitWords = UNIT_WORDS) => String(str)
+    .replace(unitWords, '')
     .replace(COUNTING_WORD, '')
     .replace(/[\s;,]+$/, '')
     .trim();
@@ -237,17 +264,40 @@
   const TIME_UNITS = [
     [/^(?:ч|час(?:а|ов|у)?|h|st|stund(?:a|as|u))$/i, 60],
     [/^(?:мин|минут(?:а|ы|у)?|min|minūt(?:e|es|i))$/i, 1],
-    [/^(?:с|сек|секунд(?:а|ы|у)?|sek|sekund(?:e|es)?)$/i, 1 / 60]
+    // «s» — секунды и по-латышски: «1 min 30 s».
+    [/^(?:с|сек|секунд(?:а|ы|у)?|s|sec|sek|sekund(?:e|es)?)$/i, 1 / 60]
   ];
   const unitWeight = word => {
     for (const [re, weight] of TIME_UNITS) if (re.test(word)) return weight;
     return null;
   };
-  const timeChunks = str => {
-    const text = String(str || '').trim();
+  /* Сумма частей со знаком первой: «−1 ч 30 мин» — это −90 минут, а не
+     −60 + 30. Минус у следующей части — не запись величины. */
+  const signedTotal = chunks => {
+    if (chunks.slice(1).some(chunk => chunk.num < 0)) return null;
+    const total = chunks.reduce((sum, chunk) => sum + Math.abs(chunk.num) * chunk.weight, 0);
+    return chunks[0].num < 0 ? -total : total;
+  };
+  /* Запись ученика — как он привык: точка после сокращения («3 ч.»,
+     «1 ч. 30 мин.»), запятая между частями («1 ч, 30 мин») и слово перед
+     числом («через 2 часа»). Эталон читается строго: «4 ч; 1 ч» — два
+     ответа, а не 5 часов. */
+  const timeChunks = (str, { lenient = false } = {}) => {
+    /* Подпись перед «=» — «Время = 3 ч», «Laiks = 3 h» — не часть величины.
+       Снимается одна, до первого «;» или «,»: «4 ч; Экономия = 1 ч» так и
+       остаётся двумя ответами. */
+    let text = String(str || '').replace(/\s+/g, '').replace(/^[^=;,\d<>!]+=(?!=)/, '');
+    if (lenient) {
+      text = text
+        .replace(/([a-zа-яёāčēģīķļņšūž])\.(?=\d|$)/gi, '$1')
+        .replace(/([a-zа-яёāčēģīķļņšūž])[,;](?=\d)/gi, '$1')
+        .replace(/^[a-zа-яёāčēģīķļņšūž]+(?=-?\d)/i, '');
+    }
     if (!text) return null;
-    const matches = [...text.matchAll(/(-?\d+(?:\.\d+)?)\s*([a-zа-яёāčēģīķļņšūž]+)?/gi)];
-    if (!matches.length) return null;
+    const matches = [...text.matchAll(/(-?\d+(?:\.\d+)?)([a-zа-яёāčēģīķļņšūž]+)?/gi)];
+    /* Вся запись — числа с единицами времени. Иначе «1h^30» читалось как
+       1 ч 30 мин, а «^» просто пропускался. */
+    if (!matches.length || matches.map(m => m[0]).join('') !== text) return null;
     const chunks = [];
     for (const [i, [, num, word]] of matches.entries()) {
       /* «1 ч 30» — число без единицы сразу после часов: это минуты. */
@@ -257,11 +307,11 @@
       if (weight === null) return null;
       chunks.push({ num: Number(num), weight });
     }
-    return chunks;
+    return signedTotal(chunks) === null ? null : chunks;
   };
-  const timeToMinutes = str => {
-    const chunks = timeChunks(str);
-    return chunks ? chunks.reduce((sum, chunk) => sum + chunk.num * chunk.weight, 0) : null;
+  const timeToMinutes = (str, options) => {
+    const chunks = timeChunks(str, options);
+    return chunks ? signedTotal(chunks) : null;
   };
 
   /* Длина и масса из нескольких единиц — «2 м 5 см», «1 кг 200 г» — так же,
@@ -285,9 +335,9 @@
       if (!row) return null;
       chunks.push({ num: Number(num), weight: row[1] });
     }
-    return chunks;
+    return signedTotal(chunks) === null ? null : chunks;
   };
-  const measureTotal = chunks => chunks.reduce((sum, chunk) => sum + chunk.num * chunk.weight, 0);
+  const measureTotal = signedTotal;
   const isCompoundMeasure = str => [LENGTH_UNITS, MASS_UNITS].some(table => (measureChunks(str, table) || []).length > 1);
 
   const parseFractionOrNumber = str => {
@@ -297,7 +347,27 @@
     return null;
   };
 
-  const compareSingleAnswer = (userAns, correctAns) => {
+  /* Имя перед «=» в начале ответа: «x =», «y_1 =». Нормализация его снимает,
+     поэтому «x = 2x + 3» совпадало с эталоном «y = 2x + 3». */
+  const LEADING_LABEL_RE = /^([a-zA-Z](?:_\{?[0-9a-zA-Z]+\}?)?)\s*=(?!=)/;
+  const leadingAnswerLabel = raw => cleanAnswerRaw(raw).trim().match(LEADING_LABEL_RE)?.[1] || '';
+  /* Имя важно, только когда справа выражение с переменной: «y = 2x + 3».
+     У числа имя — как ученик назвал неизвестную: «x = 120» при эталоне
+     «t = 120 мин» верно. */
+  const labelMatters = raw => /[a-zA-Z]/.test(cleanAnswerRaw(raw).trim()
+    .replace(LEADING_LABEL_RE, '')
+    .replace(/\\(?:text|mathrm|operatorname)\{[^{}]*\}/g, ' ')
+    .replace(/\\[a-zA-Z]+/g, ' ')
+    .replace(/\b(?:sqrt|pi)\b/gi, ' '));
+
+  const compareSingleAnswer = (userAns, correctAns, unitWords = unitWordsFor(correctAns)) => {
+    const labelU = leadingAnswerLabel(userAns);
+    const labelC = leadingAnswerLabel(correctAns);
+    if (labelU && labelC && labelMatters(correctAns)
+      && normalizeAnswerLabel(labelU) !== normalizeAnswerLabel(labelC)
+      && baseAnswerLabel(labelU) !== baseAnswerLabel(labelC)) {
+      return false;
+    }
     const u = normalizeMathAnswer(userAns);
     const c = normalizeMathAnswer(correctAns);
     if (!u || !c) return false;
@@ -316,7 +386,7 @@
        верный ответ отмечался как ошибка. Сравниваем ещё раз, сняв единицы
        с обеих сторон; если после этого не осталось чисел, поблажка не
        применяется, чтобы «см» не совпало с «кг». */
-    const timeU = timeToMinutes(u);
+    const timeU = timeToMinutes(u, { lenient: true });
     const timeC = timeToMinutes(c);
     if (timeU !== null && timeC !== null && Math.abs(timeU - timeC) < 1e-6) return true;
     /* Эталон — время из нескольких единиц («1 ч 30 мин»). Поле подписано
@@ -345,12 +415,12 @@
       }
     }
 
-    const uBare = stripUnits(u);
-    const cBare = stripUnits(c);
+    const uBare = stripUnits(u, unitWords);
+    const cBare = stripUnits(c, unitWords);
     /* Поблажка только тогда, когда ученик единицу вовсе не писал. Если
        написал — она должна совпасть: «6 кг» не тот же ответ, что «6 см».
        Счётное слово — не единица: «240 деталей» при ответе 240 верно. */
-    const userWroteUnit = u.replace(UNIT_WORDS, '') !== u;
+    const userWroteUnit = u.replace(unitWords, '') !== u;
     if (!userWroteUnit && uBare && cBare && /\d/.test(cBare)) {
       if (uBare === cBare) return true;
       const nU = parseFractionOrNumber(uBare);
@@ -477,13 +547,13 @@
     }).filter(part => part.values.length);
   };
 
-  const answerPartMatches = (userPart, correctPart) => {
+  const answerPartMatches = (userPart, correctPart, unitWords) => {
     if (userPart.label && correctPart.label
       && normalizeAnswerLabel(userPart.label) !== normalizeAnswerLabel(correctPart.label)
       && baseAnswerLabel(userPart.label) !== baseAnswerLabel(correctPart.label)) {
       return false;
     }
-    return userPart.values.some(u => correctPart.values.some(c => compareSingleAnswer(u, c)));
+    return userPart.values.some(u => correctPart.values.some(c => compareSingleAnswer(u, c, unitWords)));
   };
 
   /* Единица измерения в конце ответа: «4\\sqrt{3}\\text{ см}» → «см»,
@@ -728,7 +798,7 @@
       if (!value || !parts[i]) return false;
       const userParts = parseAnswerParts(value);
       if (!userParts.length) return false;
-      return userParts.some(userPart => answerPartMatches(userPart, parts[i]));
+      return userParts.some(userPart => answerPartMatches(userPart, parts[i], unitWordsFor(answer)));
     });
     const filled = list.filter(Boolean);
     const joined = filled.join('; ');
@@ -746,9 +816,9 @@
     };
   };
 
-  const matchAnswerParts = (userParts, correctParts) => {
+  const matchAnswerParts = (userParts, correctParts, unitWords) => {
     if (!userParts.length || userParts.length !== correctParts.length) return false;
-    if (correctParts.every((part, i) => answerPartMatches(userParts[i], part))) return true;
+    if (correctParts.every((part, i) => answerPartMatches(userParts[i], part, unitWords))) return true;
     /* Порядок свободный, если это корни одной неизвестной, точки без имён
        или ученик сам подписал каждую часть. Иначе «x = 2; y = 3» приняло бы «3; 2». */
     const bases = new Set(correctParts.map(part => baseAnswerLabel(part.label)));
@@ -760,7 +830,7 @@
     const place = i => {
       if (i === userParts.length) return true;
       for (let j = 0; j < correctParts.length; j++) {
-        if (used[j] || !answerPartMatches(userParts[i], correctParts[j])) continue;
+        if (used[j] || !answerPartMatches(userParts[i], correctParts[j], unitWords)) continue;
         used[j] = true;
         if (place(i + 1)) return true;
         used[j] = false;
@@ -771,11 +841,14 @@
   };
 
   const compareWholeAnswer = (userAns, correctAns) => {
-    if (compareSingleAnswer(userAns, correctAns)) return true;
+    /* Единица или переменная — решаем один раз по эталону целиком: в варианты
+       и части он приходит уже без «$», и «$5 t$» читался бы как «5 t» — тонны. */
+    const unitWords = unitWordsFor(correctAns);
+    if (compareSingleAnswer(userAns, correctAns, unitWords)) return true;
     const userParts = parseAnswerParts(userAns);
     if (!userParts.length) return false;
     return answerAlternatives(correctAns).some(alt =>
-      compareSingleAnswer(userAns, alt) || matchAnswerParts(userParts, parseAnswerParts(alt)));
+      compareSingleAnswer(userAns, alt, unitWords) || matchAnswerParts(userParts, parseAnswerParts(alt), unitWords));
   };
 
   const compareAnswers = (userAns, correctAns) => {
@@ -1196,7 +1269,7 @@
       .find(chunks => chunks && chunks.length > 1);
     if (compound) {
       const smallest = Math.min(...compound.map(chunk => chunk.weight));
-      const total = compound.reduce((sum, chunk) => sum + chunk.num * chunk.weight, 0);
+      const total = signedTotal(compound);
       return String(Math.round(total / smallest * 1e6) / 1e6).replace('.', ',');
     }
     return String(value ?? '')

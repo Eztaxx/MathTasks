@@ -142,3 +142,66 @@ describe('isAnswerAutoCheckable', () => {
     }
   });
 });
+
+// Ревью 17.12.2026: ложные зачёты и отказы, воспроизведённые запуском compareAnswers.
+describe('ревью 17.12: проверка ответов', () => {
+  it('время: латышское «s», эталон — только числа с единицами, знак у первой части', () => {
+    expect(compareAnswers('90', '$1\\text{ min } 30\\text{ s}$')).toBe(true);
+    expect(compareAnswers('130', '$1\\text{ min } 30\\text{ s}$')).toBe(false);
+    expect(compareAnswers('1 min 30 s', '90 s')).toBe(true);
+    expect(compareAnswers('1h^30', '90 min')).toBe(false);
+    expect(compareAnswers('-1 ч 30 мин', '-30 мин')).toBe(false);
+    expect(compareAnswers('-1 ч 30 мин', '-90 мин')).toBe(true);
+    expect(compareAnswers('1 ч 30 мин', '90 мин')).toBe(true);
+    expect(compareAnswers('1 ч 30', '90 мин')).toBe(true);
+    expect(compareAnswers('5', '$4\\text{ ч}$; $1\\text{ ч}$')).toBe(false);
+  });
+
+  it('время ученика: точка после сокращения, запятая между частями, слово перед числом', () => {
+    expect(compareAnswers('3 ч.', '$\\text{Время} = 3\\text{ ч}$')).toBe(true);
+    expect(compareAnswers('90 мин.', '$90\\text{ мин}$')).toBe(true);
+    expect(compareAnswers('1 ч. 30 мин.', '$1\\text{ ч } 30\\text{ мин}$')).toBe(true);
+    expect(compareAnswers('1 st. 30 min.', '90 min')).toBe(true);
+    expect(compareAnswers('1ч.30мин', '90 мин')).toBe(true);
+    expect(compareAnswers('1 ч, 30 мин', '90 мин')).toBe(true);
+    expect(compareAnswers('через 2 часа', '$2\\text{ ч}$')).toBe(true);
+    expect(compareAnswers('2 h 15 min', '135 min')).toBe(true);
+    expect(compareAnswers('1,5 часа', '90 мин')).toBe(true);
+  });
+
+  it('длина и масса из нескольких единиц: знак у первой части', () => {
+    expect(compareAnswers('-2 м 5 см', '-205 см')).toBe(true);
+    expect(compareAnswers('-2 м 5 см', '-195 см')).toBe(false);
+    expect(compareAnswers('1 м 20 см', '120 см')).toBe(true);
+  });
+
+  it('буква в формуле — переменная, а не единица; в \\text{} — единица', () => {
+    expect(compareAnswers('3', '$3m^2$')).toBe(false);
+    expect(compareAnswers('5', '$5t$')).toBe(false);
+    expect(compareAnswers('5', '$5 t$')).toBe(false);
+    expect(compareAnswers('2+3', '$2m+3t$')).toBe(false);
+    expect(compareAnswers('2+3', '$2 m + 3 t$')).toBe(false);
+    expect(compareAnswers('5t', '$5t$')).toBe(true);
+    expect(compareAnswers('5', '$5\\text{ m}$')).toBe(true);
+    expect(compareAnswers('5', '$5\\text{ t}$')).toBe(true);
+    expect(compareAnswers('200', '$S = 200\\text{ m}^2$')).toBe(true);
+    expect(compareAnswers('7,5', '$7{,}5\\text{ h}$')).toBe(true);
+    expect(compareAnswers('5', '5 m')).toBe(true);
+  });
+
+  it('имя перед «=» важно, когда справа выражение с переменной', () => {
+    expect(compareAnswers('x = 2x + 3', '$y = 2x + 3$')).toBe(false);
+    expect(compareAnswers('y = 2x + 3', '$y = 2x + 3$')).toBe(true);
+    expect(compareAnswers('2x + 3', '$y = 2x + 3$')).toBe(true);
+    expect(compareAnswers('x_1 = 4', '$x = 4$')).toBe(true);
+    expect(compareAnswers('x = 120', '$t = 120\\text{ мин}$')).toBe(true);
+    expect(compareAnswers('x = 6', '$n = 6$')).toBe(true);
+  });
+
+  it('«+5» и «.5» — обычные записи чисел', () => {
+    expect(compareAnswers('+5', '5')).toBe(true);
+    expect(compareAnswers('.5', '0,5')).toBe(true);
+    expect(compareAnswers('-.5', '-0,5')).toBe(true);
+    expect(compareAnswers('+5', '-5')).toBe(false);
+  });
+});
