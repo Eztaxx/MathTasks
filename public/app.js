@@ -1941,7 +1941,8 @@ function fillTaskMath(container, tasks) {
   container.querySelectorAll('[data-hint]').forEach((element, index) => {
     deferMath(element, loc(hintSource[index], 'hint_latex'));
   });
-  const solutionSource = tasks.filter(task => loc(task, 'solution_latex'));
+  // Условие — как у карточки: панель решения есть и тогда, когда у задачи только чертёж решения.
+  const solutionSource = tasks.filter(task => loc(task, 'solution_latex') || task.solution_image);
   container.querySelectorAll('[data-solution]').forEach((element, index) => {
     deferMath(element, loc(solutionSource[index], 'solution_latex'));
   });

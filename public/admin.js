@@ -1540,6 +1540,9 @@
     const { error } = await storage().remove([path]);
     if (error) console.warn('Не удалось удалить файл из хранилища:', path, error.message);
   };
+  /* Удалять можно только свою несохранённую загрузку: не сохранённый файл задачи
+     (saved) и не чертёж исходной задачи, одолженный копией (borrowed). */
+  const removable = (kind, path) => Boolean(path) && path !== images[kind].saved && path !== images[kind].borrowed;
 
   /* Чертёж разметкой — из импорта — ложится в хранилище
      тем же путём, что и загруженный файл. Перед загрузкой вычищаем и
@@ -1644,7 +1647,7 @@
       if (!uploaded.path) return `Чертёж ${kind === 'condition' ? 'условия' : 'решения'} не сохранён: ${uploaded.error}.`;
       const previous = images[kind].current;
       images[kind].current = uploaded.path;
-      if (previous && previous !== images[kind].saved) await removeFile(previous);
+      if (removable(kind, previous)) await removeFile(previous);
       box.loaded = code;
       paintImage(kind);
     }
@@ -1662,11 +1665,45 @@
     }
   }
 
+  /* Копия задачи одалживает чертежи исходной (borrowed): показывает их, но не
+     удаляет — с путём исходной в saved замена или удаление чертежа в копии стирали
+     файл живой задачи. Свой файл копия получает только при сохранении
+     (ownBorrowedImages): брошенная копия не оставляет в бакете сирот, а общий файл
+     двух задач не появляется. */
+  function borrowImages(task) {
+    for (const kind of ['condition', 'solution']) {
+      const path = task?.[`${kind}_image`] || null;
+      images[kind] = { saved: null, current: path, borrowed: path };
+      document.querySelector(`#${kind}-image-input`).value = '';
+      document.querySelector(`#${kind}-image-error`).textContent = '';
+      paintImage(kind);
+      loadSvgCode(kind, path);
+    }
+  }
+
+  // Внешний адрес (как в imageUrl) — не файл бакета: копировать и удалять нечего.
+  const isBucketPath = path => Boolean(path) && !/^(?:\/|https?:|data:)/i.test(path);
+
+  /* Перед сохранением копии: одолженный и не заменённый чертёж — копией в бакете. */
+  async function ownBorrowedImages() {
+    for (const kind of ['condition', 'solution']) {
+      const { current, borrowed } = images[kind];
+      if (!borrowed || current !== borrowed || !isBucketPath(current)) continue;
+      const ext = (current.match(/\.([a-z0-9]+)$/i)?.[1] || 'png').toLowerCase();
+      const to = `${kind}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      let error;
+      try { ({ error } = await storage().copy(current, to)); } catch (err) { error = err; }
+      if (error) return `Чертёж ${kind === 'condition' ? 'условия' : 'решения'} не скопирован: ${error.message}. Загрузите его заново или уберите.`;
+      images[kind].current = to;
+    }
+    return '';
+  }
+
   // Загрузка, не доведённая до сохранения, откатывается — файл в бакете не нужен.
   async function discardPendingImages() {
     for (const kind of ['condition', 'solution']) {
       const { saved, current } = images[kind];
-      if (current && current !== saved) await removeFile(current);
+      if (removable(kind, current)) await removeFile(current);
       images[kind].current = saved;
     }
   }
@@ -1699,14 +1736,14 @@
       }
       const previous = images[kind].current;
       images[kind].current = path;
-      if (previous && previous !== images[kind].saved) await removeFile(previous);
+      if (removable(kind, previous)) await removeFile(previous);
       paintImage(kind);
       loadSvgCode(kind, path);
     });
 
     document.querySelector(`#${kind}-image-clear`).addEventListener('click', async () => {
       const { saved, current } = images[kind];
-      if (current && current !== saved) await removeFile(current);
+      if (removable(kind, current)) await removeFile(current);
       images[kind].current = null;
       input.value = '';
       errorElement.textContent = '';
@@ -3597,6 +3634,8 @@
     taskSuccess.textContent = '';
     const svgProblem = await applySvgCodeEdits();
     if (svgProblem) { taskSuccess.textContent = svgProblem; return; }
+    const copyProblem = await ownBorrowedImages();
+    if (copyProblem) { taskSuccess.textContent = copyProblem; return; }
     /* Числа на двух языках разные — спрашиваем перед сохранением: в одном
        языке задачу поправили, а во втором остались прежние данные. */
     const numbersLib = window.MathTasksLib;
@@ -3804,6 +3843,8 @@
     if (cloneId) {
       const source = await fetchFullRow('tasks', cloneId);
       if (!source) { taskSuccess.textContent = 'Не удалось загрузить задачу для копирования.'; return; }
+      // Файлы прежней несохранённой загрузки в редакторе больше не нужны.
+      await discardPendingImages();
       editingTaskId = null; // Гарантирует создание новой задачи при отправке
       // Копия — новая задача решебника: кнопки как у новой, даже если до этого было открыто задание контрольной.
       if (admBtnPublish) { admBtnPublish.hidden = false; admBtnPublish.textContent = 'Опубликовать'; }
@@ -3825,8 +3866,10 @@
       if (answerCheckInputLv) answerCheckInputLv.value = source.answer_check_lv || '';
       solutionInput.value = source.solution_latex || '';
       if (solutionInputLv) solutionInputLv.value = source.solution_latex_lv || '';
+      if (hintInput) hintInput.value = source.hint_latex || '';
+      if (hintInputLv) hintInputLv.value = source.hint_latex_lv || '';
       taskForm.elements.is_published.checked = false; // Копия по умолчанию создаётся черновиком
-      setImages(source);
+      borrowImages(source);
       updatePreviews();
       if (tagsReady) {
         db.from('task_tags').select('tags(slug)').eq('task_id', cloneId)

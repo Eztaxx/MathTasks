@@ -621,7 +621,7 @@ describe('«Учебник», этап 7.4: дуэль', () => {
 
   it('категории без смайлика сразу, скрипт с новой версией', () => {
     expect(page).toContain('aria-pressed="${cat === state.cat}">${escapeHtml(catName(cat))}</button>');
-    expect(read('../duel.html')).toContain('/duel-page.js?v=20261213-1');
+    expect(read('../duel.html')).toContain('/duel-page.js?v=20261218-1');
   });
 
   it('значки — SVG: смайлики кнопки «другой ник» и режимов скрыты', () => {

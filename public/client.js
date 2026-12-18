@@ -12,11 +12,9 @@ window.MathTasks = window.MathTasks || {};
       })
     : null;
 
-  window.MathTasks.escapeHtml = (value = '') => {
-    const el = document.createElement('div');
-    el.textContent = value;
-    return el.innerHTML;
-  };
+  // Кавычки тоже: результат ставится и внутрь атрибутов (value="…", title="…").
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  window.MathTasks.escapeHtml = (value = '') => String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPES[ch]);
 
   // Справочник ступеней обучения по стандартам Skola2030 (1–9 классы и средняя школа: Vispārīgais, Matemātika I, Matemātika II)
   window.MathTasks.GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'visparigais', 'matematika-1', 'matematika-2'];

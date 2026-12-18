@@ -1863,7 +1863,9 @@ html.uc #view-control-work > .cw-actions-bar { margin: 34px 36px 0; padding: 0; 
 html.uc #view-control-work .cw-submit-btn { min-height: 48px; padding: 0 22px; border-radius: 10px; font-size: 16px; font-weight: 800; }
 
 /* Блокировка за уход со страницы. */
-html.uc #view-control-work .cw-lock { background: rgba(14, 17, 23, .72); }
+/* Поверх всего: шапка (100), меню, шпаргалка, боковая панель (300) и клавиатура формул (950)
+   оставались над блокировкой и нажимались. */
+html.uc #view-control-work .cw-lock { z-index: 1000; background: rgba(14, 17, 23, .72); }
 html.uc #view-control-work .cw-lock-card { gap: 8px; max-width: 440px; padding: 28px 26px; border: 1px solid var(--uc-rule-3); border-radius: 16px; background: var(--uc-sheet); color: var(--uc-ink); }
 html.uc #view-control-work .cw-lock-card strong { color: var(--uc-ink); font-size: 20px; font-weight: 800; }
 html.uc #view-control-work .cw-lock-time { color: #B42318; font-family: var(--f-ui); font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; }

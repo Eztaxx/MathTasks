@@ -605,7 +605,7 @@
     void label;
   };
   bindCopy('#duel-link-copy', '#duel-link-url', '#duel-link-copied');
-  bindCopy('#duel-copy', '#duel-link', '#duel-copied');
+  bindCopy('#duel-copy', '#duel-result-link', '#duel-copied');
 
   // ── Принять вызов ───────────────────────────────────────────────────
   $('#duel-accept')?.addEventListener('click', () => {
@@ -868,7 +868,7 @@
     $('#duel-share-title').textContent = title;
     $('#duel-share-text').textContent = text;
     $('#duel-copied').hidden = true;
-    const input = $('#duel-link');
+    const input = $('#duel-result-link');
     if (input) input.value = link;
     const native = $('#duel-native-share');
     if (native) {
