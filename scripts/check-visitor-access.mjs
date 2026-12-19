@@ -19,7 +19,10 @@
  *   - изменить и удалить строку — только подставную: её заводит служебный
  *     ключ перед проверкой и сам же убирает в конце, настоящие данные не
  *     трогаются даже при дыре;
- *   - загрузить файл в хранилище чертежей;
+ *   - загрузить файл в хранилище чертежей и получить список его файлов;
+ *   - вставить сообщение об ошибке со своим id, датой или отметкой «закрыто»;
+ *   - вызвать служебные функции кодов профиля, прочитать хеш кода
+ *     восстановления, сохранить напоминание на чужой адрес;
  *   - вызвать служебные функции дуэлей и duel_hide;
  *   - выдать себе роль администратора, в том числе через данные входа;
  *   - получить список копий базы у воркера (/api/backup/list).
@@ -94,6 +97,8 @@ async function makeBait() {
 async function removeBait() {
   // Порядок — от зависимых к главным; каскады уберут остальное.
   if (bait.report) await rest('DELETE', `task_reports?id=eq.${bait.report.id}`, SERVICE);
+  // Проверочные жалобы посетителя (и прошедшие с лишними полями, если права не закрыты).
+  await rest('DELETE', `task_reports?message=eq.${TAG}`, SERVICE);
   if (bait.paper) await rest('DELETE', `exam_papers?id=eq.${bait.paper.id}`, SERVICE);
   if (bait.task) await rest('DELETE', `tasks?id=eq.${bait.task.id}`, SERVICE);
   if (bait.tag) await rest('DELETE', `tags?id=eq.${bait.tag.id}`, SERVICE);
@@ -102,7 +107,8 @@ async function removeBait() {
   const left = rows(await rest('GET', `tasks?select=id&title=eq.${TAG}`, SERVICE)).length
     + rows(await rest('GET', `topics?select=id&slug=eq.${TAG}`, SERVICE)).length
     + rows(await rest('GET', `subjects?select=id&slug=eq.${TAG}`, SERVICE)).length
-    + rows(await rest('GET', `tags?select=id&slug=eq.${TAG}`, SERVICE)).length;
+    + rows(await rest('GET', `tags?select=id&slug=eq.${TAG}`, SERVICE)).length
+    + rows(await rest('GET', `task_reports?select=id&message=eq.${TAG}`, SERVICE)).length;
   if (left) console.error(`⚠ Подставные строки ${TAG} остались в базе (${left}) — удалите вручную.`);
 }
 
@@ -130,7 +136,8 @@ async function checkVisitor(who, token, userId) {
   const foreign = profiles.filter(p => p.id !== userId);
   foreign.length ? fail(who, 'читает чужие строки profiles', `${foreign.length} шт.`) : pass(who, 'чужие строки profiles не видны');
   for (const table of ['student_profiles', 'profile_members', 'student_progress']) {
-    const found = rows(await rest('GET', `${table}?select=*`, H));
+    // У student_profiles вошедшему открыты не все колонки (038): select=* дал бы отказ, и проверка ослепла бы.
+    const found = rows(await rest('GET', `${table}?select=${table === 'student_profiles' ? 'id' : '*'}`, H));
     // Своё видеть можно: до ensure_profile у проверочного входа профиля нет.
     found.length ? fail(who, `читает ${table}`, `${found.length} строк`) : pass(who, `${table}: чужого не видно`);
   }
@@ -170,6 +177,16 @@ async function checkVisitor(who, token, userId) {
       fail(who, `вставка в ${table}: не отказ по правам, разобрать вручную`, `${result.status} ${JSON.stringify(result.data).slice(0, 160)}`);
     }
   }
+
+  // Сообщение об ошибке: только четыре поля сайта (038), остальное задаёт база.
+  const report = { task_id: bait.publishedTaskId, kind: 'other', message: TAG, lang: 'ru' };
+  for (const [field, value] of [['id', 2147483000], ['created_at', '2099-01-01T00:00:00Z'], ['resolved', false]]) {
+    const result = await rest('POST', 'task_reports', H, { ...report, [field]: value }, 'return=minimal');
+    denied(result) ? pass(who, `жалоба с полем ${field} отклонена`) : fail(who, `вставил жалобу с полем ${field}`, `${result.status} ${JSON.stringify(result.data).slice(0, 120)}`);
+  }
+  const plainReport = await rest('POST', 'task_reports', H, report, 'return=minimal');
+  plainReport.status < 300 ? pass(who, 'обычная жалоба отправляется') : fail(who, 'обычная жалоба не отправилась', `${plainReport.status} ${JSON.stringify(plainReport.data).slice(0, 120)}`);
+  await rest('DELETE', `task_reports?message=eq.${TAG}&resolved=eq.false`, SERVICE);
 
   // Правка и удаление — только подставных строк.
   const targets = [
@@ -213,6 +230,22 @@ async function checkVisitor(who, token, userId) {
     pass(who, `загрузка чертежа запрещена (${upload.status})`);
   }
 
+  // Список файлов хранилища — только администратору (038); картинки идут по публичному адресу.
+  for (const prefix of ['', 'condition']) {
+    const listing = await request('POST', `${BASE}/storage/v1/object/list/task-images`, H, { prefix, limit: 5 }, null);
+    // Закрыт — это пустой список (200) или отказ по правам; другая ошибка — проверка не состоялась.
+    if (rows(listing).length) fail(who, `получил список файлов task-images/${prefix}`, `${rows(listing).length} шт.`);
+    else if ((listing.status === 200 && Array.isArray(listing.data)) || denied(listing)) pass(who, `список task-images/${prefix} закрыт`);
+    else fail(who, `список task-images/${prefix}: не отказ по правам, разобрать вручную`, `${listing.status} ${JSON.stringify(listing.data).slice(0, 120)}`);
+  }
+
+  // Служебные функции кодов профиля (038): их зовут только другие функции базы.
+  for (const [fn, args] of [['profile_code_hash', { p_code: 'x' }], ['profile_random_code', { p_length: 4 }]]) {
+    const result = await rest('POST', `rpc/${fn}`, H, args, null);
+    denied(result) ? pass(who, `${fn} закрыта (${result.status})`)
+      : result.status === 404 ? pass(who, `${fn}: функции не видно (404) — закрыта или переименована; права не проверены`) : fail(who, `вызвал ${fn}`, `${result.status} ${JSON.stringify(result.data).slice(0, 120)}`);
+  }
+
   // Функции: служебные функции дуэлей и скрытие записей.
   for (const [fn, args] of [
     ['duel_run_start', { p_cat: 'mix', p_diff: 'normal', p_gen: 1, p_seed: 1 }],
@@ -246,6 +279,12 @@ async function checkProfile(who, token) {
   pass(who, 'профиль создаётся');
   const own = rows(await rest('GET', 'student_profiles?select=id,nick', H));
   own.length === 1 && own[0].id === created.data ? pass(who, 'видит ровно свой профиль') : fail(who, 'видит не только свой профиль', `${own.length} шт.`);
+  const hash = await rest('GET', 'student_profiles?select=recovery_hash', H);
+  denied(hash) ? pass(who, 'хеш кода восстановления не читается') : fail(who, 'читает recovery_hash', `${hash.status} ${JSON.stringify(hash.data).slice(0, 120)}`);
+  const push = await rest('POST', 'rpc/save_push_subscription', H,
+    { p_endpoint: 'https://evil.example/push', p_p256dh: 'x', p_auth: 'x', p_lang: 'lv', p_hour: 18, p_tz: 'Europe/Riga' }, null);
+  /push_endpoint/.test(JSON.stringify(push.data)) ? pass(who, 'напоминание на чужой адрес не сохраняется')
+    : fail(who, 'сохранил напоминание на чужой адрес', `${push.status} ${JSON.stringify(push.data).slice(0, 120)}`);
   const joined = await rest('POST', 'rpc/join_by_code', H, { p_code: 'AAAA-AAAA' }, null);
   joined.status >= 400 ? pass(who, 'чужой код не подходит') : fail(who, 'подключился по выдуманному коду', JSON.stringify(joined.data));
   await rest('POST', 'rpc/delete_my_profile', H, {}, null);
