@@ -5,6 +5,9 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+  # Браузер помнит 30 дней, что сайт только по https. Без includeSubDomains и preload —
+  # чтобы легко отступить; решение владельца 20.12.2026, через месяц поднять до года.
+  Strict-Transport-Security: max-age=2592000
   Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=()
   # Cloudflare Web Analytics: скрипт-счётчик грузится со static.cloudflareinsights.com
   # и отправляет замеры на cloudflareinsights.com — без этих двух адресов политика его блокировала.

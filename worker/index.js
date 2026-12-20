@@ -16,9 +16,9 @@
      npx wrangler secret put SUPABASE_KEY */
 
 import { isLocalizablePath, latexToPlainText, makeSlug, toLangPath,
-  gradeSlug
+  gradeSlug, langOfPath
 } from './lib.js';
-import { CANONICAL_ORIGIN, renderPage } from './seo.js';
+import { CANONICAL_ORIGIN, SITE_COVER, gradeLabelOf, renderPage } from './seo.js';
 import { duelApi } from './duel-api.js';
 import { contactApi } from './contact.js';
 import { cwApi } from './cw.js';
@@ -38,6 +38,32 @@ const json = (data, status = 200, extraHeaders = {}) => new Response(JSON.string
 });
 
 const supabaseKeyOf = env => env.SUPABASE_KEY || env.SUPABASE_ANON_KEY;
+
+/* Заголовки безопасности для ответов, которые воркер собирает сам (API,
+   карта сайта, превью для ботов, 404 сборки, assetlinks). Ответы статики
+   и страниц получают свои из public/_headers — их сюда не пропускаем:
+   строгий CSP ниже, попав на страницу (например, на 304 из кэша), сломал бы её.
+   Значения — как в _headers; CSP — «ничего не грузить», страниц тут нет. */
+const OWN_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=2592000'
+};
+const OWN_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const PREVIEW_CSP = "default-src 'none'; img-src https:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+
+// csp: true — строгий OWN_CSP, false — без CSP, строка — своя политика.
+function ownResponse(response, request, { csp = true } = {}) {
+  // Редирект (Response.redirect) уже готов и неизменяем — отдаём как есть.
+  if (response.status >= 300 && response.status < 400) return response;
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(OWN_HEADERS)) if (!headers.has(name)) headers.set(name, value);
+  if (csp && !headers.has('Content-Security-Policy')) headers.set('Content-Security-Policy', typeof csp === 'string' ? csp : OWN_CSP);
+  if (new URL(request.url).hostname.endsWith('.workers.dev')) headers.set('X-Robots-Tag', 'noindex');
+  return new Response(request.method === 'HEAD' ? null : response.body,
+    { status: response.status, statusText: response.statusText, headers });
+}
 
 const PAGE = 1000;
 
@@ -227,24 +253,37 @@ const isSocialBot = ua => BOT_PATTERNS.some(bot => (ua || '').toLowerCase().incl
    страницы для поисковиков (seo.js) и описание задачи в приложении. */
 const cleanLatexForPreview = (latex = '') => latexToPlainText(latex, 200);
 
-function renderTaskPreviewHtml(task, { url, origin } = {}) {
+const PREVIEW_TEXT = {
+  lv: { fallback: 'Matemātikas uzdevums ar atbildi, zīmējumu un soli pa solim atrisinājumu.', link: 'Skatīt uzdevumu MathTasks portālā' },
+  ru: { fallback: 'Задача по математике с ответом, чертежом и пошаговым решением.', link: 'Открыть задачу на MathTasks' }
+};
+
+/* Картинка превью: мессенджеры не рисуют SVG, а condition_image — обычно
+   путь в бакете (condition/….svg), а не адрес. Берём его, только если это
+   готовый адрес растровой картинки; иначе — обложку сайта. */
+const RASTER_URL = /^https:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?$/i;
+const previewImage = (image, siteOrigin) =>
+  (RASTER_URL.test(String(image || '')) ? image : `${siteOrigin || CANONICAL_ORIGIN}${SITE_COVER}`);
+
+function renderTaskPreviewHtml(task, { url, origin, lang = 'lv' } = {}) {
   const taskUrl = url || (origin ? `${origin}/task/${task.id}` : `/task/${task.id}`);
   const siteOrigin = origin || (url ? new URL(url).origin : '');
+  const ru = lang === 'ru';
+  const text = PREVIEW_TEXT[ru ? 'ru' : 'lv'];
 
-  /* Превью читают боты мессенджеров: языка посетителя у них нет.
-     Аудитория сайта латышская, поэтому берём латышский, а русский
-     оставляем запасным — на случай, если перевода у записи нет. */
-  const pick = (lv, ru) => (lv && String(lv).trim()) || ru || '';
+  /* Превью читают боты мессенджеров: языка посетителя у них нет, есть
+     только адрес. /ru/task/… — русский, остальное — латышский; другой
+     язык остаётся запасным, если перевода у записи нет. */
+  const pick = (lv, rus) => (ru ? (rus && String(rus).trim()) || lv : (lv && String(lv).trim()) || rus) || '';
   const topicName = pick(task.topics?.title_lv, task.topics?.title);
   const topicTitle = topicName ? ` • ${topicName}` : '';
-  const gradeLabel = task.topics?.grade ? ` [${task.topics.grade}. klase]` : '';
+  const gradeLabel = task.topics?.grade ? ` [${gradeLabelOf(task.topics.grade, ru ? 'ru' : 'lv')}]` : '';
   const pageTitle = `${pick(task.title_lv, task.title)}${gradeLabel}${topicTitle} — MathTasks`;
-  const description = cleanLatexForPreview(pick(task.condition_latex_lv, task.condition_latex))
-    || 'Matemātikas uzdevums ar atbildi, zīmējumu un soli pa solim atrisinājumu.';
-  const imageUrl = task.condition_image || (siteOrigin ? `${siteOrigin}/favicon.svg` : '/favicon.svg');
+  const description = cleanLatexForPreview(pick(task.condition_latex_lv, task.condition_latex)) || text.fallback;
+  const imageUrl = previewImage(task.condition_image, siteOrigin);
 
   return `<!DOCTYPE html>
-<html lang="lv">
+<html lang="${ru ? 'ru' : 'lv'}">
 <head>
   <meta charset="UTF-8">
   <title>${escapeHtml(pageTitle)}</title>
@@ -264,7 +303,7 @@ function renderTaskPreviewHtml(task, { url, origin } = {}) {
 <body>
   <h1>${escapeHtml(pick(task.title_lv, task.title))}</h1>
   <p>${escapeHtml(description)}</p>
-  <p><a href="${escapeHtml(taskUrl)}">Skatīt uzdevumu MathTasks portālā</a></p>
+  <p><a href="${escapeHtml(taskUrl)}">${text.link}</a></p>
 </body>
 </html>`;
 }
@@ -274,7 +313,7 @@ async function taskPreview(request, env, taskId) {
   let task;
   try {
     const rows = await readSupabase(env,
-      `tasks?id=eq.${taskId}&select=id,title,title_lv,condition_latex,condition_latex_lv,condition_image,topics(title,title_lv,grade)&limit=1`);
+      `tasks?id=eq.${taskId}&is_published=eq.true&select=id,title,title_lv,condition_latex,condition_latex_lv,condition_image,topics(title,title_lv,grade)&limit=1`);
     task = rows && rows[0];
   } catch (error) {
     console.error('og:', error.message);
@@ -282,8 +321,9 @@ async function taskPreview(request, env, taskId) {
   }
   if (!task) return null;
 
-  const origin = new URL(request.url).origin;
-  const html = renderTaskPreviewHtml(task, { url: request.url, origin });
+  // Адрес — основного домена и без меток (utm и т. п.), как canonical у страниц.
+  const { pathname } = new URL(request.url);
+  const html = renderTaskPreviewHtml(task, { url: CANONICAL_ORIGIN + pathname, origin: CANONICAL_ORIGIN, lang: langOfPath(pathname) });
 
   return new Response(html, {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }
@@ -362,7 +402,7 @@ async function serveAsset(request, env) {
   /* Файла нет, и на устаревший хеш он не похож: Cloudflare подставляет
      оболочку приложения, и /assets/nothing.txt отвечал HTML с кодом 200.
      В папке сборки лежат только файлы — значит, это 404. */
-  if (!stale) return isHtml ? new Response('Not found', { status: 404 }) : response;
+  if (!stale) return isHtml ? ownResponse(new Response('Not found', { status: 404 }), request) : response;
 
   const [, name, ext] = stale;
   const shell = await (await env.ASSETS.fetch(new Request(new URL('/', url)))).text();
@@ -371,7 +411,7 @@ async function serveAsset(request, env) {
      отдаём новый файл. */
   const current = shell.match(new RegExp(`/assets/${name}-[\\w-]+\\.${ext}`))
     || ((name === 'style' || name === 'admin') && ext === 'css' ? shell.match(/\/assets\/nachala-[\w-]+\.css/) : null);
-  if (!current || current[0] === url.pathname) return new Response('Not found', { status: 404 });
+  if (!current || current[0] === url.pathname) return ownResponse(new Response('Not found', { status: 404 }), request);
 
   const fresh = await env.ASSETS.fetch(new Request(new URL(current[0], url)));
   const headers = new Headers(fresh.headers);
@@ -417,6 +457,10 @@ export {
   taskPreview,
   serveAsset,
   assetLinks,
+  OWN_HEADERS,
+  OWN_CSP,
+  PREVIEW_CSP,
+  ownResponse,
   reportsAndReminders
 };
 
@@ -453,15 +497,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === '/sitemap.xml') return sitemap(request, env);
-    if (url.pathname === '/.well-known/assetlinks.json') return assetLinks(env);
-    if (url.pathname === '/api/push/key') return pushKey(env);
-    if (url.pathname.startsWith('/api/duel/')) return duelApi(request, env);
-    if (url.pathname === '/api/contact') return contactApi(request, env);
-    if (url.pathname.startsWith('/api/cw/')) return cwApi(request, env);
-    if (url.pathname.startsWith('/api/backup/')) return backupApi(request, env, url);
+    const own = (response, options) => ownResponse(response, request, options);
+
+    // Карта сайта — без CSP: иначе браузер не покажет XML с оформлением.
+    if (url.pathname === '/sitemap.xml') return own(await sitemap(request, env), { csp: false });
+    if (url.pathname === '/.well-known/assetlinks.json') return own(assetLinks(env));
+    if (url.pathname === '/api/push/key') return own(pushKey(env));
+    if (url.pathname.startsWith('/api/duel/')) return own(await duelApi(request, env));
+    if (url.pathname === '/api/contact') return own(await contactApi(request, env));
+    if (url.pathname.startsWith('/api/cw/')) return own(await cwApi(request, env));
+    if (url.pathname.startsWith('/api/backup/')) return own(await backupApi(request, env, url));
     // Неизвестный /api/* — JSON 404, а не страница сайта из статики (например, убранный /api/gemini).
-    if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404, { 'Cache-Control': 'no-store' });
+    if (url.pathname.startsWith('/api/')) return own(json({ error: 'not_found' }, 404, { 'Cache-Control': 'no-store' }));
     if (url.pathname.startsWith('/assets/')) return serveAsset(request, env);
 
     /* До 27.09.2026 латышская версия жила на /lv/…, теперь она на адресах
@@ -474,13 +521,14 @@ export default {
     const taskMatch = url.pathname.match(/^(?:\/ru)?\/task\/(\d+)/);
     if (taskMatch && isSocialBot(request.headers.get('user-agent'))) {
       const preview = await taskPreview(request, env, taskMatch[1]);
-      if (preview) return preview;
+      // Сборщик превью (iMessage) может открывать страницу браузером: картинке og:image нужен img-src.
+      if (preview) return own(preview, { csp: PREVIEW_CSP });
     }
 
     /* Отдельных страниц под /ru не существует: /ru/trainer отдал бы оболочку
        главной с кодом 200. Уводим на сам адрес. */
-    const langPage = url.pathname.match(/^\/ru\/(trainer|exams|mock-exams|plotter|duel)\/?$/);
-    if (langPage) return Response.redirect(new URL(`/${langPage[1]}`, url).toString(), 301);
+    const langPage = url.pathname.match(/^\/ru\/(trainer|exams|mock-exams|plotter|duel)(?:\.html|\/)?$/);
+    if (langPage) return Response.redirect(new URL(`/${langPage[1]}${url.search}`, url).toString(), 301);
 
     // Уровни средней школы живут по словам: /grade/10 → /grade/visparigais.
     const numericLevel = url.pathname.match(/^(\/ru)?\/grade\/(10|11|12)(\/tasks)?\/?$/);

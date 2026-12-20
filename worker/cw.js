@@ -114,7 +114,7 @@ export async function cwApi(request, env, fetchImpl = fetch) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405, { Allow: 'POST' });
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return json({ error: 'unavailable' }, 503);
   if (foreignOrigin(request)) return json({ error: 'origin' }, 403);
-  if (await tooOften(env, request.headers.get('cf-connecting-ip') || '')) return json({ error: 'too_often' }, 429);
+  if (await tooOften(env, request.headers.get('cf-connecting-ip') || '')) return json({ error: 'too_often' }, 429, { 'Retry-After': '60' });
 
   const body = await readBody(request);
   if (!body) return json({ error: 'bad_request' }, 400);

@@ -276,8 +276,8 @@ describe('Cloudflare Worker: чистые функции', () => {
       // Очищенное от LaTeX условие задачи в описании
       expect(html).toContain('<meta name="description" content="Taisnleņķa trijstūrī ar katetēm a=3 un b=4 aprēķiniet c.">');
       expect(html).toContain('<meta property="og:description" content="Taisnleņķa trijstūrī ar katetēm a=3 un b=4 aprēķiniet c.">');
-      // Изображение
-      expect(html).toContain('<meta property="og:image" content="https://cdn.example.com/task-42.svg">');
+      // Изображение: SVG мессенджеры не рисуют — обложка сайта
+      expect(html).toContain('<meta property="og:image" content="https://mathtasks.lv/og-cover.png">');
       expect(html).toContain('<meta property="og:url" content="https://mathtasks.lv/task/42-pitagora-teorema">');
       expect(html).toContain('<link rel="canonical" href="https://mathtasks.lv/task/42-pitagora-teorema">');
       // Тело страницы
@@ -301,9 +301,9 @@ describe('Cloudflare Worker: чистые функции', () => {
         origin: 'https://mathtasks.lv'
       });
 
-      expect(html).toContain('<title>Уравнение с параметром [11. klase] • Параметры — MathTasks</title>');
+      expect(html).toContain('<title>Уравнение с параметром [Matemātika I (Optimālais)] • Параметры — MathTasks</title>');
       expect(html).toContain('При каких a уравнение имеет корни?');
-      expect(html).toContain('<meta property="og:image" content="https://mathtasks.lv/favicon.svg">');
+      expect(html).toContain('<meta property="og:image" content="https://mathtasks.lv/og-cover.png">');
     });
 
     it('подставляет дефолтное описание при пустом условии задачи', () => {
@@ -488,7 +488,7 @@ describe('Cloudflare Worker: чистые функции', () => {
       expect(html).toContain('<meta property="og:title" content="Riņķa laukums [9. klase] • Riņķis — MathTasks">');
       expect(html).toContain('<meta property="og:description" content="Aprēķiniet π r², ja r = 3.">');
       expect(fetchMock.mock.calls[0][0]).toBe(
-        'https://db.example/rest/v1/tasks?id=eq.42&select=id,title,title_lv,condition_latex,condition_latex_lv,condition_image,topics(title,title_lv,grade)&limit=1');
+        'https://db.example/rest/v1/tasks?id=eq.42&is_published=eq.true&select=id,title,title_lv,condition_latex,condition_latex_lv,condition_image,topics(title,title_lv,grade)&limit=1');
       expect(env.ASSETS.fetch).not.toHaveBeenCalled();
     });
 

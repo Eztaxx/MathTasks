@@ -112,7 +112,7 @@ export async function contactApi(request, env, fetchImpl = fetch) {
   if (foreignOrigin(request)) return json({ error: 'origin' }, 403);
 
   const ip = request.headers.get('cf-connecting-ip') || '';
-  if (await tooOften(env, ip)) return json({ error: 'too_often' }, 429);
+  if (await tooOften(env, ip)) return json({ error: 'too_often' }, 429, { 'Retry-After': '60' });
 
   const body = await readBody(request);
   if (!body) return json({ error: 'bad_request' }, 400);

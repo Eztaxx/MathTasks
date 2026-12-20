@@ -444,7 +444,7 @@ const SITE_LOGO = '/icons/icon-512.png';
 const SPA_SHELL_MARKER = '<div id="view-home">';
 // Превью ссылки: 1200×630, как ждут Facebook, WhatsApp и Telegram.
 // Рисуется из логотипа скриптом scripts/make-og-cover.cjs.
-const SITE_COVER = '/og-cover.png';
+export const SITE_COVER = '/og-cover.png';
 
 /* Разметка Schema.org. Главное здесь — имя: по запросу «mathtasks» Google
    должен знать, что так называется этот сайт, а не выводить это из текста
@@ -572,11 +572,13 @@ export async function renderPage(request, env) {
     ? new Request(request.url, { method: 'GET', headers: request.headers })
     : request;
   const assetResponse = await env.ASSETS.fetch(probe);
+  // Ответ статики как есть, но на HEAD — без тела (статику спросили как GET).
+  const asIs = response => (request.method === 'HEAD' ? new Response(null, response) : response);
   const { pathname } = new URL(request.url);
   const route = routeOf(pathname);
   if (!['GET', 'HEAD'].includes(request.method)) return assetResponse;
   const type = assetResponse.headers.get('content-type') || '';
-  if (assetResponse.status !== 200 || !type.includes('text/html')) return assetResponse;
+  if (assetResponse.status !== 200 || !type.includes('text/html')) return asIs(assetResponse);
 
   const lang = langOfPath(pathname);
   let page;
@@ -587,7 +589,7 @@ export async function renderPage(request, env) {
        Отдаём честный 404 и noindex. Приложение при этом грузится и
        показывает главную, как и раньше: код ответа ему не мешает. */
     const html = await assetResponse.text();
-    if (!html.includes(SPA_SHELL_MARKER)) return new Response(html, assetResponse);
+    if (!html.includes(SPA_SHELL_MARKER)) return new Response(request.method === 'HEAD' ? null : html, assetResponse);
     page = {
       status: 404,
       title: t('meta_not_found_page', {}, lang),
@@ -609,9 +611,9 @@ export async function renderPage(request, env) {
     page = await buildPage(route, env, lang);
   } catch (error) {
     console.error('seo:', error.message);
-    return assetResponse;
+    return asIs(assetResponse);
   }
-  if (!page) return assetResponse;
+  if (!page) return asIs(assetResponse);
 
   /* Адрес задачи со слагом, который не совпадает с латышским (раньше на /ru/ слаг был
      из русского названия, название могли и поправить): 301 на канонический адрес.
