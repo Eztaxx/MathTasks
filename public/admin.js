@@ -6198,7 +6198,7 @@
     const btn = event.currentTarget;
     const ids = resultsFiltered().map(r => r.id);
     if (!ids.length) return;
-    if (!confirm(`Удалить результаты: ${ids.length}? Вернуть их нельзя — в резервные копии они не входят.`)) return;
+    if (!confirm(`Удалить результаты: ${ids.length}? С сайта они пропадут сразу, а в ночных резервных копиях останутся, пока те не сменятся новыми (до двух недель).`)) return;
     btn.disabled = true;
     const gone = new Set();
     for (let i = 0; i < ids.length; i += 200) {
@@ -7107,6 +7107,12 @@
     return fetch(path, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${session?.access_token || ''}` } });
   }
 
+  const backupWhen = iso => new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const backupProgress = step => `таблиц ${step.tablesDone} из ${step.tablesTotal}, частей ${step.parts}`;
+
+  /* Копия снимается частями (worker/backup.js): ночью с 03:00 UTC, шаг
+     каждые 10 минут. Готовые копии частями — «сжато», старые цельные
+     (до 07.12.2026) — без сжатия, пока их не вытеснят новые. */
   async function loadBackupStatus() {
     const status = byId('adm-backup-status');
     const notify = byId('adm-notify-status');
@@ -7117,10 +7123,18 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `ответ ${res.status}`);
       const last = data.backups?.[0];
-      const when = iso => new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-      status.textContent = last
-        ? `Последняя копия — ${when(last.created)}, ${(last.size / 1048576).toFixed(1)} МБ. Хранится ${data.backups.length} из 14, снимаются каждую ночь в 03:00 UTC. Вернуть: npm run backup:pull, затем npm run restore.`
-        : 'Копий ещё нет: первая появится этой ночью (03:00 UTC) или по кнопке «Сделать копию сейчас».';
+      const size = last ? `${(last.size / 1048576).toFixed(1)} МБ${last.kind === 'parts' ? ' сжато' : ''}` : '';
+      const lines = [];
+      if (data.health?.stale) lines.push('<span class="adm-chip warn">нет свежей копии</span>');
+      lines.push(escapeHtml(last
+        ? `Последняя копия — ${backupWhen(last.created)}, ${size}. Хранится ${data.backups.length} из 14; каждую ночь с 03:00 UTC снимается частями, готова примерно через полтора часа. Вернуть: npm run backup:pull, затем npm run restore.`
+        : 'Копий ещё нет: первая начнётся этой ночью (03:00 UTC) или по кнопке «Сделать копию сейчас».'));
+      if (last?.skipped?.length) lines.push(escapeHtml(`В последней копии нет таблиц: ${last.skipped.join(', ')}.`));
+      if (data.current) {
+        lines.push(escapeHtml(`Сейчас снимается копия от ${backupWhen(data.current.startedAt)}: ${backupProgress(data.current)}${data.current.error ? `; последний шаг упал: ${data.current.error}` : ''}.`));
+      }
+      if (data.lastError) lines.push(escapeHtml(`Последний сбой (${backupWhen(data.lastError.at)}): ${data.lastError.message}`));
+      status.innerHTML = lines.join(' ');
       if (notify) {
         notify.textContent = data.notify
           ? 'Новые сообщения об ошибках приходят в Telegram каждые 10 минут, со ссылкой на задачу в редакторе.'
@@ -7132,18 +7146,32 @@
     }
   }
 
+  /* Кнопка делает шаги один за другим, пока копия не будет готова (обычно
+     2–4 минуты). Закрыли вкладку или шаг упал — копию доделает расписание. */
   byId('adm-backup-run')?.addEventListener('click', async event => {
     const btn = event.currentTarget;
     const status = byId('adm-backup-status');
     btn.disabled = true;
     if (status) status.textContent = 'Снимаем копию…';
     try {
-      const res = await staffFetch('/api/backup/run', { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `ответ ${res.status}`);
-      await loadBackupStatus();
+      let step = null;
+      for (let i = 0; i < 60 && !step?.done; i++) {
+        const res = await staffFetch('/api/backup/run', { method: 'POST' });
+        step = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(step.error || `ответ ${res.status}`);
+        if (step.busy) {
+          // Сейчас идёт шаг по расписанию — подождать и спросить снова (error в ответе — от прошлого шага).
+          if (status) status.textContent = 'Идёт шаг по расписанию, ждём…';
+          await new Promise(resolve => setTimeout(resolve, 10000));
+          continue;
+        }
+        if (step.error) throw new Error(step.error);
+        if (status) status.textContent = `Снимаем копию: ${backupProgress(step)}…`;
+      }
+      if (step?.done) await loadBackupStatus();
+      else if (status) status.textContent = 'Копия ещё не готова — её доделает расписание в течение часа.';
     } catch (error) {
-      if (status) status.textContent = `Копия не снялась: ${error.message}`;
+      if (status) status.textContent = `Шаг копии не прошёл: ${error.message}. Копию продолжит расписание (каждые 10 минут).`;
     } finally {
       btn.disabled = false;
     }

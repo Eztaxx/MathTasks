@@ -5,14 +5,10 @@ import {
   MAX_SUBREQUESTS,
   MIRROR_CRON,
   REPORTS_CRON,
-  expiredBackups,
-  joinPages,
   mirrorStep,
   notifyReports,
   reportMessage,
-  reportWindow,
-  runBackup,
-  totalFromRange
+  reportWindow
 } from '../worker/backup.js';
 import { numberMismatch } from '../public/lib.js';
 import { readFileSync } from 'node:fs';
@@ -36,30 +32,9 @@ describe('числа в русском и латышском тексте', () =
   });
 });
 
-describe('ночная копия: вспомогательное', () => {
-  it('страницы таблицы склеиваются в один массив без разбора', () => {
-    expect(joinPages(['[{"id":1},{"id":2}]', '[{"id":3}]'])).toBe('[{"id":1},{"id":2},{"id":3}]');
-    expect(joinPages(['[]'])).toBe('[]');
-    expect(joinPages(['[{"id":1}]', '[]'])).toBe('[{"id":1}]');
-  });
-
-  it('число строк — из Content-Range', () => {
-    expect(totalFromRange('0-999/1420')).toBe(1420);
-    expect(totalFromRange('*/0')).toBe(0);
-    expect(totalFromRange(null)).toBe(null);
-  });
-
-  it('хранятся последние 14 копий, остальные — на удаление', () => {
-    const names = Array.from({ length: 16 }, (_, i) => `mathtasks-2026-09-${String(i + 1).padStart(2, '0')}T03-00-00.json`);
-    expect(expiredBackups([...names].reverse())).toEqual(names.slice(0, 2));
-    expect(expiredBackups(names.slice(0, 5))).toEqual([]);
-    expect(expiredBackups(['manifest.json', ...names.slice(0, 3)])).toEqual([]);
-  });
-});
-
-/* Копия пишется, только если выгрузились задачи и темы: пустая «копия»
-   при сбое доступа вытеснила бы из хранилища хорошую. */
-describe('ночная копия: запуск', () => {
+/* Копия базы частями — в tests/backup-parts.test.js. Здесь — копирование
+   файлов бакетов (чертежей), которое идёт отдельным шагом. */
+describe('ночная копия: файлы бакетов', () => {
   const env = { SUPABASE_URL: 'https://proj.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'service' };
 
   const storageStub = (tables, uploads, { images = [{ name: 'a.svg', metadata: { size: 3, mimetype: 'image/svg+xml' }, updated_at: 't1' }], manifest = null } = {}) => vi.fn(async (url, init = {}) => {
@@ -73,8 +48,8 @@ describe('ночная копия: запуск', () => {
     if (path === '/storage/v1/bucket/backups') return new Response('{}');
     if (path === '/storage/v1/bucket') return new Response(JSON.stringify([{ name: 'task-images', public: true }]));
     if (path === '/storage/v1/object/list/task-images') {
-      const { offset } = JSON.parse(init.body);
-      return new Response(JSON.stringify(images.slice(offset, offset + 100)));
+      const { offset, limit } = JSON.parse(init.body);
+      return new Response(JSON.stringify(images.slice(offset, offset + limit)));
     }
     if (path === '/storage/v1/object/list/backups') return new Response('[]');
     if (path === '/storage/v1/object/backups/files/manifest.json' && !init.method) {
@@ -86,29 +61,6 @@ describe('ночная копия: запуск', () => {
       return new Response('{}');
     }
     return new Response('?', { status: 500 });
-  });
-
-  it('таблицы и ссылки на файлы — в один JSON, сами файлы копия не трогает', async () => {
-    const uploads = [];
-    vi.stubGlobal('fetch', storageStub({ topics: [{ id: 1 }], tasks: [{ id: 7, title: 'x' }], subjects: [], subtopics: [], tags: [], task_tags: [],
-      exam_papers: [], exam_paper_topics: [], exam_paper_items: [], task_reports: [] }, uploads));
-    const result = await runBackup(env, new Date('2026-09-27T03:00:00Z'));
-    expect(result.name).toBe('mathtasks-2026-09-27T03-00-00.json');
-    expect(result.counts.tasks).toBe(1);
-    const copy = uploads.find(u => u.path.startsWith('db/'));
-    const dump = JSON.parse(copy.body);
-    expect(dump.tables.tasks).toEqual([{ id: 7, title: 'x' }]);
-    expect(dump.storage.files).toEqual([{ bucket: 'task-images', path: 'a.svg', type: 'image/svg+xml', size: 3, ref: 'files/task-images/a.svg' }]);
-    expect(uploads.map(u => u.path)).toEqual([`db/${result.name}`]);
-    expect(result.requests).toBeLessThan(MAX_SUBREQUESTS);
-  });
-
-  it('без задач копия не пишется', async () => {
-    const uploads = [];
-    vi.stubGlobal('fetch', storageStub({ topics: [{ id: 1 }], tasks: [], subjects: [], subtopics: [], tags: [], task_tags: [],
-      exam_papers: [], exam_paper_topics: [], exam_paper_items: [], task_reports: [] }, uploads));
-    await expect(runBackup(env)).rejects.toThrow(/не выгрузились/);
-    expect(uploads.filter(u => u.path.startsWith('db/'))).toEqual([]);
   });
 
   /* Бесплатный тариф Cloudflare — 50 запросов наружу за вызов: первый

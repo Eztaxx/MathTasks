@@ -38,6 +38,12 @@ const KEY = env.SUPABASE_SERVICE_ROLE_KEY;
 if (!KEY) { console.error('Нужен SUPABASE_SERVICE_ROLE_KEY: запись через публичный ключ запрещена политиками.'); process.exit(1); }
 
 const dump = JSON.parse(readFileSync(file, 'utf8'));
+/* Опись ночной копии частями (snapshots/<время>/manifest.json) — не копия:
+   таблицы в ней — ссылки на куски. Цельный файл собирает npm run backup:pull. */
+if (!dump.tables || Array.isArray(dump.tables) || dump.format) {
+  console.error('✗ Это не цельная копия (опись копии частями?). Сначала соберите её: npm run backup:pull');
+  process.exit(1);
+}
 const project = URL_.replace(/^https?:\/\//, '').split('.')[0];
 if (dump.project !== project) {
   console.error(`✗ Копия снята с базы «${dump.project}», а .env указывает на «${project}». Восстановление отменено.`);

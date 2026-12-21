@@ -286,6 +286,6 @@ describe('генератор задач и Gemini убраны (15.12.2026)', ()
     expect(html).toContain('id="btn-show-ai-prompt"');
     expect(html).toContain('id="ai-prompt-dialog"');
     expect(html).toContain('id="btn-suggest-label"');
-    expect(html).toMatch(/admin\.js\?v=20261218-1/);
+    expect(html).toMatch(/admin\.js\?v=20261221-1/);
   });
 });

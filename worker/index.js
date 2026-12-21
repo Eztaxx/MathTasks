@@ -22,7 +22,7 @@ import { CANONICAL_ORIGIN, SITE_COVER, gradeLabelOf, renderPage } from './seo.js
 import { duelApi } from './duel-api.js';
 import { contactApi } from './contact.js';
 import { cwApi } from './cw.js';
-import { BACKUP_CRON, MIRROR_CRON, listBackups, mirrorStep, notifyReady, notifyReports, runBackup, sendTelegram } from './backup.js';
+import { BACKUP_CRON, MAX_SUBREQUESTS, MIRROR_CRON, backupStep, listBackups, mirrorStep, notifyReady, notifyReports, sendTelegram } from './backup.js';
 import { SUBREQUEST_LIMIT, isRemindTime, pushKey, remindDue } from './push.js';
 
 // Адрес по названию — та же функция, что на сайте: одна таблица букв, с латышскими.
@@ -368,10 +368,13 @@ async function backupApi(request, env, url) {
   const noStore = { 'Cache-Control': 'no-store' };
   try {
     if (url.pathname === '/api/backup/list' && request.method === 'GET') {
-      return json({ backups: await listBackups(env), notify: notifyReady(env) }, 200, noStore);
+      return json({ ...(await listBackups(env)), notify: notifyReady(env) }, 200, noStore);
     }
+    /* Один шаг копии частями: начинает новую, если идущей нет, иначе
+       продолжает. Админка зовёт его, пока не придёт done; закрыли вкладку —
+       доделает расписание. */
     if (url.pathname === '/api/backup/run' && request.method === 'POST') {
-      return json(await runBackup(env), 200, noStore);
+      return json(await backupStep(env, { trigger: 'manual', start: true }), 200, noStore);
     }
     if (url.pathname === '/api/backup/notify-test' && request.method === 'POST') {
       if (!notifyReady(env)) return json({ error: 'Секреты TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID не заданы.' }, 501, noStore);
@@ -493,6 +496,20 @@ async function reportsAndReminders(env, scheduledTime, notify = notifyReports, r
   return { reminders };
 }
 
+/* Каждые 10 минут со сдвигом в 5: сначала новые чертежи, потом шаг идущей
+   копии базы — на запросы, что остались от чертежей. Счётчик общий: даже
+   если копирование чертежей упало, известно, сколько запросов оно съело. */
+const MIN_BACKUP_BUDGET = 8;
+export async function mirrorAndBackup(env, mirror = mirrorStep, step = backupStep) {
+  const count = { n: 0 };
+  const files = await mirror(env, count).catch(error => ({ error: String(error?.message || error) }));
+  const budget = MAX_SUBREQUESTS - count.n;
+  const backup = budget >= MIN_BACKUP_BUDGET
+    ? await step(env, { budget }).catch(error => ({ error: String(error?.message || error) }))
+    : { skipped: `мало запросов (${budget})` };
+  return { files, backup };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -545,17 +562,21 @@ export default {
     return renderPage(request, env);
   },
 
-  /* По расписанию (wrangler.jsonc, triggers.crons): ночью — резервная
-     копия, каждые 10 минут — уведомления о новых сообщениях об ошибках,
-     со сдвигом в 5 минут — копирование новых чертежей в бакет копий, а в
-     начале часа вместе с уведомлениями — напоминания позаниматься.
+  /* По расписанию (wrangler.jsonc, triggers.crons): ночью — начало
+     резервной копии, каждые 10 минут — уведомления о новых сообщениях об
+     ошибках, со сдвигом в 5 минут — копирование новых чертежей и следующий
+     шаг копии базы, а в начале часа вместе с уведомлениями — напоминания
+     позаниматься.
      Итог пишется в журнал воркера: wrangler tail или панель Cloudflare. */
   async scheduled(event, env, ctx) {
-    const job = event.cron === BACKUP_CRON ? runBackup(env)
-      : event.cron === MIRROR_CRON ? mirrorStep(env)
+    const job = event.cron === BACKUP_CRON ? backupStep(env, { trigger: 'night', start: true })
+      : event.cron === MIRROR_CRON ? mirrorAndBackup(env)
       : reportsAndReminders(env, event.scheduledTime);
     ctx.waitUntil(job
-      .then(result => logResult(`[${event.cron}]`, result?.reminders?.error ? { ...result, error: result.reminders.error } : result))
+      .then(result => {
+        const nested = result?.reminders?.error || result?.files?.error || result?.backup?.error;
+        logResult(`[${event.cron}]`, nested && !result.error ? { ...result, error: nested } : result);
+      })
       .catch(error => console.error(`[${event.cron}]`, error.message)));
   }
 };

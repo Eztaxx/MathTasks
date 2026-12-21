@@ -22,6 +22,7 @@
 
 import { exitSafely } from './lib/exit-safely.mjs';
 import { fetchAll } from './lib/fetch-all.mjs';
+import { BACKUP_TABLES } from '../worker/backup.js';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -34,35 +35,17 @@ const arg = (name, def) => {
 const QUIET = argv.includes('--quiet');
 const say = (...a) => { if (!QUIET) console.log(...a); };
 
-/* Таблицы каталога. Порядок важен при восстановлении: сначала то, на что
-   ссылаются, потом ссылающееся. key — первичный ключ: по нему таблица
-   читается страницами в однозначном порядке. */
-const TABLES = [
-  { name: 'subjects',  key: 'id' },
-  { name: 'topics',    key: 'id' },
-  /* Подтемы (миграция 020) долго не попадали в копию: восстановленная база
-     теряла все номера подтем, а задачи — ссылки на них. */
-  { name: 'subtopics', key: 'id' },
-  { name: 'tasks',     key: 'id' },
-  { name: 'tags',      key: 'id' },
-  { name: 'task_tags', key: 'task_id,tag_id' },   // связка, своего id нет
-  /* Варианты экзаменов и контрольных (миграции 025–026) и сообщения об
-     ошибках в задачах (023) в копию не попадали — та же история, что с
-     подтемами. Сообщения присылают ученики, заново их не получить. */
-  { name: 'exam_papers',       key: 'id' },
-  { name: 'exam_paper_topics', key: 'paper_id,topic_id' },
-  { name: 'exam_paper_items',  key: 'id' },
-  { name: 'task_reports',      key: 'id' },
-  { name: 'profiles',  key: 'id', optional: true },
-  /* Профили учеников и дуэли (миграции 027–031): ночная копия воркера их
-     уже берёт (worker/backup.js), ручная отставала. restore.mjs их не
-     возвращает — участники ссылаются на пользователей auth, которых в
-     копии нет; файл нужен, чтобы данные учеников не пропали совсем. */
-  { name: 'student_profiles', key: 'id', optional: true },
-  { name: 'profile_members',  key: 'user_id', optional: true },
-  { name: 'student_progress', key: 'profile_id', optional: true },
-  { name: 'duel_runs',        key: 'id', optional: true }
-];
+/* Таблицы — общий список с ночной копией воркера (worker/backup.js): два
+   списка уже расходились — подтемы, варианты работ и сообщения об ошибках
+   долго не попадали в одну из копий. Порядок важен при восстановлении:
+   сначала то, на что ссылаются. key — первичный ключ: по нему таблица
+   читается страницами в однозначном порядке. Профили учеников и дуэли
+   restore.mjs не возвращает — участники ссылаются на пользователей auth,
+   которых в копии нет; файл нужен, чтобы данные учеников не пропали совсем.
+   Результаты контрольных и подписки на напоминания (nightOnly) сюда не
+   берём: ручные копии хранятся месяцами, а политика конфиденциальности
+   обещает, что удалённое уходит из копий за две недели. */
+const TABLES = BACKUP_TABLES.filter(table => !table.nightOnly);
 
 /* ── Проверка готового файла ──────────────────────────────────────── */
 if (argv.includes('--check')) {
