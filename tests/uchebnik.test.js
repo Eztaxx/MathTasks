@@ -513,7 +513,7 @@ describe('«Учебник», этап 7.2: панель тренажёра по
       for (const lang of ['lv', 'ru']) expect(i18n.TRANSLATIONS[lang][key], `${lang}.${key}`).toBeTruthy();
     }
     expect(read('../trainer.html')).toContain('/trainer-page.js?v=20261215-1');
-    for (const p of ['index', 'trainer', 'exams', 'mock-exams', 'duel', 'plotter']) expect(read(`../${p}.html`), p).toContain('/i18n.js?v=20261221-1');
+    for (const p of ['index', 'trainer', 'exams', 'mock-exams', 'duel', 'plotter']) expect(read(`../${p}.html`), p).toContain('/i18n.js?v=20261221-2');
   });
 });
 

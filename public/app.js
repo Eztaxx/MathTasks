@@ -1072,6 +1072,8 @@ function recordSolveEntry(taskId, correct) {
     list.push(entry);
     localStorage.setItem(JOURNAL_KEY, JSON.stringify(list.slice(-JOURNAL_LIMIT)));
   } catch {}
+  // Пришёл по ссылке репетитора — проверка уходит и ему (public/tutor-link.js; без кода ничего не делает).
+  window.MathTasksTutor?.record(id, entry.outcome, entry.ms, entry.at);
   if (correct) taskHintOpened.delete(id);
 }
 
@@ -6299,14 +6301,19 @@ function retryCwSend() {
   scheduleCwFlush(0);
 }
 function sendCwResult(gradedResults, gradeInfo, elapsedSec, violations, firstRun) {
-  if (!currentCwAttempt || Array.from(currentCwNick).length < 2) {
+  /* Код репетитора (ученик включил его по ссылке из помощника, public/tutor-link.js): работа уходит
+     учителю и без ника — ником тогда служит сам код, имени в нём нет. Считается при каждой
+     отправке: после «Отключить» повторная отправка без ника уже не уйдёт. */
+  const tutorCode = window.MathTasksTutor?.code() || '';
+  const nick = tutorCode && Array.from(currentCwNick).length < 2 ? tutorCode : currentCwNick;
+  if (!currentCwAttempt || Array.from(nick).length < 2) {
     showCwSentNote(currentCwAttempt && firstRun ? 'cw_sent_no_nick' : '');
     return;
   }
   const paper = currentCwPaper;
   const body = {
     attempt: currentCwAttempt,
-    nick: currentCwNick,
+    nick,
     kind: paper ? 'paper' : 'topic',
     paperId: paper ? paper.id : null,
     topicId: currentCwTopic ? currentCwTopic.id : (paper?.topic_id ?? null),
@@ -6318,6 +6325,7 @@ function sendCwResult(gradedResults, gradeInfo, elapsedSec, violations, firstRun
     timeSec: Math.max(0, Math.round(elapsedSec || 0)),
     violations: violations || 0,
     lang: window.MathTasksI18n?.getLang?.() === 'ru' ? 'ru' : 'lv',
+    tutorCode: tutorCode || undefined,
     answers: gradedResults.map(item => ({
       taskId: item.task.id, ok: Boolean(item.isCorrect), accepted: Boolean(item.accepted),
       answer: Array.from(String(item.userAns || '')).slice(0, 80).join('')
@@ -6332,6 +6340,18 @@ function sendCwResult(gradedResults, gradeInfo, elapsedSec, violations, firstRun
   // Несколько «совпал» подряд склеиваются в одну отправку.
   if (!cwSending) scheduleCwFlush(firstRun ? Math.random() * 8000 : 3000);
 }
+// Ученик отключил код учителя (public/tutor-link.js): из ящика — и в памяти вкладки — убрать
+// работы, где ником служил код, а с остальных снять код. Иначе повтор отправки унёс бы их.
+window.addEventListener('mathtasks:tutor-off', event => {
+  const code = event.detail?.code;
+  if (!code) return;
+  const box = readCwOutbox();
+  for (const [attempt, item] of Object.entries(box)) {
+    if (item.body.nick === code) delete box[attempt];
+    else delete item.body.tutorCode;
+  }
+  writeCwOutbox(box);
+});
 // Результат, не ушедший в прошлый раз (закрыли вкладку, не было сети), — дослать;
 // просроченное (старше суток) — стереть, как обещает политика.
 setTimeout(() => {

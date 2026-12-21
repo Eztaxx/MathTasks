@@ -127,7 +127,11 @@ async function checkVisitor(who, token, userId) {
     ['exam_papers?is_published=eq.false', 'черновики работ'],
     ['duel_runs', 'записи дуэлей напрямую'],
     ['profile_transfer_codes', 'коды переноса профилей'],
-    ['cw_submissions', 'результаты контрольных учеников']
+    ['cw_submissions', 'результаты контрольных учеников'],
+    // 039: практика по коду учителя, хеши ключей помощника, реестр кодов
+    ['tutor_events', 'практику учеников по коду учителя'],
+    ['tutor_keys', 'хеши ключей помощника'],
+    ['tutor_codes', 'реестр кодов учителя']
   ]) {
     const result = await rest('GET', `${table}${table.includes('?') ? '&' : '?'}select=*&limit=5`, H);
     rows(result).length ? fail(who, `читает ${what}`, `${rows(result).length} строк`) : pass(who, `${what} не читаются`);
@@ -263,6 +267,23 @@ async function checkVisitor(who, token, userId) {
     if (missing) pass(who, `${fn}: функции нет (404) — миграция 037 не применена или у функции сменились параметры; права не проверены`);
     else if (ok) pass(who, `${fn} запрещена (${result.status})`);
     else fail(who, `вызов ${fn} не отклонён по правам`, `${result.status} ${JSON.stringify(result.data).slice(0, 120)}`);
+  }
+
+  // 039: запись практики и пометка контрольной — только воркеру; сводка без верного ключа — null.
+  for (const [fn, args] of [
+    ['tutor_events_save', { p_code: 'A1B2C3D4E5F6', p_events: [{ task_id: 1, outcome: 'correct', at: new Date().toISOString() }] }],
+    ['cw_submission_tag', { p_attempt: '00000000-0000-4000-8000-000000000000', p_code: 'A1B2C3D4E5F6' }]
+  ]) {
+    const result = await rest('POST', `rpc/${fn}`, H, args, null);
+    if (result.status === 404) pass(who, `${fn}: функции нет (404) — миграция 039 не применена; права не проверены`);
+    else denied(result) ? pass(who, `${fn} запрещена (${result.status})`) : fail(who, `вызов ${fn} не отклонён по правам`, `${result.status} ${JSON.stringify(result.data).slice(0, 120)}`);
+  }
+  {
+    const result = await rest('POST', 'rpc/tutor_summary', H, { p_key: 'x'.repeat(40), p_codes: ['A1B2C3D4E5F6'], p_since: null }, null);
+    if (result.status === 404) pass(who, 'tutor_summary: функции нет (404) — миграция 039 не применена');
+    else (result.status < 300 && result.data === null) || denied(result)
+      ? pass(who, `tutor_summary с чужим ключом ничего не отдала (${result.status})`)
+      : fail(who, 'tutor_summary с чужим ключом ответила', `${result.status} ${JSON.stringify(result.data).slice(0, 120)}`);
   }
 
   // Воркер: копии базы — только администратору (роль спрашивает у базы, rpc/is_admin).
