@@ -523,8 +523,12 @@ export async function backupStep(env, { now = new Date(), budget = MAX_SUBREQUES
     current.leaseUntil = null;
     fail(current, 'прошлый шаг оборвался, не записав итог (закрыли вкладку админки во время копии или лимит процессора/памяти воркера)');
     if (!state.current) {
-      await putObject(env, STATE_PATH, JSON.stringify(state), 'application/json', count);
-      return { ...snapshotProgress(current), done: false, requests: count.n };
+      if (!start) {
+        await putObject(env, STATE_PATH, JSON.stringify(state), 'application/json', count);
+        return { ...snapshotProgress(current), done: false, abandoned: true, requests: count.n };
+      }
+      // Ночной запуск и кнопка — сразу новая копия: иначе её не было бы до следующей ночи.
+      current = null;
     }
   }
   if (!current) {
@@ -557,7 +561,8 @@ export async function backupStep(env, { now = new Date(), budget = MAX_SUBREQUES
   count.max = budget;
   count.until = undefined;
   await putObject(env, STATE_PATH, JSON.stringify(state), 'application/json', count);
-  return { ...snapshotProgress(current), done, requests: count.n };
+  // abandoned — копию бросили на этом шаге: продолжать нечего (админка говорит об этом прямо).
+  return { ...snapshotProgress(current), done, abandoned: !done && !state.current, requests: count.n };
 }
 
 /* Список копий для админки: готовые частями (из истории состояния) и

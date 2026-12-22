@@ -444,7 +444,7 @@
       contact_err_human: 'Neizdevās pārbaudīt, ka esat cilvēks. Mēģiniet vēlreiz.',
       contact_err_unavailable: 'Forma pagaidām nedarbojas. Mēģiniet vēlāk.',
       contact_err_send: 'Neizdevās nosūtīt. Pārbaudiet savienojumu un mēģiniet vēlreiz.',
-      privacy_body: '<p class="privacy-updated">Pēdējais atjauninājums: 2026. gada 21. decembris.</p>'
+      privacy_body: '<p class="privacy-updated">Pēdējais atjauninājums: 2026. gada 22. decembris.</p>'
         + '<p>MathTasks (mathtasks.lv) ir skolas matemātikas uzdevumu krājums. Mēs vācam pēc iespējas mazāk datu: vārds, tālrunis un dzimšanas datums mums nav vajadzīgi un netiek prasīti. E-pasts nav vajadzīgs ne profilam, ne dueļiem; to var norādīt tikai saziņas veidlapā, ja vēlaties saņemt atbildi.</p>'
         + '<h2>Kas atbild par datiem</h2>'
         + '<p>Boriss Gogoļevs. Sazināties var ar veidlapu <a href="#contact">«Rakstiet mums»</a> šīs lapas beigās.</p>'
@@ -1899,7 +1899,7 @@
       contact_err_human: 'Не удалось проверить, что вы человек. Попробуйте ещё раз.',
       contact_err_unavailable: 'Форма пока не работает. Попробуйте позже.',
       contact_err_send: 'Не удалось отправить. Проверьте подключение и попробуйте ещё раз.',
-      privacy_body: '<p class="privacy-updated">Последнее обновление: 21 декабря 2026 г.</p>'
+      privacy_body: '<p class="privacy-updated">Последнее обновление: 22 декабря 2026 г.</p>'
         + '<p>MathTasks (mathtasks.lv) — сборник школьных задач по математике. Мы собираем как можно меньше данных: имя, телефон и дата рождения нам не нужны и не запрашиваются. Почта не нужна ни для профиля, ни для дуэлей; оставить её можно только в форме обращения, если вам нужен ответ.</p>'
         + '<h2>Кто отвечает за данные</h2>'
         + '<p>Boriss Gogoļevs. Связаться можно через форму <a href="#contact">«Написать нам»</a> в конце этой страницы.</p>'

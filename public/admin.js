@@ -7147,14 +7147,15 @@
   }
 
   /* Кнопка делает шаги один за другим, пока копия не будет готова (обычно
-     2–4 минуты). Закрыли вкладку или шаг упал — копию доделает расписание. */
+     2–4 минуты). Закрыли вкладку или шаг упал — копию доделает расписание;
+     после шести сбоев подряд она брошена (abandoned), и продолжать нечего. */
   byId('adm-backup-run')?.addEventListener('click', async event => {
     const btn = event.currentTarget;
     const status = byId('adm-backup-status');
     btn.disabled = true;
     if (status) status.textContent = 'Снимаем копию…';
+    let step = null;
     try {
-      let step = null;
       for (let i = 0; i < 60 && !step?.done; i++) {
         const res = await staffFetch('/api/backup/run', { method: 'POST' });
         step = await res.json().catch(() => ({}));
@@ -7171,7 +7172,13 @@
       if (step?.done) await loadBackupStatus();
       else if (status) status.textContent = 'Копия ещё не готова — её доделает расписание в течение часа.';
     } catch (error) {
-      if (status) status.textContent = `Шаг копии не прошёл: ${error.message}. Копию продолжит расписание (каждые 10 минут).`;
+      // Опись пишется до уборки: на этапе cleanup сама копия уже готова.
+      const next = step?.abandoned && step.phase === 'cleanup'
+        ? 'Сама копия готова, не удалось только убрать старые: уборку повторит следующая копия.'
+        : step?.abandoned
+        ? `Эту копию расписание больше не продолжит (сбоев подряд: ${step.failures}). Новая начнётся ночью (03:00 UTC) или по кнопке.`
+        : 'Начатую копию продолжит расписание (каждые 10 минут).';
+      if (status) status.textContent = `Шаг копии не прошёл: ${error.message}. ${next}`;
     } finally {
       btn.disabled = false;
     }
@@ -7311,9 +7318,9 @@
     if (full) setTaskMode(full);
   });
 
-  // «К списку ↓» ведёт к списку, а не к свёрнутой шапке.
+  // «К списку ↓» ведёт к списку, а не к свёрнутой шапке; сохранённый выбор не меняем.
   const scrollToNoCheck = () => {
-    if (noCheckCollapsed) setNoCheckCollapsed(false);
+    if (noCheckCollapsed) { noCheckCollapsed = false; applyNoCheckCollapsed(); }
     byId('adm-nocheck-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   document.querySelector('[data-scroll-nocheck]')?.addEventListener('click', scrollToNoCheck);

@@ -286,6 +286,80 @@ describe('генератор задач и Gemini убраны (15.12.2026)', ()
     expect(html).toContain('id="btn-show-ai-prompt"');
     expect(html).toContain('id="ai-prompt-dialog"');
     expect(html).toContain('id="btn-suggest-label"');
-    expect(html).toMatch(/admin\.js\?v=20261221-2/);
+    expect(html).toMatch(/admin\.js\?v=20261222-1/);
+  });
+});
+
+describe('«Обзор»: сворачивание списка и кнопка копии', () => {
+  // Настоящий кусок admin.js на поддельной странице: важно, что остаётся в хранилище.
+  const setup = saved => {
+    const code = js.slice(js.indexOf('  const NOCHECK_COLLAPSED_KEY'), js.indexOf("  document.querySelector('[data-scroll-nocheck]')?.addEventListener('click'"));
+    const list = { hidden: false, dataset: { count: '7' }, addEventListener() {} };
+    const btn = { textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(_, fn) { this.click = fn; } };
+    const panel = { scrolled: 0, scrollIntoView() { this.scrolled++; } };
+    const els = { 'adm-nocheck-list': list, 'adm-nocheck-toggle': btn, 'adm-nocheck-panel': panel };
+    const store = new Map(saved === null ? [] : [['mt-admin-nocheck-collapsed', saved]]);
+    const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+    const scroll = new Function('byId', 'localStorage', `${code}\nreturn scrollToNoCheck;`)(id => els[id], storage);
+    return { list, btn, panel, scroll, saved: () => store.get('mt-admin-nocheck-collapsed') };
+  };
+
+  it('«к списку ↓» раскрывает список на этот раз, выбор «свёрнуто» остаётся', () => {
+    const page = setup('1');
+    expect(page.list.hidden).toBe(true);
+    page.scroll();
+    expect(page.list.hidden).toBe(false);
+    expect(page.btn.attrs['aria-expanded']).toBe('true');
+    expect(page.btn.textContent).toBe('Свернуть');
+    expect(page.panel.scrolled).toBe(1);
+    expect(page.saved()).toBe('1');
+  });
+
+  it('кнопка «Свернуть / Развернуть» выбор по-прежнему запоминает', () => {
+    const page = setup(null);
+    page.btn.click();
+    expect([page.list.hidden, page.saved(), page.btn.textContent]).toEqual([true, '1', 'Развернуть (7)']);
+    page.btn.click();
+    expect([page.list.hidden, page.saved()]).toEqual([false, '0']);
+  });
+
+  // Настоящий обработчик кнопки: что он напишет на такой ответ воркера.
+  const pressBackup = async answer => {
+    const start = js.indexOf("  byId('adm-backup-run')?.addEventListener");
+    const code = js.slice(start, js.indexOf("  byId('adm-notify-test')?.addEventListener", start));
+    let click;
+    const btn = { disabled: false, addEventListener(_, fn) { click = fn; } };
+    const status = { textContent: '' };
+    let reloaded = 0;
+    new Function('byId', 'staffFetch', 'loadBackupStatus', 'backupProgress', code)(
+      id => ({ 'adm-backup-run': btn, 'adm-backup-status': status })[id], answer, async () => { reloaded++; }, () => 'шаг');
+    await click({ currentTarget: btn });
+    expect(btn.disabled).toBe(false);
+    return { text: status.textContent, reloaded };
+  };
+  const reply = (data, status = 200) => async () => new Response(JSON.stringify(data), { status });
+
+  it('копия брошена — админка не обещает её продолжить', async () => {
+    const { text } = await pressBackup(reply({ error: 'tasks: 500', phase: 'tables', failures: 6, abandoned: true }));
+    expect(text).toBe('Шаг копии не прошёл: tasks: 500. Эту копию расписание больше не продолжит (сбоев подряд: 6). Новая начнётся ночью (03:00 UTC) или по кнопке.');
+  });
+
+  it('упала только уборка — сказано, что копия готова', async () => {
+    const { text } = await pressBackup(reply({ error: 'storage: 500', phase: 'cleanup', failures: 6, abandoned: true }));
+    expect(text).toContain('Сама копия готова');
+    expect(text).not.toContain('не продолжит');
+  });
+
+  it('обычный сбой, старый воркер без признака, отказ и обрыв сети — копию продолжит расписание', async () => {
+    for (const answer of [
+      reply({ error: 'tasks: 500', phase: 'tables', failures: 1, abandoned: false }),
+      reply({ error: 'tasks: 500', phase: 'tables', failures: 6 }),
+      reply({ error: 'нет доступа' }, 403),
+      async () => { throw new Error('Failed to fetch'); }
+    ]) expect((await pressBackup(answer)).text).toMatch(/Начатую копию продолжит расписание \(каждые 10 минут\)\.$/);
+  });
+
+  it('копия готова — список обновляется', async () => {
+    expect((await pressBackup(reply({ done: true, abandoned: false }))).reloaded).toBe(1);
   });
 });

@@ -282,7 +282,12 @@ describe('копия частями: шаги', () => {
       fail: ({ path }) => (path === '/rest/v1/tasks' ? new Response('{"code":"XX000"}', { status: 500 }) : null)
     });
     vi.stubGlobal('fetch', fake.fetchMock);
-    for (let i = 0; i < MAX_FAILURES + 3; i++) await backupStep(env, { now: at(i * 10), start: i === 0 });
+    const steps = [];
+    for (let i = 0; i < MAX_FAILURES + 3; i++) steps.push(await backupStep(env, { now: at(i * 10), start: i === 0 }));
+    // Признак — ровно в том шаге, на котором копию бросили: по нему админка не обещает продолжения.
+    const dropped = steps.filter(step => step.abandoned);
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0]).toMatchObject({ done: false, failures: MAX_FAILURES });
     const state = readState(fake.objects);
     expect(state.current).toBe(null);
     expect(state.lastError.message).toMatch(/брошена после 6 сбоев/);
@@ -382,6 +387,43 @@ describe('копия частями: шаги', () => {
     // Аренда кончилась — срок действует.
     expect(await backupStep(env, { now: at(late + 4) })).toMatchObject({ idle: true });
     expect(readState(fake.objects).lastError.message).toMatch(/не успела за 8 часов/);
+  });
+
+  // Копия, у которой уже пять сбоев подряд, а шестой шаг оборвала среда.
+  const cutSixthTime = async () => {
+    const fake = fakeSupabase(baseTables());
+    vi.stubGlobal('fetch', fake.fetchMock);
+    await backupStep(env, { now: at(0), budget: 15, start: true });
+    const state = readState(fake.objects);
+    state.current.failures = MAX_FAILURES - 1;
+    state.current.leaseUntil = at(5).toISOString();
+    fake.objects.set(STATE_PATH, Buffer.from(JSON.stringify(state)));
+    const old = [...fake.objects.keys()].filter(k => k.startsWith(`snapshots/${stampOf(at(0))}/`));
+    expect(old.length).toBeGreaterThan(0);
+    return fake;
+  };
+
+  it('шестой обрыв пришёлся на ночной старт — новая копия начинается сразу', async () => {
+    const fake = await cutSixthTime();
+    const before = fake.calls.length;
+    const result = await backupStep(env, { now: at(20), start: true });
+    expect(fake.calls.length - before).toBeLessThanOrEqual(MAX_SUBREQUESTS);
+    expect(result).toMatchObject({ stamp: stampOf(at(20)), failures: 0, abandoned: false });
+    expect(readState(fake.objects).lastError.message).toMatch(/2026-12-21T03-00-00 брошена после 6 сбоев/);
+    const steps = result.done ? [{ result }] : await runToEnd(fake, { startAt: 30 });
+    expect(steps.at(-1).result).toMatchObject({ done: true, abandoned: false, stamp: stampOf(at(20)) });
+    expect(readState(fake.objects).lastError).toBe(null);
+    // Папку брошенной копии убрала уборка новой.
+    expect([...fake.objects.keys()].some(k => k.startsWith(`snapshots/${stampOf(at(0))}/`))).toBe(false);
+  });
+
+  it('шестой обрыв, а шаг обычный — копия брошена, новая не начинается', async () => {
+    const fake = await cutSixthTime();
+    const result = await backupStep(env, { now: at(20) });
+    expect(result).toMatchObject({ stamp: stampOf(at(0)), done: false, abandoned: true, failures: MAX_FAILURES });
+    expect(result.error).toMatch(/оборвался/);
+    expect(readState(fake.objects).current).toBe(null);
+    expect(await backupStep(env, { now: at(30) })).toMatchObject({ idle: true });
   });
 
   it('аренда истекла без итога — прошлый шаг оборвала среда, это сбой', async () => {
