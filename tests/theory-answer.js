@@ -5,7 +5,7 @@ export const formulas = text => [...text.matchAll(/\$([^$]+)\$/g)].map(m => m[1]
 const clean = tex => tex
   .replace(/(\d)(\\[,; ]|~|\s)+(?=\d{3}(?!\d))/g, '$1') // разряды: 12\,000
   .replace(/\\(left|right|displaystyle|quad|qquad)(?![a-z])/g, ' ').replace(/\\[,;:! ]/g, ' ').replace(/~/g, ' ')
-  
+
   .replace(/_(?:\{([^}]*)\}|(\\?[a-z0-9]))/gi, (_, long, one) => `_${(long ?? one).replace(/-/g, 'm').replace(/\+/g, 'p').replace(/\W/g, '')} `) // a_{n-1} → «a_nm1»: своя переменная
   .replace(/\^\{?\\circ\}?|\\%|°/g, ' ').replace(/\{,\}/g, '.').replace(/(\d),(\d)/g, '$1.$2').replace(/[−–]/g, '-').replace(/\\[dt]frac/g, '\\frac').replace(/\\frac\s*(\d)\s*(\d)/g, '\\frac{$1}{$2}');
 
