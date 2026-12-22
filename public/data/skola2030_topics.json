@@ -2453,15 +2453,15 @@
   },
   {
     "id": 74,
-    "slug": "visp-kopas-un-varbutiba",
+    "slug": "visp-kopas",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "statistika",
     "position": 1,
-    "title_ru": "10.1. Множества и вероятность",
-    "title_lv": "10.1. Kopas un varbūtība",
-    "description_ru": "Множества и операции над ними, диаграммы Эйлера–Венна, случайные события, частота и вероятность.",
-    "description_lv": "Kopas un darbības ar tām, Eilera–Venna diagrammas, nejauši notikumi, biežums un varbūtība.",
+    "title_ru": "10.1. Множества",
+    "title_lv": "10.1. Kopas",
+    "description_ru": "Множество, элемент и подмножество, конечные и бесконечные множества, числовые множества, операции над множествами, диаграммы Эйлера–Венна.",
+    "description_lv": "Kopa, elements un apakškopa, galīgas un bezgalīgas kopas, skaitļu kopas, darbības ar kopām, Eilera–Venna diagrammas.",
     "subtopics": [
       {
         "num": "10.1.1",
@@ -2485,502 +2485,600 @@
       },
       {
         "num": "10.1.5",
-        "ru": "Случайное событие, элементарные исходы, пространство исходов",
-        "lv": "Nejaušs notikums, elementārnotikumi, notikumu telpa"
-      },
-      {
-        "num": "10.1.6",
-        "ru": "Абсолютная и относительная частота",
-        "lv": "Absolūtais un relatīvais biežums"
-      },
-      {
-        "num": "10.1.7",
-        "ru": "Статистическая вероятность",
-        "lv": "Statistiskā varbūtība"
-      },
-      {
-        "num": "10.1.8",
-        "ru": "Классическая вероятность, вычисление вероятности",
-        "lv": "Klasiskā varbūtība, varbūtības aprēķināšana"
-      },
-      {
-        "num": "10.1.9",
         "ru": "Числовые множества N, Z, Q, R; способы задания множества",
         "lv": "Skaitļu kopas N, Z, Q, R; kopas uzdošanas veidi"
-      },
+      }
+    ]
+  },
+  {
+    "id": 75,
+    "slug": "visp-kombinatorika-un-varbutiba",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "statistika",
+    "position": 2,
+    "title_ru": "10.2. Комбинаторика и вероятность",
+    "title_lv": "10.2. Kombinatorika un varbūtība",
+    "description_ru": "Правила суммы и произведения, полный перебор, случайные события, частота, статистическая и классическая вероятность, противоположное событие.",
+    "description_lv": "Saskaitīšanas un reizināšanas likums, pilnā pārlase, nejauši notikumi, biežums, statistiskā un klasiskā varbūtība, pretējais notikums.",
+    "subtopics": [
       {
-        "num": "10.1.10",
+        "num": "10.2.1",
         "ru": "Комбинаторика: правила сложения и умножения",
         "lv": "Kombinatorika: saskaitīšanas un reizināšanas likums"
       },
       {
-        "num": "10.1.11",
+        "num": "10.2.2",
         "ru": "Полный перебор, схемы и графы для подсчёта элементов",
         "lv": "Pilnā pārlase, shēmas un grafi elementu skaita noteikšanai"
       },
       {
-        "num": "10.1.12",
+        "num": "10.2.3",
+        "ru": "Случайное событие, элементарные исходы, пространство исходов",
+        "lv": "Nejaušs notikums, elementārnotikumi, notikumu telpa"
+      },
+      {
+        "num": "10.2.4",
+        "ru": "Абсолютная и относительная частота",
+        "lv": "Absolūtais un relatīvais biežums"
+      },
+      {
+        "num": "10.2.5",
+        "ru": "Статистическая вероятность",
+        "lv": "Statistiskā varbūtība"
+      },
+      {
+        "num": "10.2.6",
+        "ru": "Классическая вероятность, вычисление вероятности",
+        "lv": "Klasiskā varbūtība, varbūtības aprēķināšana"
+      },
+      {
+        "num": "10.2.7",
         "ru": "Достоверное, невозможное и противоположное события",
         "lv": "Drošs, neiespējams un pretējais notikums"
       }
     ]
   },
   {
-    "id": 75,
-    "slug": "visp-statistikas-elementi",
+    "id": 76,
+    "slug": "visp-statistika",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "statistika",
-    "position": 2,
-    "title_ru": "10.2. Элементы статистики",
-    "title_lv": "10.2. Statistikas elementi",
-    "description_ru": "Генеральная совокупность и выборка, таблицы и диаграммы, меры центра и разброса, связь двух переменных.",
-    "description_lv": "Ģenerālkopa un izlase, tabulas un diagrammas, centrālās tendences un izkliedes rādītāji, divu mainīgo sakarība.",
+    "position": 3,
+    "title_ru": "10.3. Статистика",
+    "title_lv": "10.3. Statistika",
+    "description_ru": "Генеральная совокупность и выборка, виды данных, таблицы и диаграммы, меры центра и разброса, квартили, связь двух переменных, статистическое исследование.",
+    "description_lv": "Ģenerālkopa un izlase, datu veidi, tabulas un diagrammas, centrālās tendences un izkliedes rādītāji, kvartiles, divu mainīgo sakarība, statistiskais pētījums.",
     "subtopics": [
       {
-        "num": "10.2.1",
+        "num": "10.3.1",
         "ru": "Генеральная совокупность (популяция) и выборка; репрезентативная выборка",
         "lv": "Populācija (ģenerālkopa) un izlase; reprezentatīva izlase"
       },
       {
-        "num": "10.2.2",
+        "num": "10.3.2",
         "ru": "Типы данных: количественные (дискретные, непрерывные) и категориальные",
         "lv": "Datu veidi: kvantitatīvie (diskrētie, nepārtrauktie) un kategoriālie"
       },
       {
-        "num": "10.2.3",
+        "num": "10.3.3",
         "ru": "Сведение данных в таблицы частот; группировка данных по интервалам",
         "lv": "Datu apkopošana biežuma tabulās; datu grupēšana intervālos"
       },
       {
-        "num": "10.2.4",
+        "num": "10.3.4",
         "ru": "Диаграммы: столбчатые, линейные, круговые, гистограмма, «ящик с усами»",
         "lv": "Datu attēlošana: stabiņu, līniju, sektoru diagrammas, histogramma, kastu diagramma"
       },
       {
-        "num": "10.2.5",
+        "num": "10.3.5",
         "ru": "Меры центра: среднее, медиана, мода",
         "lv": "Centrālās tendences rādītāji: vidējais aritmētiskais, mediāna, moda"
       },
       {
-        "num": "10.2.6",
+        "num": "10.3.6",
         "ru": "Меры разброса: размах, среднее абсолютное отклонение, стандартное отклонение",
         "lv": "Izkliedes rādītāji: amplitūda, vidējā absolūtā novirze, standartnovirze"
       },
       {
-        "num": "10.2.7",
+        "num": "10.3.7",
         "ru": "Анализ связи двух переменных (диаграмма рассеяния)",
         "lv": "Divu mainīgo sakarības analīze (izkliedes diagramma)"
       },
       {
-        "num": "10.2.8",
+        "num": "10.3.8",
         "ru": "Интерпретация данных и выводы",
         "lv": "Datu interpretācija un secinājumi"
       },
       {
-        "num": "10.2.9",
+        "num": "10.3.9",
         "ru": "Квартили, межквартильный размах и «ящик с усами»",
         "lv": "Kvartiles, starpkvartiļu amplitūda un kastu diagramma"
       },
       {
-        "num": "10.2.10",
+        "num": "10.3.10",
         "ru": "Форма и симметричность распределения; сравнение двух наборов данных",
         "lv": "Datu sadalījuma forma un simetriskums; divu datu kopu salīdzināšana"
       },
       {
-        "num": "10.2.11",
+        "num": "10.3.11",
         "ru": "Вводящие в заблуждение представления данных и недостоверные данные",
         "lv": "Maldinoši datu attēlojumi un neticami dati"
       },
       {
-        "num": "10.2.12",
+        "num": "10.3.12",
         "ru": "Статистическое исследование: выбор вопроса, сбор и анализ данных",
         "lv": "Statistiskais pētījums: jautājuma izvēle, datu ieguve un analīze"
       }
     ]
   },
   {
-    "id": 76,
-    "slug": "visp-skaitliskie-aprekini-dzives-darbiba",
+    "id": 77,
+    "slug": "visp-skaitli-procenti-un-tuvinajumi",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "algebra",
-    "position": 3,
-    "title_ru": "10.3. Вычисления в жизненных ситуациях",
-    "title_lv": "10.3. Skaitliskie aprēķini dzīves darbībā",
-    "description_ru": "Рациональные числа, проценты и пропорции, степени и корни, стандартный вид числа, логарифм, приближённые вычисления.",
-    "description_lv": "Racionāli skaitļi, procenti un proporcijas, pakāpes un saknes, skaitļa standartforma, logaritms, tuvinātie aprēķini.",
+    "position": 4,
+    "title_ru": "10.4. Числа, проценты и приближённые вычисления",
+    "title_lv": "10.4. Skaitļi, procenti un tuvinājumi",
+    "description_ru": "Действия с рациональными числами, проценты и процентные пункты, отношения и пропорции, стандартный вид числа, сложные проценты, округление и единицы измерения.",
+    "description_lv": "Darbības ar racionāliem skaitļiem, procenti un procentu punkti, attiecības un proporcijas, skaitļa standartforma, saliktie procenti, noapaļošana un mērvienības.",
     "subtopics": [
       {
-        "num": "10.3.1",
+        "num": "10.4.1",
         "ru": "Действия с рациональными числами",
         "lv": "Darbības ar racionāliem skaitļiem"
       },
       {
-        "num": "10.3.2",
+        "num": "10.4.2",
         "ru": "Проценты, процентные пункты",
         "lv": "Procenti, procentu punkti"
       },
       {
-        "num": "10.3.3",
+        "num": "10.4.3",
         "ru": "Отношения и пропорции",
         "lv": "Attiecības un proporcijas"
       },
       {
-        "num": "10.3.4",
-        "ru": "Степень с целым и рациональным показателем, свойства степеней",
-        "lv": "Pakāpe ar veselu un racionālu kāpinātāju, pakāpju īpašības"
-      },
-      {
-        "num": "10.3.5",
-        "ru": "Корень n-й степени, действия с корнями",
-        "lv": "n-tās pakāpes sakne, darbības ar saknēm"
-      },
-      {
-        "num": "10.3.6",
+        "num": "10.4.4",
         "ru": "Стандартный вид числа, действия с числами в стандартном виде",
         "lv": "Skaitļa standartforma (normālforma), darbības ar skaitļiem standartformā"
       },
       {
-        "num": "10.3.7",
-        "ru": "Логарифм, определение логарифма",
-        "lv": "Logaritms, logaritma definīcija"
-      },
-      {
-        "num": "10.3.8",
+        "num": "10.4.5",
         "ru": "Приближённые вычисления, округление, перевод единиц",
         "lv": "Tuvinātie aprēķini, noapaļošana, mērvienību pārveidošana"
       },
       {
-        "num": "10.3.9",
+        "num": "10.4.6",
         "ru": "Сложные проценты: формула, накопленная сумма, срок и процентная ставка",
         "lv": "Saliktie procenti: formula, uzkrātā vērtība, laiks un procentu likme"
+      }
+    ]
+  },
+  {
+    "id": 78,
+    "slug": "visp-pakapes-un-saknes",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "algebra",
+    "position": 5,
+    "title_ru": "10.5. Степени и корни",
+    "title_lv": "10.5. Pakāpes un saknes",
+    "description_ru": "Степень с целым и рациональным показателем, свойства степеней, корень n-й степени и действия с корнями.",
+    "description_lv": "Pakāpe ar veselu un racionālu kāpinātāju, pakāpju īpašības, n-tās pakāpes sakne un darbības ar saknēm.",
+    "subtopics": [
+      {
+        "num": "10.5.1",
+        "ru": "Степень с целым и рациональным показателем, свойства степеней",
+        "lv": "Pakāpe ar veselu un racionālu kāpinātāju, pakāpju īpašības"
       },
       {
-        "num": "10.3.10",
+        "num": "10.5.2",
+        "ru": "Корень n-й степени, действия с корнями",
+        "lv": "n-tās pakāpes sakne, darbības ar saknēm"
+      },
+      {
+        "num": "10.5.3",
         "ru": "Запись степени с рациональным показателем в виде корня и наоборот",
         "lv": "Pakāpes ar racionālu kāpinātāju pierakstīšana kā sakne un otrādi"
+      }
+    ]
+  },
+  {
+    "id": 79,
+    "slug": "visp-eksponentfunkcija-un-logaritms",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "funkcijas",
+    "position": 6,
+    "title_ru": "10.6. Показательная функция, показательные уравнения и логарифм",
+    "title_lv": "10.6. Eksponentfunkcija, eksponentvienādojumi un logaritms",
+    "description_ru": "Показательная функция и её график, определение логарифма, показательные уравнения, десятичный логарифм и применения логарифма.",
+    "description_lv": "Eksponentfunkcija un tās grafiks, logaritma definīcija, eksponentvienādojumi, decimāllogaritms un logaritma lietojumi.",
+    "subtopics": [
+      {
+        "num": "10.6.1",
+        "ru": "Показательная функция и её график — экспонента; связь с геометрической прогрессией",
+        "lv": "Eksponentfunkcija un tās grafiks — eksponente; saistība ar ģeometrisko progresiju"
       },
       {
-        "num": "10.3.11",
+        "num": "10.6.2",
+        "ru": "Значение степени с рациональным показателем по графику показательной функции; сравнение чисел",
+        "lv": "Pakāpes ar racionālu kāpinātāju vērtība no eksponentfunkcijas grafika; skaitļu salīdzināšana"
+      },
+      {
+        "num": "10.6.3",
+        "ru": "Логарифм, определение логарифма",
+        "lv": "Logaritms, logaritma definīcija"
+      },
+      {
+        "num": "10.6.4",
+        "ru": "Простейшие показательные уравнения: корень по графику и через определение логарифма",
+        "lv": "Vienkāršākie eksponentvienādojumi: saknes noteikšana no grafika un ar logaritma definīciju"
+      },
+      {
+        "num": "10.6.5",
+        "ru": "Показательные уравнения (свойства степеней, определение логарифма)",
+        "lv": "Eksponentvienādojumi (pakāpju īpašības, logaritma definīcija)"
+      },
+      {
+        "num": "10.6.6",
+        "ru": "Показательное уравнение a^x = b: точный и приближённый корень, сложные проценты",
+        "lv": "Eksponentvienādojums a^x = b: precīzā un aptuvenā sakne, saliktie procenti"
+      },
+      {
+        "num": "10.6.7",
         "ru": "Десятичный логарифм, формула перехода к новому основанию, значение логарифма на калькуляторе",
         "lv": "Decimāllogaritms, bāzes maiņas formula, logaritma vērtība ar kalkulatoru"
       },
       {
-        "num": "10.3.12",
+        "num": "10.6.8",
         "ru": "Применение логарифма (pH, децибелы, определение времени)",
         "lv": "Logaritma lietojums (pH, decibeli, laika noteikšana)"
       }
     ]
   },
   {
-    "id": 77,
-    "slug": "visp-plaknes-figuras-praktiskos-kontekstos",
+    "id": 80,
+    "slug": "visp-planimetrija",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "planimetrija",
-    "position": 4,
-    "title_ru": "10.4. Фигуры на плоскости в практических задачах",
-    "title_lv": "10.4. Plaknes figūras praktiskos kontekstos",
-    "description_ru": "Свойства и движения плоских фигур, площадь, векторы на плоскости и в пространстве, координаты, уравнение прямой.",
-    "description_lv": "Plaknes figūru īpašības un pārvietojumi, laukums, vektori plaknē un telpā, koordinātas, taisnes vienādojums.",
+    "position": 7,
+    "title_ru": "10.7. Планиметрия",
+    "title_lv": "10.7. Planimetrija",
+    "description_ru": "Соотношения в треугольнике и четырёхугольнике, равенство и подобие фигур, вычисление площади, движения плоскости.",
+    "description_lv": "Sakarības trijstūrī un četrstūrī, figūru vienādība un līdzība, laukuma aprēķināšana, pārvietojumi plaknē.",
     "subtopics": [
       {
-        "num": "10.4.1",
+        "num": "10.7.1",
         "ru": "Соотношения между сторонами, углами и характерными отрезками треугольника и четырёхугольника",
         "lv": "Sakarības starp trijstūra, četrstūra malām, leņķiem un raksturīgo nogriežņu garumiem"
       },
       {
-        "num": "10.4.2",
+        "num": "10.7.2",
         "ru": "Равенство и подобие плоских фигур",
         "lv": "Plaknes figūru vienādība un līdzība"
       },
       {
-        "num": "10.4.3",
+        "num": "10.7.3",
         "ru": "Площадь фигур: разбиение на части и достраивание до известной фигуры",
         "lv": "Figūru laukums: sadalīšana daļās un papildināšana līdz pazīstamai figūrai"
       },
       {
-        "num": "10.4.4",
+        "num": "10.7.4",
         "ru": "Движения плоскости: параллельный перенос, осевая симметрия, поворот",
         "lv": "Pārvietojumi: paralēlā pārnese, aksiālā simetrija, pagrieziens"
-      },
+      }
+    ]
+  },
+  {
+    "id": 81,
+    "slug": "visp-vektori-un-taisnes-vienadojums",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "planimetrija",
+    "position": 8,
+    "title_ru": "10.8. Векторы и уравнение прямой",
+    "title_lv": "10.8. Vektori un taisnes vienādojums",
+    "description_ru": "Векторы и действия с ними, координаты и длина вектора, расстояние между точками, векторы в пространстве, уравнение прямой.",
+    "description_lv": "Vektori un darbības ar tiem, vektora koordinātas un garums, attālums starp punktiem, vektori telpā, taisnes vienādojums.",
+    "subtopics": [
       {
-        "num": "10.4.5",
+        "num": "10.8.1",
         "ru": "Вектор, скалярные и векторные величины; равные, противоположные, одинаково и противоположно направленные векторы",
         "lv": "Vektors, skalāri un vektoriāli lielumi; vienādi, pretēji, vienādi vērsti un pretēji vērsti vektori"
       },
       {
-        "num": "10.4.6",
+        "num": "10.8.2",
         "ru": "Координаты и длина вектора, действия в координатах; расстояние между точками, середина отрезка",
         "lv": "Vektora koordinātas un garums, darbības koordinātu formā; attālums starp punktiem, nogriežņa viduspunkts"
       },
       {
-        "num": "10.4.7",
-        "ru": "Векторы в пространстве, координаты в пространстве",
-        "lv": "Vektori telpā, telpas koordinātas"
-      },
-      {
-        "num": "10.4.8",
-        "ru": "Уравнение прямой, угловой коэффициент, приращение аргумента и функции",
-        "lv": "Taisnes vienādojums, virziena koeficients, argumenta un funkcijas pieaugums"
-      },
-      {
-        "num": "10.4.9",
+        "num": "10.8.3",
         "ru": "Сложение и вычитание векторов: правило треугольника и параллелограмма",
         "lv": "Vektoru saskaitīšana un atņemšana: trijstūra un paralelograma likums"
       },
       {
-        "num": "10.4.10",
+        "num": "10.8.4",
         "ru": "Умножение вектора на число",
         "lv": "Vektora reizināšana ar skaitli"
       },
       {
-        "num": "10.4.11",
+        "num": "10.8.5",
+        "ru": "Векторы в пространстве, координаты в пространстве",
+        "lv": "Vektori telpā, telpas koordinātas"
+      },
+      {
+        "num": "10.8.6",
+        "ru": "Уравнение прямой, угловой коэффициент, приращение аргумента и функции",
+        "lv": "Taisnes vienādojums, virziena koeficients, argumenta un funkcijas pieaugums"
+      },
+      {
+        "num": "10.8.7",
         "ru": "Общее уравнение прямой Ax + By + C = 0, построение прямой",
         "lv": "Taisnes vispārīgais vienādojums Ax + By + C = 0, taisnes attēlošana"
       },
       {
-        "num": "10.4.12",
+        "num": "10.8.8",
         "ru": "Уравнение Ax + By = C в натуральных числах",
         "lv": "Vienādojums Ax + By = C naturālo skaitļu kopā"
       }
     ]
   },
   {
-    "id": 78,
-    "slug": "visp-funkcijas-ka-realu-situaciju-matematiskais-mod",
+    "id": 82,
+    "slug": "visp-funkcijas",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "funkcijas",
-    "position": 5,
-    "title_ru": "10.5. Функции как модели реальных ситуаций",
-    "title_lv": "10.5. Funkcijas kā reālu situāciju matemātiskais modelis",
-    "description_ru": "Числовые последовательности и геометрическая прогрессия, дробно-линейная и показательная функции, моделирование реальных процессов.",
-    "description_lv": "Skaitļu virknes un ģeometriskā progresija, daļveida funkcija un eksponentfunkcija, reālu procesu modelēšana.",
+    "position": 9,
+    "title_ru": "10.9. Функции",
+    "title_lv": "10.9. Funkcijas",
+    "description_ru": "Понятие функции, область определения и множество значений, линейная, квадратичная и дробно-линейная функции, описание ситуаций по графику.",
+    "description_lv": "Funkcijas jēdziens, definīcijas kopa un vērtību kopa, lineārā funkcija, kvadrātfunkcija un daļveida funkcija, situāciju raksturošana pēc grafika.",
     "subtopics": [
       {
-        "num": "10.5.1",
-        "ru": "Виды числовых последовательностей: возрастающие, убывающие, постоянные, конечные, бесконечные и знакочередующиеся",
-        "lv": "Skaitļu virkņu veidi: augošas, dilstošas, konstantas, galīgas, bezgalīgas un maiņzīmju virknes"
-      },
-      {
-        "num": "10.5.2",
-        "ru": "Геометрическая прогрессия, формула общего члена, сложные проценты",
-        "lv": "Ģeometriskā progresija, vispārīgā locekļa formula, saliktie procenti"
-      },
-      {
-        "num": "10.5.3",
-        "ru": "Формула, график и свойства функции; линейная и квадратичная функции",
-        "lv": "Funkcijas formula, grafiks un īpašības; lineārā funkcija un kvadrātfunkcija"
-      },
-      {
-        "num": "10.5.4",
-        "ru": "Приращение аргумента и функции, возрастающие и убывающие функции",
-        "lv": "Argumenta un funkcijas pieaugums, augošas un dilstošas funkcijas"
-      },
-      {
-        "num": "10.5.5",
-        "ru": "Дробно-линейная функция и её график — гипербола",
-        "lv": "Daļveida funkcija un tās grafiks — hiperbola"
-      },
-      {
-        "num": "10.5.6",
-        "ru": "Показательная функция и её график — экспонента; связь с геометрической прогрессией",
-        "lv": "Eksponentfunkcija un tās grafiks — eksponente; saistība ar ģeometrisko progresiju"
-      },
-      {
-        "num": "10.5.7",
-        "ru": "Простейшие показательные уравнения: корень по графику и через определение логарифма",
-        "lv": "Vienkāršākie eksponentvienādojumi: saknes noteikšana no grafika un ar logaritma definīciju"
-      },
-      {
-        "num": "10.5.8",
-        "ru": "Описание ситуаций по графику: линейная, квадратичная, дробно-линейная и показательная функции",
-        "lv": "Situāciju raksturošana pēc grafika: lineāra funkcija, kvadrātfunkcija, daļveida funkcija, eksponentfunkcija"
-      },
-      {
-        "num": "10.5.9",
-        "ru": "Последовательность как функция натурального аргумента; формула общего члена",
-        "lv": "Virkne kā naturāla argumenta funkcija; vispārīgā locekļa formula"
-      },
-      {
-        "num": "10.5.10",
-        "ru": "Свойства геометрической прогрессии и нахождение неизвестных величин; сравнение с арифметической прогрессией",
-        "lv": "Ģeometriskās progresijas īpašības un nezināmu lielumu noteikšana; salīdzinājums ar aritmētisko progresiju"
-      },
-      {
-        "num": "10.5.11",
+        "num": "10.9.1",
         "ru": "Понятие функции: область определения и область значений; является ли зависимость функцией",
         "lv": "Funkcijas jēdziens: definīcijas kopa un vērtību kopa; vai sakarība ir funkcija"
       },
       {
-        "num": "10.5.12",
-        "ru": "Значение степени с рациональным показателем по графику показательной функции; сравнение чисел",
-        "lv": "Pakāpes ar racionālu kāpinātāju vērtība no eksponentfunkcijas grafika; skaitļu salīdzināšana"
+        "num": "10.9.2",
+        "ru": "Формула, график и свойства функции; линейная и квадратичная функции",
+        "lv": "Funkcijas formula, grafiks un īpašības; lineārā funkcija un kvadrātfunkcija"
+      },
+      {
+        "num": "10.9.3",
+        "ru": "Приращение аргумента и функции, возрастающие и убывающие функции",
+        "lv": "Argumenta un funkcijas pieaugums, augošas un dilstošas funkcijas"
+      },
+      {
+        "num": "10.9.4",
+        "ru": "Дробно-линейная функция и её график — гипербола",
+        "lv": "Daļveida funkcija un tās grafiks — hiperbola"
+      },
+      {
+        "num": "10.9.5",
+        "ru": "Описание ситуаций по графику: линейная, квадратичная, дробно-линейная и показательная функции",
+        "lv": "Situāciju raksturošana pēc grafika: lineāra funkcija, kvadrātfunkcija, daļveida funkcija, eksponentfunkcija"
       }
     ]
   },
   {
-    "id": 79,
-    "slug": "visp-algebrisko-modelu-lietojums-realas-situacijas",
+    "id": 83,
+    "slug": "visp-virknes-un-geometriska-progresija",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "algebra",
-    "position": 6,
-    "title_ru": "10.6. Алгебраические модели в реальных ситуациях",
-    "title_lv": "10.6. Algebrisko modeļu lietojums reālās situācijās",
-    "description_ru": "Равносильные преобразования, методы решения уравнений, алгебраические дроби, дробные и показательные уравнения, системы уравнений, текстовые задачи.",
-    "description_lv": "Ekvivalenti pārveidojumi, vienādojumu risināšanas metodes, algebriskās daļas, daļveida un eksponentvienādojumi, vienādojumu sistēmas, teksta uzdevumi.",
+    "position": 10,
+    "title_ru": "10.10. Последовательности и геометрическая прогрессия",
+    "title_lv": "10.10. Virknes un ģeometriskā progresija",
+    "description_ru": "Числовые последовательности и их виды, формула общего члена, геометрическая прогрессия и её свойства, сравнение с арифметической прогрессией.",
+    "description_lv": "Skaitļu virknes un to veidi, vispārīgā locekļa formula, ģeometriskā progresija un tās īpašības, salīdzinājums ar aritmētisko progresiju.",
     "subtopics": [
       {
-        "num": "10.6.1",
+        "num": "10.10.1",
+        "ru": "Виды числовых последовательностей: возрастающие, убывающие, постоянные, конечные, бесконечные и знакочередующиеся",
+        "lv": "Skaitļu virkņu veidi: augošas, dilstošas, konstantas, galīgas, bezgalīgas un maiņzīmju virknes"
+      },
+      {
+        "num": "10.10.2",
+        "ru": "Последовательность как функция натурального аргумента; формула общего члена",
+        "lv": "Virkne kā naturāla argumenta funkcija; vispārīgā locekļa formula"
+      },
+      {
+        "num": "10.10.3",
+        "ru": "Геометрическая прогрессия, формула общего члена, сложные проценты",
+        "lv": "Ģeometriskā progresija, vispārīgā locekļa formula, saliktie procenti"
+      },
+      {
+        "num": "10.10.4",
+        "ru": "Свойства геометрической прогрессии и нахождение неизвестных величин; сравнение с арифметической прогрессией",
+        "lv": "Ģeometriskās progresijas īpašības un nezināmu lielumu noteikšana; salīdzinājums ar aritmētisko progresiju"
+      }
+    ]
+  },
+  {
+    "id": 84,
+    "slug": "visp-algebriskas-dalas-un-dalveida-vienadojumi",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "algebra",
+    "position": 11,
+    "title_ru": "10.11. Алгебраические дроби и дробные уравнения",
+    "title_lv": "10.11. Algebriskās daļas un daļveida vienādojumi",
+    "description_ru": "Тождественные преобразования, алгебраические дроби и действия с ними, дробные уравнения и их применение в текстовых задачах.",
+    "description_lv": "Identiski pārveidojumi, algebriskās daļas un darbības ar tām, daļveida vienādojumi un to lietojums teksta uzdevumos.",
+    "subtopics": [
+      {
+        "num": "10.11.1",
         "ru": "Тождественные и равносильные преобразования",
         "lv": "Identiski un ekvivalenti pārveidojumi"
       },
       {
-        "num": "10.6.2",
-        "ru": "Методы решения уравнений: разложение на множители, замена, графический метод",
-        "lv": "Vienādojumu risināšanas metodes: sadalīšana reizinātājos, substitūcija, grafiskā metode"
-      },
-      {
-        "num": "10.6.3",
+        "num": "10.11.2",
         "ru": "Алгебраические дроби, область определения рационального выражения",
         "lv": "Algebriskās daļas, racionālas izteiksmes definīcijas apgabals"
       },
       {
-        "num": "10.6.4",
+        "num": "10.11.3",
         "ru": "Сокращение и расширение алгебраических дробей, смена знака",
         "lv": "Algebrisko daļu saīsināšana un paplašināšana, zīmju maiņa"
       },
       {
-        "num": "10.6.5",
-        "ru": "Дробные уравнения",
-        "lv": "Daļveida vienādojumi"
-      },
-      {
-        "num": "10.6.6",
-        "ru": "Показательные уравнения (свойства степеней, определение логарифма)",
-        "lv": "Eksponentvienādojumi (pakāpju īpašības, logaritma definīcija)"
-      },
-      {
-        "num": "10.6.7",
-        "ru": "Системы уравнений с двумя неизвестными, решение как упорядоченная пара",
-        "lv": "Vienādojumu sistēmas ar diviem nezināmajiem, atrisinājums kā sakārtots skaitļu pāris"
-      },
-      {
-        "num": "10.6.8",
-        "ru": "Текстовые задачи: составление уравнений",
-        "lv": "Teksta uzdevumu modelēšana ar vienādojumiem"
-      },
-      {
-        "num": "10.6.9",
-        "ru": "Неполные квадратные уравнения и решение уравнений рассуждением",
-        "lv": "Nepilnie kvadrātvienādojumi un vienādojumu risināšana ar spriešanu"
-      },
-      {
-        "num": "10.6.10",
+        "num": "10.11.4",
         "ru": "Умножение и деление алгебраических дробей",
         "lv": "Algebrisko daļu reizināšana un dalīšana"
       },
       {
-        "num": "10.6.11",
+        "num": "10.11.5",
         "ru": "Сложение и вычитание алгебраических дробей",
         "lv": "Algebrisko daļu saskaitīšana un atņemšana"
       },
       {
-        "num": "10.6.12",
-        "ru": "Применение дробных уравнений в текстовых задачах (движение, работа, планируемое и фактическое)",
-        "lv": "Daļveida vienādojumu lietojums teksta uzdevumos (kustība, darbs, plānotais un faktiskais)"
+        "num": "10.11.6",
+        "ru": "Дробные уравнения",
+        "lv": "Daļveida vienādojumi"
       },
       {
-        "num": "10.6.13",
-        "ru": "Показательное уравнение a^x = b: точный и приближённый корень, сложные проценты",
-        "lv": "Eksponentvienādojums a^x = b: precīzā un aptuvenā sakne, saliktie procenti"
+        "num": "10.11.7",
+        "ru": "Применение дробных уравнений в текстовых задачах (движение, работа, планируемое и фактическое)",
+        "lv": "Daļveida vienādojumu lietojums teksta uzdevumos (kustība, darbs, plānotais un faktiskais)"
       }
     ]
   },
   {
-    "id": 80,
-    "slug": "visp-telpiski-kermeni-praktiskos-kontekstos",
+    "id": 85,
+    "slug": "visp-vienadojumi-un-vienadojumu-sistemas",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "algebra",
+    "position": 12,
+    "title_ru": "10.12. Уравнения и системы уравнений",
+    "title_lv": "10.12. Vienādojumi un vienādojumu sistēmas",
+    "description_ru": "Методы решения уравнений, неполные квадратные уравнения, системы уравнений с двумя неизвестными, моделирование текстовых задач.",
+    "description_lv": "Vienādojumu risināšanas metodes, nepilnie kvadrātvienādojumi, vienādojumu sistēmas ar diviem nezināmajiem, teksta uzdevumu modelēšana.",
+    "subtopics": [
+      {
+        "num": "10.12.1",
+        "ru": "Методы решения уравнений: разложение на множители, замена, графический метод",
+        "lv": "Vienādojumu risināšanas metodes: sadalīšana reizinātājos, substitūcija, grafiskā metode"
+      },
+      {
+        "num": "10.12.2",
+        "ru": "Неполные квадратные уравнения и решение уравнений рассуждением",
+        "lv": "Nepilnie kvadrātvienādojumi un vienādojumu risināšana ar spriešanu"
+      },
+      {
+        "num": "10.12.3",
+        "ru": "Системы уравнений с двумя неизвестными, решение как упорядоченная пара",
+        "lv": "Vienādojumu sistēmas ar diviem nezināmajiem, atrisinājums kā sakārtots skaitļu pāris"
+      },
+      {
+        "num": "10.12.4",
+        "ru": "Текстовые задачи: составление уравнений",
+        "lv": "Teksta uzdevumu modelēšana ar vienādojumiem"
+      }
+    ]
+  },
+  {
+    "id": 86,
+    "slug": "visp-taisnes-un-plaknes-telpa",
     "grade": 10,
     "grade_name": "Vispārīgais līmenis",
     "subject_slug": "stereometrija",
-    "position": 7,
-    "title_ru": "10.7. Пространственные тела в практических задачах",
-    "title_lv": "10.7. Telpiski ķermeņi praktiskos kontekstos",
-    "description_ru": "Прямые и плоскости в пространстве, изображение и сечения тел, многогранники и тела вращения, площадь поверхности и объём.",
-    "description_lv": "Taisnes un plaknes telpā, ķermeņu attēlošana un šķēlumi, daudzskaldņi un rotācijas ķermeņi, virsmas laukums un tilpums.",
+    "position": 13,
+    "title_ru": "10.13. Прямые и плоскости в пространстве",
+    "title_lv": "10.13. Taisnes un plaknes telpā",
+    "description_ru": "Взаимное расположение прямых и плоскостей, изображение тел, перпендикулярность, наклонная и проекция, теорема о трёх перпендикулярах, двугранный угол, сечения многогранников.",
+    "description_lv": "Taišņu un plakņu savstarpējais novietojums, telpisku ķermeņu attēlošana, perpendikularitāte, slīpne un projekcija, triju perpendikulu teorēma, divplakņu kakts, daudzskaldņu šķēlumi.",
     "subtopics": [
       {
-        "num": "10.7.1",
+        "num": "10.13.1",
         "ru": "Элементы, задающие плоскость; взаимное расположение прямых и плоскостей (пересекающиеся, параллельные, скрещивающиеся)",
         "lv": "Plakni nosakoši elementi; taišņu un plakņu savstarpējais novietojums (krustiskas, paralēlas, šķērsas taisnes)"
       },
       {
-        "num": "10.7.2",
+        "num": "10.13.2",
         "ru": "Изображение тел, параллельное проецирование",
         "lv": "Telpisku ķermeņu attēlošana, paralēlā projicēšana"
       },
       {
-        "num": "10.7.3",
-        "ru": "Сечения многогранников",
-        "lv": "Daudzskaldņu šķēlumi"
-      },
-      {
-        "num": "10.7.4",
+        "num": "10.13.3",
         "ru": "Перпендикуляр к плоскости, наклонная и проекция, угол между наклонной и плоскостью",
         "lv": "Taisnes un plaknes perpendikularitāte, slīpne un projekcija, leņķis starp slīpni un plakni"
       },
       {
-        "num": "10.7.5",
-        "ru": "Многогранники: призма, пирамида",
-        "lv": "Daudzskaldņi: prizma, piramīda"
-      },
-      {
-        "num": "10.7.6",
-        "ru": "Тела вращения: цилиндр, конус, шар",
-        "lv": "Rotācijas ķermeņi: cilindrs, konuss, lode"
-      },
-      {
-        "num": "10.7.7",
-        "ru": "Площадь поверхности и объём",
-        "lv": "Virsmas laukuma un tilpuma aprēķini"
-      },
-      {
-        "num": "10.7.8",
-        "ru": "Комбинации тел",
-        "lv": "Ģeometrisko ķermeņu kombinācijas"
-      },
-      {
-        "num": "10.7.9",
-        "ru": "Двугранный угол и его величина",
-        "lv": "Divplakņu kakts un tā leņķis"
-      },
-      {
-        "num": "10.7.10",
+        "num": "10.13.4",
         "ru": "Теорема о трёх перпендикулярах",
         "lv": "Triju perpendikulu teorēma"
       },
       {
-        "num": "10.7.11",
-        "ru": "Диагональ призмы и диагональное сечение",
-        "lv": "Prizmas diagonāle un diagonālšķēlums"
+        "num": "10.13.5",
+        "ru": "Двугранный угол и его величина",
+        "lv": "Divplakņu kakts un tā leņķis"
       },
       {
-        "num": "10.7.12",
-        "ru": "Усечённая пирамида и усечённый конус",
-        "lv": "Nošķelta piramīda un nošķelts konuss"
-      },
-      {
-        "num": "10.7.13",
-        "ru": "Образование тел вращения и их сечения плоскостью",
-        "lv": "Rotācijas ķermeņu veidošanās un šķēlumi ar plakni"
+        "num": "10.13.6",
+        "ru": "Сечения многогранников",
+        "lv": "Daudzskaldņu šķēlumi"
       }
     ]
   },
   {
-    "id": 81,
+    "id": 87,
+    "slug": "visp-daudzskaldni-un-rotacijas-kermeni",
+    "grade": 10,
+    "grade_name": "Vispārīgais līmenis",
+    "subject_slug": "stereometrija",
+    "position": 14,
+    "title_ru": "10.14. Многогранники и тела вращения",
+    "title_lv": "10.14. Daudzskaldņi un rotācijas ķermeņi",
+    "description_ru": "Призма и пирамида, усечённые пирамида и конус, цилиндр, конус и шар, площадь поверхности и объём, комбинации тел.",
+    "description_lv": "Prizma un piramīda, nošķelta piramīda un nošķelts konuss, cilindrs, konuss un lode, virsmas laukums un tilpums, ķermeņu kombinācijas.",
+    "subtopics": [
+      {
+        "num": "10.14.1",
+        "ru": "Многогранники: призма, пирамида",
+        "lv": "Daudzskaldņi: prizma, piramīda"
+      },
+      {
+        "num": "10.14.2",
+        "ru": "Диагональ призмы и диагональное сечение",
+        "lv": "Prizmas diagonāle un diagonālšķēlums"
+      },
+      {
+        "num": "10.14.3",
+        "ru": "Усечённая пирамида и усечённый конус",
+        "lv": "Nošķelta piramīda un nošķelts konuss"
+      },
+      {
+        "num": "10.14.4",
+        "ru": "Тела вращения: цилиндр, конус, шар",
+        "lv": "Rotācijas ķermeņi: cilindrs, konuss, lode"
+      },
+      {
+        "num": "10.14.5",
+        "ru": "Образование тел вращения и их сечения плоскостью",
+        "lv": "Rotācijas ķermeņu veidošanās un šķēlumi ar plakni"
+      },
+      {
+        "num": "10.14.6",
+        "ru": "Площадь поверхности и объём",
+        "lv": "Virsmas laukuma un tilpuma aprēķini"
+      },
+      {
+        "num": "10.14.7",
+        "ru": "Комбинации тел",
+        "lv": "Ģeometrisko ķermeņu kombinācijas"
+      }
+    ]
+  },
+  {
+    "id": 88,
     "slug": "opt-sadalisana-reizinatajos-un-vienadojumu-risinas",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3029,7 +3127,7 @@
     ]
   },
   {
-    "id": 82,
+    "id": 89,
     "slug": "opt-algebriskas-dalas-2",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3073,7 +3171,7 @@
     ]
   },
   {
-    "id": 83,
+    "id": 90,
     "slug": "opt-dalveida-vienadojumi",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3132,7 +3230,7 @@
     ]
   },
   {
-    "id": 84,
+    "id": 91,
     "slug": "opt-vienadojumu-sistemas",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3186,7 +3284,7 @@
     ]
   },
   {
-    "id": 85,
+    "id": 92,
     "slug": "opt-dalveida-nevienadibas-un-nevienadibu-sistemas",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3230,7 +3328,7 @@
     ]
   },
   {
-    "id": 86,
+    "id": 93,
     "slug": "opt-lenka-jedziena-paplasinajums-planimetrija",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3284,7 +3382,7 @@
     ]
   },
   {
-    "id": 87,
+    "id": 94,
     "slug": "opt-funkcija-tas-ipasibas-un-grafika-transformacij",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3343,7 +3441,7 @@
     ]
   },
   {
-    "id": 88,
+    "id": 95,
     "slug": "opt-trigonometriskas-funkcijas",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3392,7 +3490,7 @@
     ]
   },
   {
-    "id": 89,
+    "id": 96,
     "slug": "opt-trigonometriskas-izteiksmes",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3436,7 +3534,7 @@
     ]
   },
   {
-    "id": 90,
+    "id": 97,
     "slug": "opt-trigonometriskie-vienadojumi",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3490,7 +3588,7 @@
     ]
   },
   {
-    "id": 91,
+    "id": 98,
     "slug": "opt-vektori",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3539,7 +3637,7 @@
     ]
   },
   {
-    "id": 92,
+    "id": 99,
     "slug": "opt-linijas-vienadojums-nevienadibas-ar-diviem-mai",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3598,7 +3696,7 @@
     ]
   },
   {
-    "id": 93,
+    "id": 100,
     "slug": "opt-pakape-ar-racionalu-kapinataju-progresijas",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3657,7 +3755,7 @@
     ]
   },
   {
-    "id": 94,
+    "id": 101,
     "slug": "opt-eksponentfunkcija-un-logaritms",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3706,7 +3804,7 @@
     ]
   },
   {
-    "id": 95,
+    "id": 102,
     "slug": "opt-eksponentvienadojumi-un-nevienadibas",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3760,7 +3858,7 @@
     ]
   },
   {
-    "id": 96,
+    "id": 103,
     "slug": "opt-taisnes-un-plaknes-telpa",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3819,7 +3917,7 @@
     ]
   },
   {
-    "id": 97,
+    "id": 104,
     "slug": "opt-daudzskaldni",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3878,7 +3976,7 @@
     ]
   },
   {
-    "id": 98,
+    "id": 105,
     "slug": "opt-rotacijas-kermeni-un-geometrisko-kermenu-kombi",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3927,7 +4025,7 @@
     ]
   },
   {
-    "id": 99,
+    "id": 106,
     "slug": "opt-kopu-teorijas-elementi-un-kombinatorika",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -3976,7 +4074,7 @@
     ]
   },
   {
-    "id": 100,
+    "id": 107,
     "slug": "opt-varbutibu-teorija",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -4035,7 +4133,7 @@
     ]
   },
   {
-    "id": 101,
+    "id": 108,
     "slug": "opt-statistika",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -4094,7 +4192,7 @@
     ]
   },
   {
-    "id": 102,
+    "id": 109,
     "slug": "opt-kursa-matematika-i-apkopojums",
     "grade": 11,
     "grade_name": "Matemātika I",
@@ -4138,7 +4236,7 @@
     ]
   },
   {
-    "id": 103,
+    "id": 110,
     "slug": "augst-algebriskie-parveidojumi-indukcija",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4167,7 +4265,7 @@
     ]
   },
   {
-    "id": 104,
+    "id": 111,
     "slug": "augst-polinomu-dalisana-augstakas-pakapes-vienadojum",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4211,7 +4309,7 @@
     ]
   },
   {
-    "id": 105,
+    "id": 112,
     "slug": "augst-funkcija",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4245,7 +4343,7 @@
     ]
   },
   {
-    "id": 106,
+    "id": 113,
     "slug": "augst-vienadojumi-un-nevienadibas-ar-moduli-iraciona",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4274,7 +4372,7 @@
     ]
   },
   {
-    "id": 107,
+    "id": 114,
     "slug": "augst-logaritmiskie-vienadojumi-un-nevienadibas-jauk",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4298,7 +4396,7 @@
     ]
   },
   {
-    "id": 108,
+    "id": 115,
     "slug": "augst-trigonometrija",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4347,7 +4445,7 @@
     ]
   },
   {
-    "id": 109,
+    "id": 116,
     "slug": "augst-virknes-virknes-robeza",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4391,7 +4489,7 @@
     ]
   },
   {
-    "id": 110,
+    "id": 117,
     "slug": "augst-funkcijas-robeza-nepartrauktiba",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4445,7 +4543,7 @@
     ]
   },
   {
-    "id": 111,
+    "id": 118,
     "slug": "augst-funkcijas-atvasinajums",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4489,7 +4587,7 @@
     ]
   },
   {
-    "id": 112,
+    "id": 119,
     "slug": "augst-funkcijas-atvasinajuma-lietojumi",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4538,7 +4636,7 @@
     ]
   },
   {
-    "id": 113,
+    "id": 120,
     "slug": "augst-integralis",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4572,7 +4670,7 @@
     ]
   },
   {
-    "id": 114,
+    "id": 121,
     "slug": "augst-integrala-lietojumi",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4606,7 +4704,7 @@
     ]
   },
   {
-    "id": 115,
+    "id": 122,
     "slug": "augst-kombinatorika-varbutibu-teorija-un-statistika",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4660,7 +4758,7 @@
     ]
   },
   {
-    "id": 116,
+    "id": 123,
     "slug": "augst-geometrija",
     "grade": 12,
     "grade_name": "Matemātika II",
@@ -4749,7 +4847,7 @@
     ]
   },
   {
-    "id": 117,
+    "id": 124,
     "slug": "augst-kursa-matematika-ii-apkopojums",
     "grade": 12,
     "grade_name": "Matemātika II",
