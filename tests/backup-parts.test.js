@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import {
   BACKUP_TABLES,
@@ -16,7 +17,7 @@ import {
   stampOf
 } from '../worker/backup.js';
 import { mirrorAndBackup } from '../worker/index.js';
-import { assembleDump, readPart } from '../scripts/lib/backup-parts.mjs';
+import { MANUAL_TABLES, assembleDump, readPart, tablesToCheck } from '../scripts/lib/backup-parts.mjs';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -420,8 +421,33 @@ describe('копия частями: шаги', () => {
     await expect(assembleDump(manifest, async path => fake.objects.get(path))).rejects.toThrow(/дважды/);
   });
 
-  it('результаты контрольных и подписки — только в ночной копии', () => {
+  it('данные учеников — только в ночной копии, ручная берёт каталог', () => {
     const night = BACKUP_TABLES.filter(t => t.nightOnly).map(t => t.name);
-    expect(night).toEqual(['cw_submissions', 'push_subscriptions']);
+    expect(night).toEqual(['profiles', 'student_profiles', 'profile_members', 'student_progress',
+      'duel_runs', 'cw_submissions', 'push_subscriptions']);
+    // Ровный список: новая таблица должна заставить решить, чьи в ней данные.
+    expect(MANUAL_TABLES.map(t => t.name)).toEqual(['subjects', 'topics', 'subtopics', 'tasks', 'tags',
+      'task_tags', 'exam_papers', 'exam_paper_topics', 'exam_paper_items', 'task_reports']);
+    const script = readFileSync(new URL('../scripts/backup.mjs', import.meta.url), 'utf8');
+    expect(script).toContain('for (const t of TABLES)');
+    expect(script).toContain('MANUAL_TABLES as TABLES');
+    expect(script).not.toContain('BACKUP_TABLES }');
+    expect(script).toContain('of tablesToCheck(dump)');
+  });
+
+  it('ночная копия по-прежнему берёт данные учеников', async () => {
+    const fake = fakeSupabase(baseTables());
+    await runToEnd(fake);
+    const manifest = JSON.parse(fake.objects.get(`snapshots/${stampOf(at(0))}/manifest.json`).toString('utf8'));
+    expect(manifest.counts.student_profiles).toBe(2);
+    for (const name of ['profile_members', 'student_progress', 'duel_runs']) expect(manifest.order).toContain(name);
+  });
+
+  it('проверка файла: данные учеников сверяются, если они в нём есть', () => {
+    const names = tables => tablesToCheck({ tables }).map(t => t.name);
+    const manual = MANUAL_TABLES.map(t => t.name);
+    expect(names({})).toEqual(manual);
+    expect(names({ student_profiles: [], cw_submissions: [{ id: 1 }] }))
+      .toEqual([...manual, 'student_profiles', 'cw_submissions']);
   });
 });

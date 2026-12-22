@@ -79,13 +79,15 @@ export const BACKUP_TABLES = [
   { name: 'exam_paper_topics', key: 'paper_id,topic_id' },
   { name: 'exam_paper_items', key: 'id' },
   { name: 'task_reports', key: 'id' },
-  { name: 'profiles', key: 'id', optional: true },
-  { name: 'student_profiles', key: 'id', optional: true },
-  { name: 'profile_members', key: 'user_id', optional: true },
-  { name: 'student_progress', key: 'profile_id', optional: true },
-  { name: 'duel_runs', key: 'id', optional: true },
-  // nightOnly — только в ночной копии (живёт до двух недель, как обещает
-  // политика); ручная npm run backup хранит копии месяцами и их не берёт.
+  // nightOnly — данные учеников: только в ночной копии (живёт до двух
+  // недель, как обещает политика); ручная npm run backup хранит копии
+  // месяцами и их не берёт. profiles — роли, но строка с номером учётной
+  // записи есть в ней и у каждого ученика.
+  { name: 'profiles', key: 'id', optional: true, nightOnly: true },
+  { name: 'student_profiles', key: 'id', optional: true, nightOnly: true },
+  { name: 'profile_members', key: 'user_id', optional: true, nightOnly: true },
+  { name: 'student_progress', key: 'profile_id', optional: true, nightOnly: true },
+  { name: 'duel_runs', key: 'id', optional: true, nightOnly: true },
   { name: 'cw_submissions', key: 'id', optional: true, nightOnly: true },
   { name: 'push_subscriptions', key: 'endpoint', optional: true, nightOnly: true }
 ];

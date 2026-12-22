@@ -10,7 +10,16 @@
  */
 
 import { gunzipSync } from 'node:zlib';
-import { PARTS_FORMAT } from '../../worker/backup.js';
+import { BACKUP_TABLES, PARTS_FORMAT } from '../../worker/backup.js';
+
+// Что берёт ручная копия (npm run backup): всё, кроме данных учеников.
+export const MANUAL_TABLES = BACKUP_TABLES.filter(table => !table.nightOnly);
+
+/* Что сверять в готовом файле: таблицы ручной копии — всегда (нет таблицы —
+   предупреждение), данные учеников — только если они в файле есть: в
+   собранной ночной копии и в ручных, снятых прежним скриптом. */
+export const tablesToCheck = dump =>
+  BACKUP_TABLES.filter(table => !table.nightOnly || dump.tables[table.name]);
 
 export function readPart(buffer, part) {
   let text;

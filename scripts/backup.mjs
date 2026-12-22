@@ -22,7 +22,7 @@
 
 import { exitSafely } from './lib/exit-safely.mjs';
 import { fetchAll } from './lib/fetch-all.mjs';
-import { BACKUP_TABLES } from '../worker/backup.js';
+import { MANUAL_TABLES as TABLES, tablesToCheck } from './lib/backup-parts.mjs';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -39,13 +39,11 @@ const say = (...a) => { if (!QUIET) console.log(...a); };
    списка уже расходились — подтемы, варианты работ и сообщения об ошибках
    долго не попадали в одну из копий. Порядок важен при восстановлении:
    сначала то, на что ссылаются. key — первичный ключ: по нему таблица
-   читается страницами в однозначном порядке. Профили учеников и дуэли
-   restore.mjs не возвращает — участники ссылаются на пользователей auth,
-   которых в копии нет; файл нужен, чтобы данные учеников не пропали совсем.
-   Результаты контрольных и подписки на напоминания (nightOnly) сюда не
+   читается страницами в однозначном порядке. Данные учеников (nightOnly:
+   профили, прогресс, дуэли, результаты контрольных, подписки) сюда не
    берём: ручные копии хранятся месяцами, а политика конфиденциальности
-   обещает, что удалённое уходит из копий за две недели. */
-const TABLES = BACKUP_TABLES.filter(table => !table.nightOnly);
+   обещает, что удалённое уходит из копий за две недели. Они есть в ночной
+   копии; restore.mjs их не возвращает ни из какой. */
 
 /* ── Проверка готового файла ──────────────────────────────────────── */
 if (argv.includes('--check')) {
@@ -53,7 +51,7 @@ if (argv.includes('--check')) {
   const dump = JSON.parse(readFileSync(file, 'utf8'));
   let bad = 0;
   console.log(`Копия от ${dump.takenAt}, база ${dump.project}`);
-  for (const { name } of TABLES) {
+  for (const { name } of tablesToCheck(dump)) {
     const rows = dump.tables[name];
     if (!rows) { console.log(`  ⚠ ${name}: в копии нет`); continue; }
     const declared = dump.counts[name];
@@ -61,6 +59,8 @@ if (argv.includes('--check')) {
     if (!ok) bad++;
     console.log(`  ${ok ? '✓' : '✗'} ${name.padEnd(17)} ${rows.length} строк${ok ? '' : ` (заявлено ${declared})`}`);
   }
+  // Ночная копия сама записывает, какую таблицу не смогла взять и почему.
+  for (const [name, why] of Object.entries(dump.skipped || {})) console.log(`  ⚠ ${name}: пропущена при съёмке (${why})`);
   const tasks = dump.tables.tasks || [];
   const noCond = tasks.filter(t => !t.condition_latex).length;
   const noLv = tasks.filter(t => t.condition_latex && !t.condition_latex_lv).length;
