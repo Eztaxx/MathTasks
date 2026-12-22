@@ -13,7 +13,7 @@ model: sonnet
 Красная зона:
 - `supabase/**` (схема, миграции, права доступа к таблицам), `worker/**`, `wrangler.jsonc`, `public/_headers`
 - `public/sw.js`, `public/profile.js`, `public/progress-sync.js`, `public/admin.js`, `admin.html`
-- `public/slug-redirects.json`, `vite.config.js`, `scripts/**`, `.env*`, `.claude/**`
+- `public/data/slug-redirects.json`, `vite.config.js`, `scripts/**`, `.env*`, `.claude/**`
 - любые записи в базу и правка условий, ответов и решений задач (это делают скрипты со своими проверками)
 
 Правила работы:

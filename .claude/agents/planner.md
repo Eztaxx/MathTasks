@@ -2,7 +2,7 @@
 name: planner
 description: Ведущий планировщик MathTasks — план новой функции, архитектурное решение, разбор сложной задачи до начала работы. Только читает. Вызывать для задачи больше 3 файлов и для всего в красной зоне (база, воркер, секреты, service worker, профили, выкладка).
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch
-model: fable
+model: opus
 effort: high
 ---
 
