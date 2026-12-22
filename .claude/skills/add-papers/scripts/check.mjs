@@ -12,8 +12,9 @@
  *
  * Проверки: всё из scripts/lib/paper-core.mjs (поля, $, %, KaTeX, робот сайта, ответ сверяется сайтом, значение
  * verify.py сайт принимает, а на единицу больше — нет), плюс: 18–22 задания, у каждого подтема темы и каждая
- * подтема покрыта, есть лёгкие, средние и не меньше двух сложных, без рисунков, ни одно условие не повторяет
- * другой вариант этой темы и задачи базы.
+ * подтема покрыта, есть лёгкие, средние и не меньше двух сложных, без рисунков, ни одно задание не повторяет
+ * задачу каталога или задание другой работы — по всей базе (scripts/lib/repeat-core.mjs). Явный повтор — проблема,
+ * похожее задание — строка «ПОХОЖЕ»: код выхода она не меняет, решает автор.
  * Коды выхода: 0 — чисто (или вставлено), 2 — список проблем, 1 — ошибка.
  */
 import { join, resolve } from 'node:path';
@@ -22,6 +23,7 @@ import { pathToFileURL } from 'node:url';
 import { core, rest, fetchAll, log, readLog, readJson, runDir, ROOT } from './common.mjs';
 const { exitSafely } = await import(pathToFileURL(join(ROOT, 'scripts/lib/exit-safely.mjs')).href);
 import { TASKS } from './plan.mjs';
+import { REPEAT_COLS, buildIndex, conditionKey, findRepeats, repeatText } from '../../../../scripts/lib/repeat-core.mjs';
 
 const [runId, srcArg] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const INSERT = process.argv.includes('--insert');
@@ -86,30 +88,28 @@ const data = {
 writeFileSync(join(dir, 'paper.json'), JSON.stringify(data, null, 1) + '\n');
 problems.push(...core.checkPaper(dir, data));
 
-// Условия не повторяют другой вариант темы и задачи базы (нормализованный текст).
-// Знаки и формулы важны: x^2-5x и x^2+5x — разные условия.
-const condKey = s => core.flat(s).toLowerCase();
+// Повторы: внутри работы и по всей базе — каталог всех классов и задания других работ.
 const mine = new Map();
 for (const t of tasks) {
-  const k = condKey(t.c);
+  const k = conditionKey(t.c);
   if (mine.has(k)) problems.push(`${t.title}: то же условие, что у «${mine.get(k)}»`);
   else mine.set(k, t.title);
 }
-const sibling = await rest(`exam_papers?select=slug,exam_paper_items(tasks(condition_latex))&kind=eq.cw&slug=like.${encodeURIComponent(meta.slug.slice(0, -1))}*&order=id`);
-for (const p of (sibling || []).filter(p => p.slug !== meta.slug)) {
-  for (const it of p.exam_paper_items || []) {
-    const k = condKey(it.tasks?.condition_latex);
-    if (mine.has(k)) problems.push(`${mine.get(k)}: условие повторяет вариант ${p.slug}`);
-  }
-}
-const base = await fetchAll(`tasks?select=id,condition_latex_lv&topic_id=eq.${meta.topic.id}&order=id`);
-for (const r of base) {
-  const k = condKey(r.condition_latex_lv);
-  if (mine.has(k)) problems.push(`${mine.get(k)}: условие совпадает с задачей #${r.id}`);
+const index = buildIndex(await fetchAll(`tasks?select=${REPEAT_COLS}&order=id`));
+const similar = [];
+for (const t of tasks) {
+  const found = findRepeats(t, index);
+  for (const r of found.filter(r => r.level === 'error')) problems.push(`${t.title}: повтор — ${repeatText(r)}`);
+  // Двух самых похожих достаточно, чтобы решить.
+  if (!found.some(r => r.level === 'error')) for (const r of found.slice(0, 2)) similar.push({ title: t.title, c: t.c, r });
 }
 
 console.log(`запуск ${runId}: ${meta.slug}, заданий ${tasks.length}; проблем: ${problems.length}`);
 for (const p of problems) console.log('  ' + p);
+if (similar.length) {
+  console.log(`похожих заданий: ${similar.length} — тот же вопрос с теми же числами замени, другой вопрос оставь:`);
+  for (const x of similar) console.log(`  ПОХОЖЕ ${x.title}: «${core.flat(x.c).slice(0, 160)}»\n    ${repeatText(x.r)}`);
+}
 if (problems.length) await exitSafely(2);
 if (!INSERT) { console.log(`чисто; превью: ${join(dir, 'state', 'preview.html')}\nдальше: node .claude/skills/add-papers/scripts/check.mjs ${runId} ${srcArg} --insert`); await exitSafely(0); }
 
@@ -120,6 +120,6 @@ if (code) {
   console.log(`вставка не прошла — закрой запуск: node .claude/skills/add-papers/scripts/finish.mjs ${runId} --failed "вставка: <причина из вывода>"`);
   process.exitCode = code;
 } else {
-  log({ type: 'inserted', run: runId, stream: meta.stream, slug: meta.slug, topicId: meta.topic.id, paper: state.papers[0]?.id, tasks: state.tasks.map(x => x.id) });
+  log({ type: 'inserted', run: runId, stream: meta.stream, slug: meta.slug, topicId: meta.topic.id, paper: state.papers[0]?.id, tasks: state.tasks.map(x => x.id), similar: similar.map(x => x.r.id) });
   console.log(`дальше: node .claude/skills/add-papers/scripts/publish.mjs ${runId}`);
 }

@@ -31,7 +31,7 @@ import { dirname, join } from 'node:path';
 import { fetchAll } from './lib/fetch-all.mjs';
 import {
   TOPICS, OLD_TOPICS, SUB_ID, SUBJECT, GRADE, OLD_PAPERS, checkPlan, subtopicTargets, slugWithCode,
-  planPapers, taskPrefix, retitle,
+  planPapers, taskPrefix, retitle, foreignItems,
 } from './lib/regroup-plan.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -200,6 +200,9 @@ function compute(state, runSubs) {
     if (row && row.kind !== 'cw') problems.push(`слаг ${p.slug} занят работой другого вида`);
     p.id = row?.id ?? null;
   }
+  for (const f of foreignItems(paperPlan.papers.filter(p => p.id), items, paperPlan.taskTopic.keys())) {
+    problems.push(`${f.slug}: в работе уже другие задания (${f.tasks.join(', ')}) — повторный перенос вернул бы заменённые`);
+  }
   // Задание → { тема, вариант } для префикса названия.
   const taskVariant = new Map();
   for (const p of paperPlan.papers) for (const t of p.items) taskVariant.set(t, { t: p.topicIndex, v: p.variant });
@@ -328,6 +331,12 @@ async function rollback(file) {
   const snapPaperIds = new Set(snap.oldPapers.map(p => p.id));
   const plannedSlugs = new Set(snap.newPaperSlugs);
   const createdPapers = state.papers.filter(p => plannedSlugs.has(p.slug) && !snapPaperIds.has(p.id));
+  const foreign = foreignItems(createdPapers, state.items, snap.tasks.map(t => t.id));
+  if (foreign.length) {
+    console.error('Откат остановлен: в новых работах есть задания, которых не было до переноса, — удаление работ их потеряет.');
+    for (const f of foreign) console.error(`  ${f.slug}: ${f.tasks.join(', ')}`);
+    process.exit(2);
+  }
   const taskNow = new Map(state.tasks.map(t => [t.id, t]));
   const taskFix = snap.tasks.filter(t => {
     const now = taskNow.get(t.id);

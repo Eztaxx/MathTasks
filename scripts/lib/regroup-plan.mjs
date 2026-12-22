@@ -291,3 +291,13 @@ export function planPapers(papers) {
   }
   return { papers: out, taskTopic, redirects, problems };
 }
+
+/**
+ * Задания, которых перенос не знает: после него в новых работах заменили повторы каталога (replace-paper-tasks.mjs).
+ * Повторный перенос вернул бы старые задания, откат удалил бы работы с новыми. Возвращает [{ slug, tasks }].
+ */
+export function foreignItems(papers, items, knownIds) {
+  const known = new Set(knownIds);
+  return papers.map(p => ({ slug: p.slug, tasks: items.filter(i => i.paper_id === p.id && !known.has(i.task_id)).map(i => i.task_id) }))
+    .filter(p => p.tasks.length);
+}

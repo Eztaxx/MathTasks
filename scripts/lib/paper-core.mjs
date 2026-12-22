@@ -247,15 +247,37 @@ export async function insertPaper(dir, data, db) {
   return { code: 0, state };
 }
 
+/**
+ * Почему работу нельзя откатывать удалением. Удаление задания каскадом убирает его из всех работ, а после
+ * переноса Vispārīgais и замены повторов (22.12.2026) одно задание бывает в двух работах, а в работе — задания,
+ * которых нет в inserted.json. items — строки состава { paper_id, task_id }, submissions — число сдач.
+ */
+export function rollbackBlockers({ paperIds, taskIds, items, submissions }) {
+  const papers = new Set(paperIds), tasks = new Set(taskIds);
+  const why = [];
+  const shared = items.filter(i => tasks.has(i.task_id) && !papers.has(i.paper_id));
+  if (shared.length) why.push(`задания стоят и в других работах (${[...new Set(shared.map(i => i.paper_id))].join(', ')}): ${[...new Set(shared.map(i => i.task_id))].join(', ')}`);
+  const foreign = items.filter(i => papers.has(i.paper_id) && !tasks.has(i.task_id));
+  if (foreign.length) why.push(`в работе есть задания не из этого запуска (замена повторов?): ${foreign.map(i => i.task_id).join(', ')}`);
+  if (submissions) why.push(`работу уже сдавали: ${submissions}`);
+  return why;
+}
+
 /** Откат всего, что записано по state/inserted.json. Опубликованные задания не удаляются. */
 export async function rollbackPaper(dir, db) {
   const STATE = join(dir, 'state');
   const insertedPath = join(STATE, 'inserted.json');
   if (!existsSync(insertedPath)) { console.log('нечего откатывать: нет state/inserted.json'); return { code: 1 }; }
-  const { rest, env, storageHeaders } = db;
+  const { rest, fetchAll, env, storageHeaders } = db;
   const state = JSON.parse(readFileSync(insertedPath, 'utf8'));
   const paperIds = state.papers.map(x => x.id);
   const taskIds = state.tasks.map(x => x.id);
+  const items = [];
+  for (let i = 0; i < taskIds.length; i += 100) items.push(...await fetchAll(`exam_paper_items?select=paper_id,task_id&task_id=in.(${taskIds.slice(i, i + 100).join(',')})&order=id`));
+  if (paperIds.length) items.push(...await fetchAll(`exam_paper_items?select=paper_id,task_id&paper_id=in.(${paperIds.join(',')})&order=id`));
+  const submissions = paperIds.length ? (await fetchAll(`cw_submissions?select=id&paper_id=in.(${paperIds.join(',')})&order=id`)).length : 0;
+  const why = rollbackBlockers({ paperIds, taskIds, items, submissions });
+  if (why.length) { for (const w of why) console.log('  ' + w); console.log('не откатываю: снимите работу с публикации в админке, удалять её нельзя'); return { code: 2 }; }
   // Работы (состав и темы — каскадом), потом задания, потом файлы. Только то, что записал этот скрипт.
   if (paperIds.length) await rest(`exam_papers?id=in.(${paperIds.join(',')})`, { method: 'DELETE' });
   for (let i = 0; i < taskIds.length; i += 100) {
