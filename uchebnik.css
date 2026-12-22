@@ -546,7 +546,9 @@ html.uc .home-insight-go { font-size: 14px; }
     border-radius: 8px; box-shadow: inset 4px 0 0 var(--g);
   }
   html.uc .uc-grade-tabs button[aria-pressed="true"] { box-shadow: none; }
-  html.uc .uc-hero { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; }
+  /* Место под заголовок и кнопки держим до каталога, иначе список тем съезжал вниз.
+     Высоту ставит uc-flag.js, снимает renderUcHero; 204px — первый экран без класса. */
+  html.uc .uc-hero { grid-template-columns: 84px minmax(0, 1fr); gap: 16px; min-height: var(--uc-hero-h, 204px); align-content: start; }
   html.uc .uc-hero-digit { min-height: 84px; padding: 8px 10px; border-radius: 10px; font-size: 76px; }
   html.uc .uc-hero-digit.is-wide { font-size: 24px; }
   html.uc .uc-hero-title { font-size: 28px; }
@@ -1332,6 +1334,12 @@ html.uc.dark :is(.nb-start-grade, .nb-start-level).is-on { background: var(--g);
   html.uc .nb-start-grade { height: 60px; font-size: 26px; }
   html.uc .nb-start-level { min-height: 64px; }
   html.uc .auth-dialog, html.uc .auth-dialog.print-dialog, html.uc :is(.formulas-dialog, .plotter-dialog, .drill-hint-dialog) { padding: 20px; }
+}
+/* Узкий телефон: запасным шрифтом строк выходит меньше, и окно выбора класса прыгало,
+   когда приходил свой шрифт. Высота — как у готового текста. */
+@media (max-width: 380px) {
+  html.uc .nb-start-lead { min-height: 67px; }
+  html.uc:lang(lv) .nb-start-body > span.nb-eyebrow { display: block; min-height: 43px; }
 }
 
 /* ── 17 Списки на листе (этап 6.3) ────────────────────────────────────── */

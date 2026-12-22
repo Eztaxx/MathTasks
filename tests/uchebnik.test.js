@@ -281,7 +281,7 @@ describe('«Учебник»: правки приёмки', () => {
   });
 
   it('ссылка «к содержанию» — первая в body, видна только под html.uc, текст на двух языках', () => {
-    expect(html).toMatch(/<body>\s*<a class="uc-skip" href="#uc-content" data-i18n="uc_skip">/);
+    expect(html).toMatch(/<body class="sidebar-collapsed">\s*<a class="uc-skip" href="#uc-content" data-i18n="uc_skip">/);
     expect(html).toContain('<span id="uc-content"></span>');
     expect(nachala).toContain('.uc-skip { display: none; }');
     expect(css).toMatch(/html\.uc \.uc-skip \{\s*display: block;/);
@@ -706,6 +706,37 @@ describe('«Учебник», этап 8.2: старого вида нет', () 
     expect(css).toContain('html.uc .nb-logo .uc-mark { display: none; }');
     // Знак в шапке, подвале и окне выбора класса — один SVG фигур.
     expect(css).toContain('html.uc .nb-logo > svg { display: block; flex: none; }');
+  });
+
+  it('телефон: место под первый экран держится до каталога', () => {
+    const run = (store, width = 375) => {
+      const vars = {};
+      vm.runInNewContext(flag, {
+        URL,
+        window: { innerWidth: width },
+        location: { href: 'https://mathtasks.lv/' },
+        localStorage: { getItem: k => store[k] ?? null, removeItem: () => {} },
+        document: {
+          documentElement: {
+            classList: { add: () => {}, contains: () => false },
+            style: { setProperty: (k, v) => { vars[k] = v; } },
+          },
+          querySelector: () => null,
+        },
+      });
+      return vars['--uc-hero-h'];
+    };
+    const saved = JSON.stringify({ grade: '9', w: 375, h: 280 });
+    expect(run({})).toBeUndefined();
+    expect(run({ 'math-tasks:grade': '9' })).toBe('303px');
+    expect(run({ 'math-tasks:grade': '9', 'math-tasks:uc-hero-h': saved })).toBe('280px');
+    // Другая ширина, другой класс, испорченная запись — запасная высота.
+    expect(run({ 'math-tasks:grade': '9', 'math-tasks:uc-hero-h': saved }, 412)).toBe('303px');
+    expect(run({ 'math-tasks:grade': '6', 'math-tasks:uc-hero-h': saved })).toBe('303px');
+    // Меню закрыто сразу в разметке: иначе до ui.js оно стояло открытым поверх страницы.
+    expect(html).toContain('<body class="sidebar-collapsed">');
+    expect(css).toContain('min-height: var(--uc-hero-h, 204px)');
+    expect(app).toContain("setProperty('--uc-hero-h', '0px')");
   });
 
   it('после выбора класса фокус — на видимый заголовок первого экрана', () => {

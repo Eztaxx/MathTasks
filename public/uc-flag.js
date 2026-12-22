@@ -31,6 +31,15 @@
     onSheet('fonts.googleapis.com', ['400 21px "STIX Two Text"', 'italic 400 21px "STIX Two Text"']);
     onSheet('katex', ['400 21px KaTeX_Main', 'italic 400 21px KaTeX_Math']);
   }
+  // Телефон: первый экран главной рисуется раньше app.js, и кнопки под заголовком потом
+  // сдвигали бы список тем. Место держим сразу: высота прошлого показа (её пишет
+  // renderUcHero), а если её нет — обычная для выбранного класса. Без класса — в uchebnik.css.
+  try {
+    const grade = localStorage.getItem('math-tasks:grade');
+    const saved = JSON.parse(localStorage.getItem('math-tasks:uc-hero-h') || 'null');
+    const fits = saved && saved.grade === (grade || '') && saved.w === window.innerWidth && saved.h > 0 && saved.h < 600;
+    if (fits || grade) root.style.setProperty('--uc-hero-h', `${fits ? saved.h : 303}px`);
+  } catch (e) {}
   // Шапка «Учебника» — белый лист, а не тёмно-синяя полоса: полоса браузера на телефоне под неё.
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;

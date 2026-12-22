@@ -2894,6 +2894,7 @@ function renderUcHero() {
   lead.textContent = model.lead || '';
   if (model.empty) {
     actions.innerHTML = grade ? `<a class="uc-btn" href="/trainer">${escapeHtml(tr('home_daily_empty_go'))}</a>` : '';
+    if (allTopics.length) releaseUcHeroHeight(grade);
     return;
   }
   const goInner = model.go
@@ -2919,6 +2920,17 @@ function renderUcHero() {
     tabs.classList.add('is-hint');
     setTimeout(() => tabs.classList.remove('is-hint'), 1600);
   });
+  if (allTopics.length) releaseUcHeroHeight(grade);
+}
+
+/* Телефон: место под первый экран держит --uc-hero-h (uc-flag.js, uchebnik.css), пока
+   нет каталога. Каталог есть — отпускаем и запоминаем настоящую высоту на следующий заход. */
+function releaseUcHeroHeight(grade) {
+  document.documentElement.style.setProperty('--uc-hero-h', '0px');
+  if (!window.matchMedia?.('(max-width: 720px)').matches) return;
+  const h = document.querySelector('.uc-hero')?.offsetHeight || 0;
+  if (!h) return; // открыта другая страница — главная скрыта
+  try { localStorage.setItem('math-tasks:uc-hero-h', JSON.stringify({ grade: String(grade ?? ''), w: window.innerWidth, h })); } catch {}
 }
 
 /* ── «Учебник»: страница главы ─────────────────────────────────────────
