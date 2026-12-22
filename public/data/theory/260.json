@@ -1,0 +1,85 @@
+{
+  "id": 260,
+  "code": "9.5.2",
+  "rule": {
+    "lv": "Funkcijas $y = ax^2 + bx + c$ grafiks ir parabola. To zīmē šādi.\n1) Nosaka zaru virzienu: ja $a > 0$ — uz augšu, ja $a < 0$ — uz leju.\n2) Atrod virsotni: $x_0 = -\\dfrac{b}{2a}$, bet $y_0$ aprēķina, ievietojot $x_0$ funkcijas formulā.\n3) Atrod krustpunktus ar asīm: ar $y$ asi — $(0; c)$, ar $x$ asi — $(x_1; 0)$ un $(x_2; 0)$, kur $x_1$, $x_2$ ir vienādojuma $ax^2 + bx + c = 0$ saknes, ja tās ir.\n4) Atzīmē punktus un novelk parabolu. Tā ir simetriska pret taisni $x = x_0$.",
+    "ru": "График функции $y = ax^2 + bx + c$ — парабола. Её строят так.\n1) Определяют направление ветвей: при $a > 0$ — вверх, при $a < 0$ — вниз.\n2) Находят вершину: $x_0 = -\\dfrac{b}{2a}$, а $y_0$ вычисляют, подставив $x_0$ в формулу функции.\n3) Находят точки пересечения с осями: с осью $y$ — $(0; c)$, с осью $x$ — $(x_1; 0)$ и $(x_2; 0)$, где $x_1$, $x_2$ — корни уравнения $ax^2 + bx + c = 0$, если они есть.\n4) Отмечают точки и проводят параболу. Она симметрична относительно прямой $x = x_0$."
+  },
+  "examples": [
+    {
+      "task": {
+        "lv": "Uzzīmēt funkcijas $y = x^2 - 2x - 3$ grafiku.",
+        "ru": "Построить график функции $y = x^2 - 2x - 3$."
+      },
+      "steps": {
+        "lv": "1) $a = 1 > 0$, tātad zari ir vērsti uz augšu.\n2) $x_0 = -\\dfrac{-2}{2 \\cdot 1} = 1$, $y_0 = 1^2 - 2 \\cdot 1 - 3 = -4$. Virsotne ir $(1; -4)$.\n3) Ja $x = 0$, tad $y = -3$. Ja $y = 0$, tad $x^2 - 2x - 3 = 0$, no kurienes $x_1 = -1$, $x_2 = 3$.\n4) Caur atrastajiem punktiem novelkam parabolu.",
+        "ru": "1) $a = 1 > 0$, значит, ветви направлены вверх.\n2) $x_0 = -\\dfrac{-2}{2 \\cdot 1} = 1$, $y_0 = 1^2 - 2 \\cdot 1 - 3 = -4$. Вершина — $(1; -4)$.\n3) Если $x = 0$, то $y = -3$. Если $y = 0$, то $x^2 - 2x - 3 = 0$, откуда $x_1 = -1$, $x_2 = 3$.\n4) Через найденные точки проводим параболу."
+      },
+      "figure": {
+        "abc": [
+          1,
+          -2,
+          -3
+        ],
+        "from": -1.8,
+        "to": 3.8,
+        "points": [
+          [
+            -1,
+            0,
+            "−1"
+          ],
+          [
+            3,
+            0,
+            "3"
+          ],
+          [
+            0,
+            -3,
+            "−3"
+          ],
+          [
+            1,
+            -4,
+            "(1; −4)"
+          ]
+        ],
+        "alt": {
+          "lv": "Parabola ar virsotni (1; −4), kas krusto x asi punktos −1 un 3, bet y asi punktā −3.",
+          "ru": "Парабола с вершиной (1; −4), пересекает ось x в точках −1 и 3, а ось y в точке −3."
+        }
+      },
+      "answer": {
+        "lv": "parabola ar virsotni $(1; -4)$, kas iet caur punktiem $(-1; 0)$, $(3; 0)$, $(0; -3)$",
+        "ru": "парабола с вершиной $(1; -4)$, проходящая через точки $(-1; 0)$, $(3; 0)$, $(0; -3)$"
+      },
+      "check": [
+        {
+          "expr": "x^2-2*x-3",
+          "x": 1,
+          "is": "-4"
+        },
+        {
+          "expr": "x^2-2*x-3",
+          "x": 0,
+          "is": "-3"
+        },
+        {
+          "expr": "x^2-2*x-3",
+          "x": -1,
+          "is": "0"
+        },
+        {
+          "expr": "x^2-2*x-3",
+          "x": 3,
+          "is": "0"
+        }
+      ]
+    }
+  ],
+  "mistake": {
+    "lv": "Pazaudēt mīnusu virsotnes formulā. Ja piemērā ņem $x_0 = \\dfrac{b}{2a} = -1$, parabola nonāk nepareizā vietā. Pārbaude: virsotne atrodas tieši pa vidu starp saknēm, $x_0 = \\dfrac{-1 + 3}{2} = 1$.",
+    "ru": "Потерять минус в формуле вершины. Если в примере взять $x_0 = \\dfrac{b}{2a} = -1$, парабола окажется не на своём месте. Проверка: вершина лежит ровно посередине между корнями, $x_0 = \\dfrac{-1 + 3}{2} = 1$."
+  }
+}

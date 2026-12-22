@@ -1,0 +1,66 @@
+{
+  "id": 1094,
+  "code": "9.5.4",
+  "rule": {
+    "lv": "Kvadrātvienādojums ir nepilns, ja $b = 0$ vai $c = 0$. To atrisina bez diskriminanta.\n1) $ax^2 + bx = 0$: iznes $x$ pirms iekavām, $x(ax + b) = 0$. Saknes ir $0$ un $-\\dfrac{b}{a}$.\n2) $ax^2 + c = 0$: izsaka kvadrātu, $x^2 = -\\dfrac{c}{a}$. Ja labajā pusē ir pozitīvs skaitlis, ir divas saknes — pretēji skaitļi, ja negatīvs — reālu sakņu nav.\n3) $ax^2 = 0$: viena sakne $x = 0$.",
+    "ru": "Квадратное уравнение неполное, если $b = 0$ или $c = 0$. Его решают без дискриминанта.\n1) $ax^2 + bx = 0$: выносят $x$ за скобки, $x(ax + b) = 0$. Корни: $0$ и $-\\dfrac{b}{a}$.\n2) $ax^2 + c = 0$: выражают квадрат, $x^2 = -\\dfrac{c}{a}$. Если справа положительное число, корней два, они противоположны, если отрицательное — действительных корней нет.\n3) $ax^2 = 0$: один корень $x = 0$."
+  },
+  "examples": [
+    {
+      "task": {
+        "lv": "Atrisināt vienādojumu $3x^2 + 12x = 0$.",
+        "ru": "Решить уравнение $3x^2 + 12x = 0$."
+      },
+      "steps": {
+        "lv": "1) Iznesam $3x$ pirms iekavām: $3x(x + 4) = 0$.\n2) Reizinājums ir nulle, ja kāds reizinātājs ir nulle: $3x = 0$ vai $x + 4 = 0$, tātad $x = 0$ vai $x = -4$.",
+        "ru": "1) Выносим $3x$ за скобки: $3x(x + 4) = 0$.\n2) Произведение равно нулю, если один из множителей равен нулю: $3x = 0$ или $x + 4 = 0$, значит, $x = 0$ или $x = -4$."
+      },
+      "answer": {
+        "lv": "$x_1 = -4$, $x_2 = 0$",
+        "ru": "$x_1 = -4$, $x_2 = 0$"
+      },
+      "check": [
+        {
+          "expr": "3*x^2+12*x",
+          "x": -4,
+          "is": "0"
+        },
+        {
+          "expr": "3*x^2+12*x",
+          "x": 0,
+          "is": "0"
+        }
+      ]
+    },
+    {
+      "task": {
+        "lv": "Atrisināt vienādojumu $2x^2 - 50 = 0$.",
+        "ru": "Решить уравнение $2x^2 - 50 = 0$."
+      },
+      "steps": {
+        "lv": "1) Izsakām kvadrātu: $2x^2 = 50$, $x^2 = 25$.\n2) Ir divi skaitļi, kuru kvadrāts ir $25$: $5$ un $-5$.",
+        "ru": "1) Выражаем квадрат: $2x^2 = 50$, $x^2 = 25$.\n2) Есть два числа, квадрат которых равен $25$: $5$ и $-5$."
+      },
+      "answer": {
+        "lv": "$x_1 = -5$, $x_2 = 5$",
+        "ru": "$x_1 = -5$, $x_2 = 5$"
+      },
+      "check": [
+        {
+          "expr": "2*x^2-50",
+          "x": -5,
+          "is": "0"
+        },
+        {
+          "expr": "2*x^2-50",
+          "x": 5,
+          "is": "0"
+        }
+      ]
+    }
+  ],
+  "mistake": {
+    "lv": "Dalīt abas puses ar $x$. No $3x^2 = -12x$ pēc dalīšanas ar $3x$ paliek tikai $x = -4$, bet sakne $x = 0$ ir pazaudēta. Ar izteiksmi, kas var būt nulle, dalīt nedrīkst — iznesiet $x$ pirms iekavām.",
+    "ru": "Разделить обе части на $x$. Из $3x^2 = -12x$ после деления на $3x$ остаётся только $x = -4$, а корень $x = 0$ потерян. На выражение, которое может быть нулём, делить нельзя — выносите $x$ за скобки."
+  }
+}

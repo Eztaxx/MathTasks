@@ -1,0 +1,81 @@
+{
+  "id": 261,
+  "code": "9.5.3",
+  "rule": {
+    "lv": "Kvadrātnevienādību, piemēram, $ax^2 + bx + c > 0$, risina pēc parabolas skices.\n1) Atrod vienādojuma $ax^2 + bx + c = 0$ saknes un atzīmē tās uz $x$ ass.\n2) Uzzīmē parabolas skici: ja $a > 0$, zari ir uz augšu, ja $a < 0$ — uz leju.\n3) Izvēlas vajadzīgo daļu: virs $x$ ass vērtības ir pozitīvas, zem tās — negatīvas.\n4) Ja zīme ir $\\ge$ vai $\\le$, saknes pieder atbildei, ja $>$ vai $<$ — nepieder.\nJa sakņu nav, visa parabola ir vienā $x$ ass pusē: der visi skaitļi vai neder neviens.",
+    "ru": "Квадратное неравенство, например $ax^2 + bx + c > 0$, решают по эскизу параболы.\n1) Находят корни уравнения $ax^2 + bx + c = 0$ и отмечают их на оси $x$.\n2) Рисуют эскиз параболы: при $a > 0$ ветви вверх, при $a < 0$ — вниз.\n3) Выбирают нужную часть: над осью $x$ значения положительные, под ней — отрицательные.\n4) Если знак $\\ge$ или $\\le$, корни входят в ответ, если $>$ или $<$ — не входят.\nЕсли корней нет, вся парабола лежит по одну сторону от оси $x$: подходят все числа или ни одно."
+  },
+  "examples": [
+    {
+      "task": {
+        "lv": "Atrisināt nevienādību $x^2 - x - 6 < 0$.",
+        "ru": "Решить неравенство $x^2 - x - 6 < 0$."
+      },
+      "steps": {
+        "lv": "1) $x^2 - x - 6 = 0$: $D = 1 + 24 = 25$, $x_1 = \\dfrac{1 - 5}{2} = -2$, $x_2 = \\dfrac{1 + 5}{2} = 3$.\n2) $a = 1 > 0$, tātad zari ir uz augšu.\n3) Vajadzīgas negatīvās vērtības, tātad daļa zem $x$ ass — starp saknēm.\n4) Zīme ir $<$, tāpēc saknes atbildei nepieder.",
+        "ru": "1) $x^2 - x - 6 = 0$: $D = 1 + 24 = 25$, $x_1 = \\dfrac{1 - 5}{2} = -2$, $x_2 = \\dfrac{1 + 5}{2} = 3$.\n2) $a = 1 > 0$, значит, ветви вверх.\n3) Нужны отрицательные значения, то есть часть под осью $x$ — между корнями.\n4) Знак $<$, поэтому корни в ответ не входят."
+      },
+      "figure": {
+        "abc": [
+          1,
+          -1,
+          -6
+        ],
+        "from": -3.2,
+        "to": 4.2,
+        "mark": "<0",
+        "points": [
+          [
+            -2,
+            0,
+            "−2"
+          ],
+          [
+            3,
+            0,
+            "3"
+          ]
+        ],
+        "alt": {
+          "lv": "Parabola ar zariem uz augšu krusto x asi punktos −2 un 3; izcelta daļa zem ass starp saknēm.",
+          "ru": "Парабола ветвями вверх пересекает ось x в точках −2 и 3; выделена часть под осью между корнями."
+        }
+      },
+      "answer": {
+        "lv": "$x \\in (-2; 3)$",
+        "ru": "$x \\in (-2; 3)$"
+      },
+      "check": [
+        {
+          "expr": "x^2-x-6",
+          "x": -2,
+          "is": "0"
+        },
+        {
+          "expr": "x^2-x-6",
+          "x": 3,
+          "is": "0"
+        },
+        {
+          "expr": "x^2-x-6",
+          "x": 0,
+          "is": "<0"
+        },
+        {
+          "expr": "x^2-x-6",
+          "x": -3,
+          "is": ">0"
+        },
+        {
+          "expr": "x^2-x-6",
+          "x": 4,
+          "is": ">0"
+        }
+      ]
+    }
+  ],
+  "mistake": {
+    "lv": "Vienkārši izvilkt sakni no abām pusēm: no $x^2 < 9$ iegūt $x < 3$. Pārbaudīsim $x = -5$: nevienādība $-5 < 3$ ir patiesa, bet $25 < 9$ — aplama. Pareizi: $x^2 - 9 < 0$, saknes ir $-3$ un $3$, tātad $-3 < x < 3$.",
+    "ru": "Просто извлечь корень из обеих частей: из $x^2 < 9$ получить $x < 3$. Проверим $x = -5$: $-5 < 3$ верно, а $25 < 9$ — неверно. Правильно: $x^2 - 9 < 0$, корни $-3$ и $3$, значит, $-3 < x < 3$."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": 259,
+  "code": "9.5.1",
+  "rule": {
+    "lv": "Vienādojumu $ax^2 + bx + c = 0$, kur $a \\ne 0$, risina divos soļos.\n1) Aprēķina diskriminantu: $D = b^2 - 4ac$.\n2) Pēc diskriminanta zīmes nosaka, cik sakņu ir:\n$D > 0$ — divas saknes, $x_{1,2} = \\dfrac{-b \\pm \\sqrt{D}}{2a}$;\n$D = 0$ — viena sakne, $x = -\\dfrac{b}{2a}$;\n$D < 0$ — reālu sakņu nav.",
+    "ru": "Уравнение $ax^2 + bx + c = 0$, где $a \\ne 0$, решают в два шага.\n1) Находят дискриминант: $D = b^2 - 4ac$.\n2) По знаку дискриминанта узнают, сколько корней:\n$D > 0$ — два корня, $x_{1,2} = \\dfrac{-b \\pm \\sqrt{D}}{2a}$;\n$D = 0$ — один корень, $x = -\\dfrac{b}{2a}$;\n$D < 0$ — действительных корней нет."
+  },
+  "examples": [
+    {
+      "task": {
+        "lv": "Atrisināt vienādojumu $2x^2 - 3x - 5 = 0$.",
+        "ru": "Решить уравнение $2x^2 - 3x - 5 = 0$."
+      },
+      "steps": {
+        "lv": "1) Izrakstām koeficientus: $a = 2$, $b = -3$, $c = -5$.\n2) $D = (-3)^2 - 4 \\cdot 2 \\cdot (-5)$ $= 9 + 40 = 49$.\n3) $D > 0$, tātad saknes ir divas: $x_{1,2} = \\dfrac{-(-3) \\pm \\sqrt{49}}{2 \\cdot 2} = \\dfrac{3 \\pm 7}{4}$.\n4) $x_1 = \\dfrac{3 - 7}{4} = -1$, $x_2 = \\dfrac{3 + 7}{4} = 2{,}5$.",
+        "ru": "1) Выписываем коэффициенты: $a = 2$, $b = -3$, $c = -5$.\n2) $D = (-3)^2 - 4 \\cdot 2 \\cdot (-5)$ $= 9 + 40 = 49$.\n3) $D > 0$, значит, корней два: $x_{1,2} = \\dfrac{-(-3) \\pm \\sqrt{49}}{2 \\cdot 2} = \\dfrac{3 \\pm 7}{4}$.\n4) $x_1 = \\dfrac{3 - 7}{4} = -1$, $x_2 = \\dfrac{3 + 7}{4} = 2{,}5$."
+      },
+      "answer": {
+        "lv": "$x_1 = -1$, $x_2 = 2{,}5$",
+        "ru": "$x_1 = -1$, $x_2 = 2{,}5$"
+      },
+      "check": [
+        { "expr": "2*x^2-3*x-5", "x": -1, "is": "0" },
+        { "expr": "2*x^2-3*x-5", "x": 2.5, "is": "0" }
+      ]
+    }
+  ],
+  "mistake": {
+    "lv": "Pazaudēt negatīva koeficienta mīnusu. Ja piemērā $c = -5$ vietā ņem $5$, iznāk $D = 9 - 40 = -31$ un nepareizs secinājums „sakņu nav”. Negatīvus skaitļus ievietojiet iekavās: $-4 \\cdot 2 \\cdot (-5) = 40$.",
+    "ru": "Потерять минус у отрицательного коэффициента. Если в примере вместо $c = -5$ взять $5$, выйдет $D = 9 - 40 = -31$ и неверный вывод «корней нет». Подставляйте отрицательные числа в скобках: $-4 \\cdot 2 \\cdot (-5) = 40$."
+  }
+}

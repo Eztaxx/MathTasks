@@ -38,6 +38,7 @@ html.uc {
   --uc-ok: #237A35;          /* «решено N из M» */
   --uc-focus: #2155CD;
   --uc-select: #FFE58A;
+  --uc-note: #F4F5F8;        /* конспект «Теория» */
   --uc-board: #1E4A38;       /* доска с условием */
   --uc-board-frame: #C3C9D2; /* алюминиевая рамка */
   --uc-chalk: #F2F4EE;
@@ -64,6 +65,7 @@ html.uc.dark {
   --uc-ok: #6FCF86;
   --uc-focus: #8AB4FF;
   --uc-select: #FFE08A;
+  --uc-note: #282828;
   --uc-board: #1B3A2B;
   --uc-board-frame: #5A616C;
   --uc-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 18px 40px -28px rgba(0, 0, 0, .8);
@@ -654,6 +656,38 @@ html.uc #view-list[data-uc-page] > .uc-ex-head {
   padding: 26px 36px 0 0;
 }
 html.uc .uc-ex-title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.25; }
+/* Теория — свёрнутой строкой над «Упражнениями» (renderTheory). Серая во всех разделах
+   (решение владельца 22.12.2026: жёлтая и цветная не подошли). */
+html.uc .uc-theory { flex: 0 0 100%; min-width: 0; box-sizing: border-box; margin: 0 0 12px; border: 0; border-radius: 12px; background: var(--uc-note); color: var(--uc-ink); }
+html.uc .uc-theory > summary {
+  display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 12px;
+  color: var(--uc-ink); cursor: pointer; list-style: none;
+}
+html.uc .uc-theory > summary::-webkit-details-marker { display: none; }
+html.uc .uc-theory > summary::before {
+  content: ""; flex: none; width: 8px; height: 8px; margin: 0 2px;
+  border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(-45deg);
+}
+html.uc .uc-theory[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+html.uc .uc-theory-title { margin: 0; color: inherit; font-size: 17px; font-weight: 800; line-height: 1.3; }
+html.uc .uc-theory > summary:hover .uc-theory-title { text-decoration: underline; text-underline-offset: 3px; }
+html.uc .uc-theory-body { max-width: 760px; padding: 2px 18px 18px; font-size: 17px; line-height: 1.55; }
+html.uc .uc-theory-part + .uc-theory-part { margin-top: 16px; }
+html.uc .uc-theory-part h3 { margin: 0 0 4px; color: var(--uc-ink); font-size: 15px; font-weight: 800; line-height: 1.3; }
+html.uc .uc-theory-part .math { max-width: 100%; margin: 0; color: inherit; font-family: inherit; font-size: inherit; line-height: 1.55; overflow-x: auto; overflow-y: hidden; }
+html.uc .uc-theory-part .math + .math { margin-top: 6px; }
+/* Формула не рвётся посередине: переходит на новую строку целиком. */
+html.uc .uc-theory-part .katex { white-space: nowrap; }
+/* Рисунок параболы (theoryFigure): оси — серые, нужная часть кривой и оси — цветом раздела. */
+html.uc .uc-theory-fig { display: block; width: 280px; max-width: 100%; height: auto; margin: 10px 0; fill: none; stroke-linecap: round; }
+html.uc .uc-theory-fig .axis { stroke: var(--uc-ink-3); stroke-width: 1.25; }
+html.uc .uc-theory-fig .curve { stroke: var(--uc-ink-2); stroke-width: 2; }
+html.uc .uc-theory-fig .mark { stroke: var(--uc-sec-ink); stroke-width: 4; }
+html.uc .uc-theory-fig .dot { fill: var(--uc-ink); }
+html.uc .uc-theory-fig .dot.is-open { fill: var(--uc-note); stroke: var(--uc-ink); stroke-width: 2; }
+html.uc .uc-theory-img { display: block; width: 320px; max-width: 100%; height: auto; margin: 10px 0; border-radius: 8px; background: #FFFFFF; }
+html.uc .uc-theory-fig text { fill: var(--uc-ink); font: 600 14px var(--f-ui); }
+html.uc .uc-par-theory { margin-left: 4px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--uc-sec-ink) 45%, transparent); border-radius: 6px; color: var(--uc-sec-ink); font-size: 12px; font-weight: 600; }
 html.uc .uc-ex-head > #list-actions:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
 html.uc .uc-ex-head #list-actions [aria-hidden="true"] { display: none; }
 html.uc .uc-ex-head .view-mode-toggle { display: flex; gap: 0; padding: 3px; border: 0; border-radius: 10px; background: var(--uc-desk); }
@@ -736,6 +770,8 @@ html.uc .uc-ch-tab[aria-current="page"] { width: 76px; box-shadow: inset 0 -3px 
   html.uc #view-list[data-uc-page] > :is(.uc-ex-head, #list-tasks, #list-anchors, #topic-control-work-slot),
   html.uc #view-list[data-uc-page]:has(> #list-subtopics[hidden]) > :is(.uc-ex-head, #list-tasks, #list-anchors, #topic-control-work-slot) { padding-left: 16px; padding-right: 16px; }
   html.uc .uc-ex-title { font-size: 19px; }
+  html.uc .uc-theory > summary { min-height: 44px; box-sizing: border-box; padding: 10px 14px; }
+  html.uc .uc-theory-body { padding: 2px 14px 16px; font-size: 16px; }
 }
 
 /* ── 11 Глава: задачи на досках ───────────────────────────────────────── */
@@ -3806,7 +3842,7 @@ html.uc .nb-footer-nav :is(a, button):hover { text-decoration: underline; text-u
     --uc-desk: #FFFFFF; --uc-sheet: #FFFFFF; --uc-ink: #000000; --uc-ink-2: #222222; --uc-ink-3: #444444;
     --uc-rule: #CCCCCC; --uc-rule-2: #CCCCCC; --uc-rule-3: #999999;
     --uc-alg-ink: var(--uc-alg); --uc-geo-ink: var(--uc-geo); --uc-stat-ink: var(--uc-stat); --uc-ok: #237A35;
-    --uc-board: #FFFFFF; --uc-chalk: #000000; --uc-shadow: none;
+    --uc-board: #FFFFFF; --uc-chalk: #000000; --uc-shadow: none; --uc-note: #FFFFFF;
     color-scheme: light;
   }
   html.uc, html.uc body, html.uc main#home { background: #FFFFFF; color: #000000; }
@@ -3816,6 +3852,12 @@ html.uc .nb-footer-nav :is(a, button):hover { text-decoration: underline; text-u
     #view-list[data-uc-page] > :is(#list-breadcrumb, #list-subtopics), #view-list[data-uc-page] :is(#list-meta, #list-actions), .nb-scale-offer, .nb-scale, #view-list[data-uc-page="task"] :is(.nb-help, #task-nav, #similar-tasks),
     #view-control-work :is(.cw-header-timer, .cw-sticky-bar, .cw-nick, .cw-guard-note, .cw-actions-bar, .quick-math-bar, .cw-tips, .math-kb-toggle),
     :is(#view-about, #view-privacy, #view-progress, #view-control-works) > .breadcrumb, #view-privacy .privacy-contact) { display: none !important; }
+
+  /* Теория печатается, только если её открыли. */
+  html.uc .uc-theory:not([open]) { display: none; }
+  html.uc .uc-theory > summary, html.uc .uc-theory-body { max-width: none; padding: 0 0 6px; }
+  html.uc .uc-theory-part .math, html.uc .uc-theory-fig, html.uc .uc-theory-img { break-inside: avoid; }
+  html.uc .uc-theory > summary::before { display: none; }
 
   /* Листы — без поля стола, тени и скругления, во всю ширину бумаги. */
   html.uc main#home > :is(#view-home, #view-list[data-uc-page], #view-control-work, #view-control-works, #view-progress, #view-about, #view-privacy):not([hidden]) {
@@ -3834,7 +3876,7 @@ html.uc .nb-footer-nav :is(a, button):hover { text-decoration: underline; text-u
   html.uc #view-list[data-uc-page] #list-title { font-size: 20pt; line-height: 1.15; }
   html.uc #view-list[data-uc-page] #list-description { flex-basis: 100%; max-width: none; font-size: 11pt; color: #222222; opacity: 1; }
   html.uc #view-list[data-uc-page] > :is(#list-tasks, #list-topics, #list-groups) { margin: 0; padding: 0; }
-  html.uc #view-list[data-uc-page] > .uc-ex-head { margin: 12px 0 0; padding: 0; }
+  html.uc #view-list[data-uc-page] > .uc-ex-head { display: block; margin: 12px 0 0; padding: 0; } /* блок, а не flex: flex-строку браузер целиком уносит на второй лист */
   html.uc .uc-ex-title { font-size: 14pt; }
 
   /* Доски — текстом на белом, номер — в строке, а не ярлыком на углу. */

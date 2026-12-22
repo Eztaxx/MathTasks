@@ -2998,6 +2998,7 @@ function renderUcChapterHead(topic, sub) {
     listTasks.before(exHead);
   }
   exHead.append(listActions);
+  renderTheory(exHead, sub);
   exHead.querySelector('.uc-ex-title').textContent = sub
     ? `${tr('uc_exercises')} · § ${[subtopicCode(sub, topic), loc(sub, 'title')].filter(Boolean).join(' ')}`
     : tr('uc_exercises');
@@ -3020,6 +3021,159 @@ function renderUcChapterHead(topic, sub) {
     listActions.inert = true;
   }
   renderUcChapterTabs(topic);
+}
+
+/* ── Теория к подтеме ─────────────────────────────────────────────────
+   Короткий конспект над задачами параграфа: правило, пример, типичная
+   ошибка. Тексты — файлы public/data/theory/<id подтемы>.json, список
+   готовых — index.json (грузится с каталогом, поэтому строка «Теория»
+   встаёт до задач и лист не сдвигается). Блок свёрнут: большинство приходит
+   решать; сам текст грузится, когда блок открыли. В файлах только текст
+   и $…$, выводит их renderMath — разметку из файла страница не вставляет. */
+let theoryIds = new Set();
+const theoryCache = new Map();
+
+/* Файл теории с пределом ожидания: список грузится вместе с каталогом и не
+   должен его держать, а зависший конспект — оставлять вечное «Загружаем…». */
+function theoryJson(name, ms) {
+  const late = new Promise((_, reject) => setTimeout(() => reject(new Error(`theory ${name}: ${ms} ms`)), ms));
+  const load = fetch(`/data/theory/${name}.json`).then(response => {
+    if (!response.ok) throw new Error(`theory ${name}: ${response.status}`);
+    return response.json();
+  });
+  return Promise.race([load, late]);
+}
+
+async function fetchTheoryIds() {
+  try {
+    const ids = await theoryJson('index', 2000);
+    return new Set(Array.isArray(ids) ? ids : []);
+  } catch {
+    return new Set(); // нет списка — нет теории, остальной сайт работает
+  }
+}
+
+function renderTheory(exHead, sub) {
+  const old = exHead.querySelector('#uc-theory');
+  if (!sub || !theoryIds.has(sub.id)) { old?.remove(); return; }
+  const lang = document.documentElement.lang;
+  const same = old && Number(old.dataset.id) === sub.id;
+  // Шапку перерисовывают и после загрузки задач: открытый конспект не трогаем.
+  if (same && old.dataset.lang === lang) return;
+  const tr = window.MathTasks.t || (k => k);
+  const box = document.createElement('details');
+  box.id = 'uc-theory';
+  box.className = 'uc-theory';
+  box.dataset.id = sub.id;
+  box.dataset.lang = lang;
+  box.innerHTML = `<summary><h2 class="uc-theory-title">${escapeHtml(tr('theory'))}</h2></summary><div class="uc-theory-body"></div>`;
+  box.addEventListener('toggle', () => { if (box.open) fillTheory(box, sub.id); });
+  // При смене языка открытый остаётся открытым; #teorija в адресе открывает сразу.
+  box.open = same ? old.open : location.hash === '#teorija';
+  if (old) old.replaceWith(box);
+  else exHead.prepend(box);
+  // Не ждать события toggle: прочитанный текст встаёт сразу, и при смене языка
+  // страница не прыгает (setLang возвращает прокрутку сразу после перерисовки).
+  if (box.open) fillTheory(box, sub.id);
+}
+
+/* Рисунок к примеру: парабола y = ax² + bx + c с подписанными точками.
+   mark — какая часть нужна в неравенстве («<0», «>0», с «=» — вместе с
+   корнями): она выделена на кривой и на оси. Данные — числа из файла. */
+function theoryFigure({ abc: [a, b, c], from, to, points, mark, alt }, lang) {
+  const W = 280, H = 210, PAD = 24;
+  const f = x => a * x * x + b * x + c;
+  const xs = Array.from({ length: 81 }, (_, i) => from + (to - from) * i / 80);
+  const ys = [...xs.map(f), 0];
+  const low = Math.min(...ys), high = Math.max(...ys);
+  const px = x => +(PAD + (x - from) / (to - from) * (W - 2 * PAD)).toFixed(1);
+  const py = y => +(H - PAD - (y - low) / (high - low) * (H - 2 * PAD)).toFixed(1);
+  const el = (name, attrs, text) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const path = list => list.map((x, i) => `${i ? 'L' : 'M'}${px(x)} ${py(f(x))}`).join('');
+  const svg = el('svg', { class: 'uc-theory-fig', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': alt[lang] });
+  svg.append(el('path', { class: 'axis', d: `M6 ${py(0)}H${W - 6}m-7 -4l7 4l-7 4` }), el('text', { x: W - 14, y: py(0) - 9 }, 'x'));
+  if (from < 0 && to > 0) svg.append(el('path', { class: 'axis', d: `M${px(0)} ${H - 6}V6m-4 7l4 -7l4 7` }), el('text', { x: px(0) + 9, y: 14 }, 'y'));
+  svg.append(el('path', { class: 'curve', d: path(xs) }));
+  if (mark) {
+    // Границы — точно в корнях, а не в ближайшей точке сетки.
+    const roots = points.filter(([, y]) => y === 0).map(([x]) => x).sort((p, q) => p - q);
+    const edges = [from, ...roots, to];
+    edges.slice(1).forEach((end, i) => {
+      const start = edges[i];
+      const value = f((start + end) / 2);
+      if (mark.startsWith('<') ? value >= 0 : value <= 0) return;
+      const inside = [start, ...xs.filter(x => x > start && x < end), end];
+      svg.append(el('path', { class: 'mark', d: `${path(inside)}M${px(start)} ${py(0)}H${px(end)}` }));
+    });
+  }
+  for (const [x, y, label] of points) {
+    const open = mark && !mark.includes('=') && y === 0;
+    svg.append(el('circle', { class: open ? 'dot is-open' : 'dot', cx: px(x), cy: py(y), r: open ? 4.5 : 4 }));
+    // Подпись — снаружи параболы: левее левой ветви и правее правой, у вершины — под ней.
+    const top = -b / (2 * a);
+    const side = x === top ? 'middle' : x < top ? 'end' : 'start';
+    svg.append(el('text', { x: px(x) + (side === 'end' ? -9 : side === 'start' ? 9 : 0), y: py(y) + (x === top ? (a > 0 ? 19 : -10) : 18), 'text-anchor': side }, label));
+  }
+  return svg;
+}
+
+/* Готовый чертёж (геометрия): файл лежит рядом с конспектом, на белом листке,
+   как чертежи задач. */
+function theoryDrawing({ file, alt }, lang) {
+  const img = document.createElement('img');
+  img.className = 'uc-theory-img';
+  img.width = 400; // размер холста scripts/figs/figlib.mjs: место занято до загрузки
+  img.height = 260;
+  img.alt = alt[lang];
+  img.src = `/data/theory/${file}`;
+  return img;
+}
+
+async function fillTheory(box, id) {
+  const body = box.querySelector('.uc-theory-body');
+  if (body.dataset.state === 'ready' || body.dataset.state === 'loading') return;
+  const tr = window.MathTasks.t || (k => k);
+  body.dataset.state = 'loading';
+  try {
+    if (!theoryCache.has(id)) {
+      body.textContent = tr('theory_loading');
+      theoryCache.set(id, await theoryJson(id, 10000));
+    }
+    const data = theoryCache.get(id);
+    const lang = box.dataset.lang === 'ru' ? 'ru' : 'lv';
+    const parts = [
+      ['rule', tr('theory_rule'), [data.rule[lang]]],
+      ...data.examples.map((example, i) => ['example',
+        data.examples.length > 1 ? tr('theory_example_n').replace('{n}', i + 1) : tr('theory_example'),
+        [example.task[lang], example.steps[lang], `${tr('theory_answer')} ${example.answer[lang]}`], example.figure]),
+      ['mistake', tr('theory_mistake'), [data.mistake[lang]]]
+    ];
+    body.replaceChildren(...parts.map(([kind, title, texts, figure]) => {
+      const part = document.createElement('section');
+      part.className = `uc-theory-part is-${kind}`;
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      // Каждая строка — свой абзац: в одном блоке дроби соседних строк касались друг друга.
+      part.append(heading, ...texts.flatMap(text => text.split('\n')).map(line => {
+        const block = document.createElement('p');
+        block.className = 'math';
+        window.MathTasks.renderMath(block, line);
+        return block;
+      }));
+      if (figure) part.lastElementChild.before(figure.file ? theoryDrawing(figure, lang) : theoryFigure(figure, lang)); // перед строкой ответа
+      return part;
+    }));
+    body.dataset.state = 'ready';
+  } catch (error) {
+    console.warn('Теория не загрузилась:', error);
+    body.textContent = tr('theory_error');
+    body.dataset.state = 'error'; // закрыли и открыли — ещё одна попытка
+  }
 }
 
 function resetUcChapterHead() {
@@ -3087,7 +3241,7 @@ function ucParagraphsHtml(topic, list, activeId) {
     const count = subtopicCounts.get(s.id) || 0;
     const code = subtopicCode(s, topic);
     return `<li><a class="uc-par${count ? '' : ' is-empty'}" href="/subtopic/${encodeURIComponent(s.slug)}"${s.id === activeId ? ' aria-current="page"' : ''}>
-      <span class="uc-par-num">${code ? `§ ${escapeHtml(code)}` : ''}</span>
+      <span class="uc-par-num">${code ? `§ ${escapeHtml(code)}` : ''}${theoryIds.has(s.id) ? ` <span class="uc-par-theory">${escapeHtml(tr('theory'))}</span>` : ''}</span>
       <span class="uc-par-text">${escapeHtml(loc(s, 'title'))}</span>
       <span class="uc-par-count">${count ? `${solvedBySub.get(s.id) || 0}/${count}` : '0'}</span>
     </a></li>`;
@@ -8393,12 +8547,14 @@ async function loadCatalog() {
   /* Все запросы каталога — одной волной. Проверка колонок нужна только
      маршрутам (TASK_SELECT), поэтому её ждём в конце, а не в начале. */
   const columnsReady = detectMultilingualColumns();
-  const [subjectResult, topicResult, countResult, subtopicResult] = await Promise.all([
+  const [subjectResult, topicResult, countResult, subtopicResult, theoryResult] = await Promise.all([
     db.from('subjects').select('*').order('position').order('title'),
     db.from('topics').select('*').order('position').order('title'),
     fetchTaskIndexRows(),
-    fetchSubtopics()
+    fetchSubtopics(),
+    fetchTheoryIds()
   ]);
+  theoryIds = theoryResult;
   if (subjectResult.error || topicResult.error) {
     console.warn('Схема ещё не готова: примените миграции из supabase/migrations.', subjectResult.error || topicResult.error);
     await columnsReady;

@@ -1,0 +1,66 @@
+{
+  "id": 1095,
+  "code": "9.5.5",
+  "rule": {
+    "lv": "Vjeta teorēma: ja reducētajam kvadrātvienādojumam $x^2 + px + q = 0$ ir saknes $x_1$ un $x_2$, tad\n$x_1 + x_2 = -p$,\n$x_1 \\cdot x_2 = q$.\nSakņu summa ir koeficients pie $x$ ar pretēju zīmi, bet reizinājums — brīvais loceklis. Ja $D = 0$, sakni ņem divas reizes: $x_1 = x_2$.\nJa koeficients pie $x^2$ ir $a \\ne 1$, vispirms visu vienādojumu izdala ar $a$.",
+    "ru": "Теорема Виета: если у приведённого квадратного уравнения $x^2 + px + q = 0$ есть корни $x_1$ и $x_2$, то\n$x_1 + x_2 = -p$,\n$x_1 \\cdot x_2 = q$.\nСумма корней — это коэффициент при $x$ с противоположным знаком, а произведение — свободный член. Если $D = 0$, корень берут дважды: $x_1 = x_2$.\nЕсли коэффициент при $x^2$ равен $a \\ne 1$, сначала всё уравнение делят на $a$."
+  },
+  "examples": [
+    {
+      "task": {
+        "lv": "Atrast vienādojuma $x^2 - 7x + 12 = 0$ saknes, izmantojot Vjeta teorēmu.",
+        "ru": "Найти корни уравнения $x^2 - 7x + 12 = 0$ по теореме Виета."
+      },
+      "steps": {
+        "lv": "1) $x_1 + x_2 = 7$, $x_1 \\cdot x_2 = 12$.\n2) Meklējam divus skaitļus ar summu $7$ un reizinājumu $12$. Der $3$ un $4$: $3 + 4 = 7$, $3 \\cdot 4 = 12$.",
+        "ru": "1) $x_1 + x_2 = 7$, $x_1 \\cdot x_2 = 12$.\n2) Ищем два числа с суммой $7$ и произведением $12$. Подходят $3$ и $4$: $3 + 4 = 7$, $3 \\cdot 4 = 12$."
+      },
+      "answer": {
+        "lv": "$x_1 = 3$, $x_2 = 4$",
+        "ru": "$x_1 = 3$, $x_2 = 4$"
+      },
+      "check": [
+        {
+          "expr": "x^2-7*x+12",
+          "x": 3,
+          "is": "0"
+        },
+        {
+          "expr": "x^2-7*x+12",
+          "x": 4,
+          "is": "0"
+        }
+      ]
+    },
+    {
+      "task": {
+        "lv": "Atrast vienādojuma $x^2 + 2x - 15 = 0$ saknes, izmantojot Vjeta teorēmu.",
+        "ru": "Найти корни уравнения $x^2 + 2x - 15 = 0$ по теореме Виета."
+      },
+      "steps": {
+        "lv": "1) $x_1 + x_2 = -2$, $x_1 \\cdot x_2 = -15$.\n2) Reizinājums ir negatīvs, tātad saknēm ir dažādas zīmes. Der $-5$ un $3$: $-5 + 3 = -2$, $-5 \\cdot 3 = -15$.",
+        "ru": "1) $x_1 + x_2 = -2$, $x_1 \\cdot x_2 = -15$.\n2) Произведение отрицательное, значит, у корней разные знаки. Подходят $-5$ и $3$: $-5 + 3 = -2$, $-5 \\cdot 3 = -15$."
+      },
+      "answer": {
+        "lv": "$x_1 = -5$, $x_2 = 3$",
+        "ru": "$x_1 = -5$, $x_2 = 3$"
+      },
+      "check": [
+        {
+          "expr": "x^2+2*x-15",
+          "x": -5,
+          "is": "0"
+        },
+        {
+          "expr": "x^2+2*x-15",
+          "x": 3,
+          "is": "0"
+        }
+      ]
+    }
+  ],
+  "mistake": {
+    "lv": "Aizmirst mainīt zīmi summai. Vienādojumā $x^2 - 7x + 12 = 0$ koeficients ir $p = -7$, tāpēc sakņu summa ir $-p = 7$, nevis $-7$.",
+    "ru": "Забыть сменить знак у суммы. В уравнении $x^2 - 7x + 12 = 0$ коэффициент $p = -7$, поэтому сумма корней равна $-p = 7$, а не $-7$."
+  }
+}
