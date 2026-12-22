@@ -369,6 +369,21 @@ describe('копия частями: шаги', () => {
     expect(before).toEqual(state.current.tables);
   });
 
+  it('срок копии вышел, но её шаг ещё идёт — копию не бросают посреди шага', async () => {
+    const fake = fakeSupabase(baseTables());
+    vi.stubGlobal('fetch', fake.fetchMock);
+    await backupStep(env, { now: at(0), budget: 5, start: true });
+    const state = readState(fake.objects);
+    const late = 8 * 60 + 2; // минут: 8 часов уже прошли
+    state.current.leaseUntil = at(late + 3).toISOString();
+    fake.objects.set(STATE_PATH, Buffer.from(JSON.stringify(state)));
+    expect(await backupStep(env, { now: at(late), start: true })).toMatchObject({ busy: true, stamp: stampOf(at(0)) });
+    expect(readState(fake.objects)).toEqual(state);
+    // Аренда кончилась — срок действует.
+    expect(await backupStep(env, { now: at(late + 4) })).toMatchObject({ idle: true });
+    expect(readState(fake.objects).lastError.message).toMatch(/не успела за 8 часов/);
+  });
+
   it('аренда истекла без итога — прошлый шаг оборвала среда, это сбой', async () => {
     const fake = fakeSupabase(baseTables());
     vi.stubGlobal('fetch', fake.fetchMock);
