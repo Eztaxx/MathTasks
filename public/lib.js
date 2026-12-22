@@ -3451,7 +3451,11 @@
      Экзамен не сдан ниже 20 %. Число заданий программа строго не задаёт —
      ориентир по демо-вариантам. grade — «свой» класс уровня (его читает
      админка), grades — откуда берутся задачи, gradeShare — доля чужого
-     класса (Augstākais берёт 30 % из 11-го). minutes и tasks — суммы частей. */
+     класса (Augstākais берёт 30 % из 11-го). minutes и tasks — суммы частей.
+     sectionShare — доли разделов по числу заданий, как в программе экзамена:
+     у Vispārīgais алгебра 45 %, геометрия 30 %, вероятность и статистика 25 %.
+     Раздел задачи — task.topic_section ('alg' | 'geo' | 'stat', по разделу
+     темы, см. UC_SECTIONS в app.js). */
   const EXAM_KINDS = {
     pamat: {
       grade: 9, grades: [7, 8, 9], minutes: 180, tasks: 27, passPercent: 20,
@@ -3459,6 +3463,7 @@
     },
     visp: {
       grade: 10, grades: [10], minutes: 240, tasks: 27, passPercent: 20,
+      sectionShare: { alg: 0.45, geo: 0.3, stat: 0.25 },
       parts: [{ minutes: 135, points: 60, tasks: 22, calc: true }, { minutes: 105, points: 20, tasks: 5, calc: true }]
     },
     opt: {
@@ -3571,10 +3576,33 @@
     };
     const poolOf = grade => (grade === null ? all.filter(task => grades.includes(gradeOf(task))) : all.filter(task => gradeOf(task) === grade));
 
+    /* Сколько задач части взять из каждого раздела. Доли считаются от
+       нарастающего итога по частям: так весь вариант (27 задач) делится
+       12 / 8 / 7, хотя 2-я часть из пяти задач поровну не делится. */
+    const sectionShare = config.sectionShare || null;
+    const sectionDone = {};
+    let tasksDone = 0;
+    const sectionPlan = count => {
+      const keys = Object.keys(sectionShare);
+      const want = keys.map(key => Math.max(0, sectionShare[key] * (tasksDone + count) - (sectionDone[key] || 0)));
+      const take = want.map(x => Math.floor(x));
+      let left = count - take.reduce((a, b) => a + b, 0);
+      const order = want.map((x, i) => ({ i, rest: x - Math.floor(x) })).sort((a, b) => b.rest - a.rest || a.i - b.i);
+      for (let j = 0; left > 0; j = (j + 1) % order.length, left--) take[order[j].i] += 1;
+      while (left < 0) { take[take.indexOf(Math.max(...take))] -= 1; left += 1; }
+      tasksDone += count;
+      keys.forEach((key, i) => { sectionDone[key] = (sectionDone[key] || 0) + take[i]; });
+      const levelPool = poolOf(null);
+      return keys.map((key, i) => [levelPool.filter(task => task.topic_section === key), take[i]]);
+    };
+
     const parts = (config.parts || []).map((part, index) => {
       const mix = index === 0 ? { 1: 0.4, 3: 0.15 } : { prefer: [3, 2, 1] };
       let picked = [];
-      for (const [grade, n] of split(part.tasks || 0)) picked = picked.concat(pickFrom(poolOf(grade), n, mix));
+      const plan = sectionShare
+        ? sectionPlan(part.tasks || 0)
+        : split(part.tasks || 0).map(([grade, n]) => [poolOf(grade), n]);
+      for (const [pool, n] of plan) picked = picked.concat(pickFrom(pool, n, mix));
       // Не хватило в своём классе — добираем из всего пула уровня.
       if (picked.length < (part.tasks || 0)) picked = picked.concat(pickFrom(poolOf(null), part.tasks - picked.length, mix));
       picked.sort((a, b) => examLevelOf(a) - examLevelOf(b));

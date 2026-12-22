@@ -66,6 +66,16 @@ describe('seo: адрес → вид страницы', () => {
     expect(routeOf('/admin')).toBeNull();
   });
 
+  it('снятая контрольная Vispārīgais ведёт на преемницу, тема с тем же адресом — по-прежнему тема', () => {
+    expect(legacyTarget('/control-work/kd-10-5-funkcijas-ka-realu-situaciju-a'))
+      .toMatchObject({ table: 'paper', kind: 'control-work', to: 'kd-10-9-funkcijas-a', path: '/control-work/kd-10-9-funkcijas-a' });
+    expect(legacyTarget('/ru/control-work/kd-kopas-un-varbutiba-c')).toMatchObject({ table: 'paper', to: 'kd-10-2-kombinatorika-un-varbutiba-c' });
+    expect(legacyTarget('/control-work/visp-statistikas-elementi')).toMatchObject({ table: 'topic', to: 'visp-statistika' });
+    // Адрес работы на /topic/ не переадресуется: таблица paper — только для контрольных.
+    expect(legacyTarget('/topic/kd-10-5-funkcijas-ka-realu-situaciju-a')).toBeNull();
+    expect(legacyTarget('/control-work/kd-10-9-funkcijas-a')).toBeNull();
+  });
+
   it('старые слаги тем и подтем распознаются, новые и чужие — нет', () => {
     expect(legacyTarget('/topic/podobnye-treugolniki-1788737251039-299'))
       .toMatchObject({ kind: 'topic', from: 'podobnye-treugolniki-1788737251039-299', to: 'skola2030-g9-1-ka-define-un-raksturo-lidzigus-trijsturus', path: '/topic/skola2030-g9-1-ka-define-un-raksturo-lidzigus-trijsturus' });

@@ -134,6 +134,27 @@ describe('пробный экзамен: вариант по частям и б�
     expect(fromOpt).toBe(Math.round(EXAM_KINDS.augst.parts[0].tasks * 0.3));
   });
 
+  it('Vispārīgais: разделы 45 / 30 / 25 % по числу задач, как в программе экзамена', () => {
+    const config = EXAM_KINDS.visp;
+    const SECTIONS = ['alg', 'alg', 'alg', 'alg', 'alg', 'alg', 'alg', 'geo', 'geo', 'geo', 'geo', 'stat', 'stat', 'stat'];
+    const tasks = pool([10], SECTIONS.length, 12).map(task => ({ ...task, topic_section: SECTIONS[task.topic_id - 1000] }));
+    for (const seed of [1, 5, 9]) {
+      const parts = buildExamVariant(tasks, config, { random: seeded(seed) });
+      const count = section => parts.flatMap(part => part.tasks).filter(task => task.topic_section === section).length;
+      expect([count('alg'), count('geo'), count('stat')]).toEqual([12, 8, 7]);
+      expect(parts.map(part => part.tasks.length)).toEqual(config.parts.map(part => part.tasks));
+    }
+  });
+
+  it('раздела не хватает — вариант добирается задачами других разделов', () => {
+    const config = EXAM_KINDS.visp;
+    const tasks = pool([10], 6, 12).map(task => ({ ...task, topic_section: task.topic_id === 1000 ? 'stat' : 'alg' }))
+      .filter(task => task.topic_section === 'alg' || task.id % 12 < 2);
+    const parts = buildExamVariant(tasks, config, { random: seeded(3) });
+    expect(parts.map(part => part.tasks.length)).toEqual(config.parts.map(part => part.tasks));
+    expect(new Set(parts.flatMap(part => part.tasks).map(task => task.id)).size).toBe(config.tasks);
+  });
+
   it('задач мало — часть короче, но баллов столько же', () => {
     const config = EXAM_KINDS.visp;
     const parts = buildExamVariant(pool([10], 2, 3), config, { random: seeded(9) });

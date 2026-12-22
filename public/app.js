@@ -5626,11 +5626,16 @@ async function fetchExamPool(config) {
   const lib = window.MathTasksLib;
   const grades = config.grades || [config.grade];
   const topicGrade = new Map(allTopics.map(topic => [topic.id, Number(topic.grade)]));
+  // Раздел темы (алгебра, геометрия, статистика) — для долей экзамена (EXAM_KINDS.sectionShare).
+  const topicSection = new Map(allTopics.map(topic => [topic.id, ucSection(topic)]));
   const topicIds = allTopics.filter(topic => grades.includes(Number(topic.grade))).map(topic => topic.id);
   if (!topicIds.length || !db) return { data: [], error: null };
   const { data, error } = await lib.fetchAllRows(() => db.from('tasks').select(EXAM_POOL_SELECT).eq('is_published', true).in('topic_id', topicIds).order('id'));
   if (error) return { data: null, error };
-  return { data: (data || []).map(task => ({ ...task, topic_grade: topicGrade.get(task.topic_id) })), error: null };
+  return {
+    data: (data || []).map(task => ({ ...task, topic_grade: topicGrade.get(task.topic_id), topic_section: topicSection.get(task.topic_id) })),
+    error: null
+  };
 }
 
 // «Начать экзамен»: собрать вариант и запустить время.
@@ -5858,6 +5863,12 @@ async function startControlWork(slug) {
     const slugPaper = await fetchPaper(query => query.eq('kind', 'cw').eq('slug', slug));
     if (slugPaper) {
       await runCwPaper(slugPaper);
+      return;
+    }
+    const moved = await movedPaperPath(slug);
+    if (moved) {
+      history.replaceState(history.state, '', location.pathname.replace(/\/control-work\/[^/]+\/?$/, moved) + location.search + location.hash);
+      route({ force: true });
       return;
     }
     const list = document.querySelector('#cw-task-list');
@@ -7169,6 +7180,12 @@ let lastRoute = null;
    открывается без похода на сервер. Возвращает новый путь или null.
    Так же переезжают разделы: geometry → geometrija, statistics → statistika. */
 let slugRedirects = null;
+async function loadSlugRedirects() {
+  if (!slugRedirects) {
+    try { slugRedirects = await (await fetch('/data/slug-redirects.json')).json(); } catch { slugRedirects = {}; }
+  }
+  return slugRedirects;
+}
 async function legacyPathOf(path) {
   const m = path.match(/^\/(topic|control-work|subtopic|subject)\/([^/]+)\/?$/);
   if (!m) return null;
@@ -7178,11 +7195,18 @@ async function legacyPathOf(path) {
   const pool = table === 'subtopic' ? allSubtopics : table === 'subject' ? subjects : allTopics;
   const known = pool.some(item => item.slug === slug);
   if (known) return null;
-  if (!slugRedirects) {
-    try { slugRedirects = await (await fetch('/data/slug-redirects.json')).json(); } catch { slugRedirects = {}; }
-  }
-  const to = slugRedirects[table]?.[slug];
+  const to = (await loadSlugRedirects())[table]?.[slug];
   return to ? `/${m[1]}/${encodeURIComponent(to)}` : null;
+}
+
+/* Составленная контрольная, которую сняли и заменили другой (21.12.2026
+   работы Vispārīgais разложены по новым темам): старого адреса уже нет
+   среди опубликованных, таблица paper ведёт на преемницу. Спрашиваем её
+   только после того, как работа по адресу не нашлась, — пока старая работа
+   опубликована, она открывается как раньше. */
+async function movedPaperPath(slug) {
+  const to = (await loadSlugRedirects()).paper?.[slug];
+  return to ? `/control-work/${encodeURIComponent(to)}` : null;
 }
 
 async function route({ force = false } = {}) {

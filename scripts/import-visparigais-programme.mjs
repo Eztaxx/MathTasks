@@ -35,6 +35,12 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/* 21.12.2026 Vispārīgais перегруппирован в 14 математических тем
+   (scripts/regroup-visparigais.mjs): таблица ниже описывает прежние 7 тем,
+   и запуск вернул бы старую структуру. Скрипт оставлен как история. */
+console.error('Скрипт устарел: структура Vispārīgais заменена scripts/regroup-visparigais.mjs (21.12.2026). Не запускать.');
+process.exit(1);
+
 const APPLY = process.argv.includes('--apply');
 const GRADE = 10;
 const ПРЕФИКС = 'visp';

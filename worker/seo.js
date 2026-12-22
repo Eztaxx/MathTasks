@@ -85,16 +85,34 @@ const STATIC_PAGES = {
 export function legacyTarget(pathname) {
   const m = stripLangPath(pathname).match(/^\/(topic|control-work|subtopic|subject)\/([^/]+?)\/?$/);
   if (!m) return null;
-  const table = m[1] === 'subtopic' ? 'subtopic' : m[1] === 'subject' ? 'subject' : 'topic';
   const from = decode(m[2]);
-  const map = slugRedirects[table];
-  const to = map && Object.prototype.hasOwnProperty.call(map, from) ? map[from] : null;
+  const own = (table, slug) => {
+    const map = slugRedirects[table];
+    return map && Object.prototype.hasOwnProperty.call(map, slug) ? map[slug] : null;
+  };
+  let table = m[1] === 'subtopic' ? 'subtopic' : m[1] === 'subject' ? 'subject' : 'topic';
+  let to = own(table, from);
+  /* Составленная контрольная, снятая и заменённая другой (таблица paper):
+     301 только когда преемница опубликована, а пока старая работа на месте,
+     её адрес открывается как раньше. */
+  if (!to && m[1] === 'control-work') {
+    to = own('paper', from);
+    if (to) table = 'paper';
+  }
   return to ? { table, kind: m[1], from, to, path: `/${m[1]}/${to}` } : null;
 }
 
 async function legacyTargetExists(env, legacy) {
   if (!(env.SUPABASE_URL && (env.SUPABASE_KEY || env.SUPABASE_ANON_KEY))) return false;
   try {
+    if (legacy.table === 'paper') {
+      // Старая работа ещё опубликована — не уводим с неё, даже если преемница уже есть.
+      const [old, fresh] = await Promise.all([
+        query(env, `exam_papers?slug=eq.${eq(legacy.from)}&kind=eq.cw&is_published=eq.true&select=id&limit=1`),
+        query(env, `exam_papers?slug=eq.${eq(legacy.to)}&kind=eq.cw&is_published=eq.true&select=id&limit=1`)
+      ]);
+      return old.length === 0 && fresh.length > 0;
+    }
     const rows = await query(env, `${{ subtopic: 'subtopics', subject: 'subjects' }[legacy.table] || 'topics'}?slug=eq.${eq(legacy.to)}&select=id&limit=1`);
     return rows.length > 0;
   } catch {

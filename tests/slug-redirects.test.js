@@ -4,7 +4,7 @@ import redirects from '../public/data/slug-redirects.json';
 /* Файл соответствий старых слагов новым читают воркер (301) и приложение (запасной путь).
    Ошибка в нём — битые ссылки, поэтому целостность проверяется отдельно. */
 describe('public/data/slug-redirects.json', () => {
-  const tables = ['topic', 'subtopic', 'subject'];
+  const tables = ['topic', 'subtopic', 'subject', 'paper'];
 
   it('все таблицы есть и не пустые', () => {
     for (const name of tables) expect(Object.keys(redirects[name] || {}).length).toBeGreaterThan(0);
@@ -32,7 +32,16 @@ describe('public/data/slug-redirects.json', () => {
     }
   });
 
-  it('у тем 1–9 классов слаг начинается с skola2030-g<класс>-<номер>-', () => {
-    for (const to of Object.values(redirects.topic)) expect(to).toMatch(/^skola2030-g[1-9]-\d+-/);
+  it('у тем 1–9 классов слаг начинается с skola2030-g<класс>-<номер>-, у Vispārīgais — с visp-', () => {
+    for (const [from, to] of Object.entries(redirects.topic)) {
+      expect(to).toMatch(from.startsWith('visp-') ? /^visp-[a-z0-9-]+$/ : /^skola2030-g[1-9]-\d+-/);
+    }
+  });
+
+  it('контрольные Vispārīgais (21.12.2026): старая работа ведёт на работу новой темы того же варианта', () => {
+    for (const [from, to] of Object.entries(redirects.paper)) {
+      expect(to).toMatch(/^kd-10-\d+-[a-z0-9-]+-[abc]$/);
+      expect(to.slice(-2), `${from} -> ${to}`).toBe(from.slice(-2));
+    }
   });
 });
