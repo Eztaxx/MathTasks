@@ -7249,6 +7249,9 @@
     const { data, error } = await lib.fetchAllRows(() => db.from('tasks').select(cols.join(',')).order('id'));
     if (error) {
       setShellText('#adm-stat-nocheck', '—');
+      // Причину сбоя видно и при свёрнутом списке; сохранённый выбор не меняем.
+      noCheckCollapsed = false;
+      applyNoCheckCollapsed();
       list.innerHTML = `<p class="adm-empty">Список не загрузился: ${escapeHtml(error.message)}</p>`;
       return;
     }
@@ -7264,6 +7267,8 @@
       if (reason) rows.push({ ...row, reason, answer: ru || lv });
     }
     setShellText('#adm-stat-nocheck', rows.length);
+    list.dataset.count = String(rows.length);
+    applyNoCheckCollapsed();
     list.innerHTML = rows.length ? rows.map(row => {
       const topic = topics.find(t => t.id === row.topic_id);
       const grade = row.grade ?? topic?.grade;
@@ -7277,6 +7282,28 @@
     }).join('') : '<p class="adm-empty">Все ответы проверяются автоматически.</p>';
   }
 
+  /* Список длинный и мешает дойти до копий ниже — его можно свернуть.
+     Выбор помнится в этом браузере. */
+  const NOCHECK_COLLAPSED_KEY = 'mt-admin-nocheck-collapsed';
+  let noCheckCollapsed = false;
+  try { noCheckCollapsed = localStorage.getItem(NOCHECK_COLLAPSED_KEY) === '1'; } catch { /* хранилище закрыто — список развёрнут */ }
+  function applyNoCheckCollapsed() {
+    const list = byId('adm-nocheck-list');
+    const btn = byId('adm-nocheck-toggle');
+    if (!list || !btn) return;
+    list.hidden = noCheckCollapsed;
+    btn.setAttribute('aria-expanded', String(!noCheckCollapsed));
+    const count = list.dataset.count;
+    btn.textContent = noCheckCollapsed ? `Развернуть${count ? ` (${count})` : ''}` : 'Свернуть';
+  }
+  function setNoCheckCollapsed(collapsed) {
+    noCheckCollapsed = collapsed;
+    applyNoCheckCollapsed();
+    try { localStorage.setItem(NOCHECK_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch { /* не запомнится, но кнопка работает */ }
+  }
+  applyNoCheckCollapsed();
+  byId('adm-nocheck-toggle')?.addEventListener('click', () => setNoCheckCollapsed(!noCheckCollapsed));
+
   byId('adm-nocheck-list')?.addEventListener('click', async event => {
     const id = event.target.closest('[data-open-task]')?.dataset.openTask;
     if (!id) return;
@@ -7284,7 +7311,11 @@
     if (full) setTaskMode(full);
   });
 
-  const scrollToNoCheck = () => byId('adm-nocheck-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // «К списку ↓» ведёт к списку, а не к свёрнутой шапке.
+  const scrollToNoCheck = () => {
+    if (noCheckCollapsed) setNoCheckCollapsed(false);
+    byId('adm-nocheck-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   document.querySelector('[data-scroll-nocheck]')?.addEventListener('click', scrollToNoCheck);
   document.querySelector('[data-scroll-nocheck]')?.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); scrollToNoCheck(); }
