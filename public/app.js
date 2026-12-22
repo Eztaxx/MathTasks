@@ -8355,15 +8355,23 @@ let publishedTaskRows = [];
    без сети каталог остался бы без счётчиков. Функции ещё нет, ответ кривой
    или старый lib.js из кэша без expandTaskIndex — идём старым путём. Признак
    «функции нет» не запоминаем: после применения миграции быстрый путь
-   включится сам. */
+   включится сам.
+   После простоя база отвечает на первый вызов до 6 секунд или обрывает его
+   по своему пределу (500), а следующий — за полсекунды. Поэтому сбой сначала
+   повторяем: страницами по 1000 строк — это ещё около семи секунд. */
 async function fetchTaskIndexRows() {
   const { fetchAllRows, expandTaskIndex } = window.MathTasksLib;
   if (expandTaskIndex) {
-    try {
-      const { data, error } = await db.rpc('catalog_index', {}, { get: true });
-      const rows = error ? null : expandTaskIndex(data);
-      if (rows) return { data: rows, error: null };
-    } catch {}
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { data, error } = await db.rpc('catalog_index', {}, { get: true });
+        const rows = error ? null : expandTaskIndex(data);
+        if (rows) return { data: rows, error: null };
+        // Функции нет или ответ кривой — повтор не поможет.
+        if (!error || error.code === 'PGRST202') break;
+        console.warn('catalog_index:', error.code, error.message);
+      } catch {}
+    }
   }
   const pages = cols => fetchAllRows(() => db.from('tasks').select(cols).eq('is_published', true).order('id'));
   const withSubtopics = await pages('id, topic_id, subtopic_id');

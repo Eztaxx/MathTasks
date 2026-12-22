@@ -52,4 +52,29 @@ describe('миграция 034 и вызов из каталога', () => {
     // Старый lib.js из кэша без expandTaskIndex — сразу старый путь.
     expect(app).toMatch(/if \(expandTaskIndex\)/);
   });
+
+  describe('сбой быстрого запроса', () => {
+    const code = app.slice(app.indexOf('async function fetchTaskIndexRows()'), app.indexOf('async function loadCatalog()'));
+    const run = answers => {
+      const calls = { rpc: 0, pages: 0 };
+      const db = { rpc: async () => { calls.rpc++; const answer = answers.shift(); if (answer instanceof Error) throw answer; return answer; } };
+      const window = { MathTasksLib: {
+        expandTaskIndex: data => data,
+        fetchAllRows: async () => { calls.pages++; return { data: ['страницы'], error: null }; }
+      } };
+      return new Function('db', 'window', `${code}\nreturn fetchTaskIndexRows();`)(db, window).then(result => ({ ...calls, data: result.data }));
+    };
+    const timeout = { data: null, error: { code: '57014' } };
+
+    it('после простоя базы повторяет, а не читает страницами', async () => {
+      expect(await run([timeout, { data: ['указатель'], error: null }])).toEqual({ rpc: 2, pages: 0, data: ['указатель'] });
+      expect(await run([new Error('сеть'), { data: ['указатель'], error: null }])).toEqual({ rpc: 2, pages: 0, data: ['указатель'] });
+    });
+
+    it('два сбоя подряд, нет функции или кривой ответ — старый путь', async () => {
+      expect(await run([timeout, timeout])).toEqual({ rpc: 2, pages: 1, data: ['страницы'] });
+      expect(await run([{ data: null, error: { code: 'PGRST202' } }])).toEqual({ rpc: 1, pages: 1, data: ['страницы'] });
+      expect(await run([{ data: null, error: null }])).toEqual({ rpc: 1, pages: 1, data: ['страницы'] });
+    });
+  });
 });
