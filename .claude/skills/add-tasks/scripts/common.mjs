@@ -48,6 +48,22 @@ export const H = {
 const { fetchAll: fetchAllRaw } = await import(pathToFileURL(join(ROOT, 'scripts/lib/fetch-all.mjs')).href);
 export const fetchAll = path => fetchAllRaw(REST + path, H);
 
+/* Задания контрольных: новая задача каталога не должна их повторять — иначе ученик найдёт задание с решением. */
+const { REPEAT_COLS, paperIndex, paperRepeat } = await import(pathToFileURL(join(ROOT, 'scripts/lib/repeat-core.mjs')).href);
+const { ARCHIVE_SLUG } = await import(pathToFileURL(join(ROOT, 'scripts/lib/replace-plan.mjs')).href);
+export { paperRepeat };
+export async function loadPaperTasks() {
+  const [papers, items, tasks] = await Promise.all([
+    fetchAll('exam_papers?select=id,slug,is_published&kind=eq.cw&order=id'),
+    fetchAll('exam_paper_items?select=paper_id,task_id&order=id'),
+    fetchAll(`tasks?select=${REPEAT_COLS}&is_published=eq.false&order=id`)
+  ]);
+  const found = paperIndex({ papers, items, tasks, archive: ARCHIVE_SLUG });
+  // Пусто — значит, сломалась выборка: без сверки задачи не выпускаем.
+  if (!found.index.exact.size) throw new Error('задания контрольных не загрузились — сверка с ними невозможна');
+  return found;
+}
+
 export async function rest(path, { method = 'GET', body, prefer } = {}) {
   const headers = { ...H };
   if (prefer) headers.Prefer = prefer;

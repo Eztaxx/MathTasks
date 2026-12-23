@@ -60,6 +60,8 @@ export function answerKey(answer) {
   const src = [...String(answer ?? '').matchAll(MATH)].map(m => m[1] ?? m[2]).join(';') || String(answer ?? '');
   const body = plainFormula(src).replace(/\^\{?\\circ\}?|\\%|\\pi(?=\\pi)/g, '');
   return body
+    // Смешанное число: 4\frac{1}{4} — это 4,25, а не «4» и «0,25» подряд.
+    .replace(/(?<![\d.^_])(\d+)\\frac\{?(\d+)\}?\{?(\d+)\}?/g, (m, n, a, b) => (Number(b) ? String(Number((Number(n) + a / b).toFixed(6))) : m))
     .replace(/\\frac\{?(\d+)\}?\{?(\d+)\}?/g, (m, a, b) => (Number(b) ? String(Number((a / b).toFixed(6))) : m))
     .split(/[;,](?![^(]*\))/)
     .map(part => part.replace(/^.*?(?<![<>\\])=/, ''))
@@ -125,6 +127,35 @@ export function findRepeats({ c, a }, index, { exclude = [] } = {}) {
   if (fk) compare(index.formulas.get(fk), true);
   if (nk) compare(index.numbers.get(nk), false);
   return [...found.values()].sort((x, y) => (x.level === y.level ? y.words - x.words : x.level === 'error' ? -1 : 1));
+}
+
+/**
+ * Задания контрольных для сверки новых задач каталога: { index, slugOf: id задания → слаг работы }.
+ * papers — { id, slug, is_published }, items — состав, tasks — задания-черновики, archive — слаг архива заменённых.
+ * Заменённое задание стоит в архиве и может остаться в старой снятой работе — его не берём; но если оно стоит
+ * в опубликованной работе (откат), берём. Работы-черновики сверяем: скоро выйдут. Опубликованная задача,
+ * поставленная в работу руками, — сама из каталога, её не берём.
+ */
+export function paperIndex({ papers, items, tasks, archive }) {
+  const paperOf = new Map(papers.map(p => [Number(p.id), p]));
+  const archived = new Set(items.filter(i => paperOf.get(Number(i.paper_id))?.slug === archive).map(i => Number(i.task_id)));
+  const slugOf = new Map();
+  for (const live of [false, true]) for (const i of items) { // опубликованные вторыми: в замечании — их слаг
+    const paper = paperOf.get(Number(i.paper_id)), id = Number(i.task_id);
+    if (!paper || paper.slug === archive || Boolean(paper.is_published) !== live || (!live && archived.has(id))) continue;
+    slugOf.set(id, paper.slug);
+  }
+  return { slugOf, index: buildIndex(tasks.filter(t => !t.is_published && slugOf.has(Number(t.id)))) };
+}
+
+/**
+ * Новая задача каталога { c, a } повторяет задание контрольной? Текст замечания или null.
+ * Предупреждений здесь нет: у новой задачи сменить числа ничего не стоит, а среди «похожих» пар
+ * 22.12.2026 треть оказалась той же задачей. Условие контрольной не печатаем — только работу и id.
+ */
+export function paperRepeat(task, { index, slugOf }) {
+  const [r] = findRepeats(task, index);
+  return r ? `повторяет задание контрольной ${slugOf.get(Number(r.id))} (#${r.id}): ${r.why}, слова ${Math.round(r.words * 100)} % — смени числа или вопрос` : null;
 }
 
 /** Строка для вывода: чем похоже и на что. */

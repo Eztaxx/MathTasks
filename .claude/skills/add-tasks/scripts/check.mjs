@@ -12,7 +12,8 @@
  * Проверки: поля и сложность; $ парные; нет «\\буква», управляющих символов,
  * «%» без слэша; латышские буквы только в LV, кириллицы в LV нет; длина
  * подсказки и не раскрывает ли она ответ; названия и условия не повторяют
- * базу и друг друга; робот сайта lib.taskIssues; KaTeX 0.16.22 без ошибок и
+ * базу и друг друга; задача не повторяет задание контрольной (paperRepeat);
+ * робот сайта lib.taskIssues; KaTeX 0.16.22 без ошибок и
  * предупреждений; verify.py независимо считает ответ, и сайт принимает это
  * значение как верный ответ ученика, а значение на единицу больше — нет.
  *
@@ -27,7 +28,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
   PER_RUN, DIFFICULTIES, MATH_RE, fetchAll, rest, lib, katexProblems, readJson, writeJson, batchDir, loadItems,
-  itemToRow, log, norm, flat, metaSubs, autoCheckable, robotIssues, ROOT, figMode, GEO_RE
+  itemToRow, log, norm, flat, metaSubs, autoCheckable, robotIssues, ROOT, figMode, GEO_RE, loadPaperTasks, paperRepeat
 } from './common.mjs';
 import { pathToFileURL } from 'node:url';
 // Ядро чертежей грузится только когда в пачке есть подтема с чертежами: обычным пачкам оно не нужно.
@@ -77,6 +78,8 @@ async function main() {
     t: new Set(existing.map(t => norm(t.title))), tl: new Set(existing.map(t => norm(t.title_lv))),
     c: new Set(existing.map(t => norm(t.condition_latex))), cl: new Set(existing.map(t => norm(t.condition_latex_lv)))
   };
+
+  const paperTasks = await loadPaperTasks();
 
   const nums = s => (String(s ?? '').replace(/\\text\{[^}]*\}/g, ' ').replace(/\{,\}/g, '.').replace(/,(?=\d)/g, '.').match(/\d+(?:\.\d+)?/g) || []);
   // Квоты по подтемам пачки.
@@ -132,6 +135,8 @@ async function main() {
       if (key && seen[k].has(key)) bad(i, `${k}: ${k.startsWith('t') ? 'такое название' : 'такое условие'} уже есть в базе или в пачке — переименуй или смени числа`);
       seen[k].add(key);
     }
+    const twin = paperRepeat({ c: it.cl, a: it.al }, paperTasks);
+    if (twin) bad(i, twin);
     // Подсказка не выдаёт результат: правило сайта и старый признак «число ответа есть в подсказке».
     for (const [a, h, lang] of [[it.a, it.h, ''], [it.al, it.hl, ' (LV)']]) {
       if (lib.hintRevealsAnswer(a, h)) bad(i, `подсказка${lang} уже содержит ответ`);

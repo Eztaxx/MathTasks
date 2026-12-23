@@ -4,7 +4,8 @@
  *   node .claude/skills/add-tasks/scripts/publish.mjs <пачка>
  *
  * Перед публикацией строки перечитываются из базы: текст должен совпасть с
- * tasks.mjs пачки, робот и KaTeX — чистые. Публикуются только такие строки,
+ * tasks.mjs пачки, робот и KaTeX — чистые, задание контрольной не повторяется
+ * (работа могла появиться после вставки). Публикуются только такие строки,
  * остальные остаются черновиками и попадают в журнал. Затем тема
  * перенумеровывается (как scripts/renumber-tasks.mjs, но только эта тема),
  * а страницы задач проверяются на живом сайте. Замок снимается.
@@ -12,7 +13,7 @@
 import { join } from 'node:path';
 import {
   SITE, fetchAll, rest, katexProblems, readJson, writeJson, batchDir, loadItems, itemToRow,
-  log, releaseLock, sleep, FIELD_MAP, metaSubs, autoCheckable, robotIssues
+  log, releaseLock, sleep, FIELD_MAP, metaSubs, autoCheckable, robotIssues, loadPaperTasks, paperRepeat
 } from './common.mjs';
 
 const batch = process.argv[2];
@@ -37,6 +38,8 @@ async function main() {
   // Название подтемы — для правила про дроби в 5–6 классе (как в check.mjs).
   const subTitles = Object.fromEntries((await fetchAll(`subtopics?select=id,title&topic_id=eq.${meta.topic_id}&order=id`)).map(s => [s.id, s.title]));
 
+  const paperTasks = await loadPaperTasks();
+
   const ok = [], held = [];
   for (const { i, id } of inserted) {
     const row = byId.get(id);
@@ -55,6 +58,8 @@ async function main() {
       if (!isSelf && (!auto.ru || !auto.lv)) why.push('ответ не сверяется автоматически, а задача не помечена self');
       for (const x of robotIssues(row, { grade: meta.grade, topicTitle: meta.topicTitle, subtopicTitle: subTitles[row.subtopic_id] }, isSelf)) why.push(`робот [${x.code}] ${x.text}`);
       for (const col of Object.values(FIELD_MAP)) for (const p of katexProblems(row[col])) why.push(`${col}: ${p}`);
+      const twin = paperRepeat({ c: row.condition_latex_lv, a: row.answer_latex_lv }, paperTasks);
+      if (twin) why.push(twin);
     }
     if (why.length) held.push({ id, why });
     else ok.push(id);
